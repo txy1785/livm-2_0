@@ -1,0 +1,9 @@
+package com.yct.livm.web.admin.mapper;
+
+/**
+ * @Author: Gx
+ * @Date: 2026/1/13 - 01 - 13 - 15:02
+ * @Description:
+ */
+public class SysRoleMapper {
+}

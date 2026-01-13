@@ -1,0 +1,15 @@
+spring:
+  application:
+    # ????
+    name: life-manager
+  profiles:
+    active: dev
+    group:
+      dev: [data]
+  sql:
+    init:
+      mode: never
+
+# ?????
+server:
+  port: 8080
