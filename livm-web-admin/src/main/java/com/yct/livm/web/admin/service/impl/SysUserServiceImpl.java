@@ -98,4 +98,23 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 .ne(excludeId != null, SysUser::getId, excludeId)
                 .count() > 0;
     }
+
+    @Override
+    public boolean logicDeleteById(Long userId) {
+
+        //1. 检查用户是否存在且没有被删除
+        SysUser existUser = this.getById(userId);
+        if (existUser == null || existUser.getDelFlag() == 1) {
+            throw new BusinessException(ResultCode.USER_NOT_FOUND);
+        }
+
+        //2. 构建更新对象，只需要修改 delFlag属性就行，更新时间会自己填充
+        SysUser updateUser = new SysUser();
+        updateUser.setId(userId);
+        updateUser.setDelFlag(1); // 标记为已删除
+
+        //3. 执行更新
+        return updateById(updateUser);
+
+    }
 }

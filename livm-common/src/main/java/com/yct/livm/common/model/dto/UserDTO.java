@@ -35,4 +35,5 @@ public class UserDTO {
     private String avatar;
 
     private Integer status;
+
 }

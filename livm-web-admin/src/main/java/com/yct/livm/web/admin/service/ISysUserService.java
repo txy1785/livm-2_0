@@ -41,5 +41,12 @@ public interface ISysUserService extends IService<SysUser> {
      * @return 存在-true，不存在-false
      */
     boolean existsByUsername(String username,  Long excludeId);
+
+    /**
+     * 逻辑删除用户
+     * @param userId 用户id
+     * @return
+     */
+    boolean logicDeleteById(Long userId);
 }
 
