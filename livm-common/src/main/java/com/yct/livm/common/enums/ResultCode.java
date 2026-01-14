@@ -3,7 +3,53 @@ package com.yct.livm.common.enums;
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:50
- * @Description:
+ * @Description: 响应状态码枚举
  */
-public class ResultCode {
+public enum ResultCode {
+
+    // 成功
+    SUCCESS(200, "操作成功"),
+
+    // 客户端错误 4xx
+    BAD_REQUEST(400, "请求参数错误"),
+    UNAUTHORIZED(401, "未授权，请先登录"),
+    FORBIDDEN(403, "无权限访问"),
+    NOT_FOUND(404, "资源不存在"),
+
+    // 服务器错误 5xx
+    INTERNAL_SERVER_ERROR(500, "服务器内部错误"),
+
+    // 业务错误 6xxx
+    USER_NOT_FOUND(6001, "用户不存在"),
+    USER_ALREADY_EXISTS(6002, "用户已存在"),
+    USERNAME_OR_PASSWORD_ERROR(6003, "用户名或密码错误"),
+    USER_DISABLED(6004, "用户已被禁用"),
+
+    ROLE_NOT_FOUND(6101, "角色不存在"),
+    ROLE_ALREADY_EXISTS(6102, "角色编码已存在"),
+    ROLE_IN_USE(6103, "角色正在使用中，无法删除"),
+
+    MENU_NOT_FOUND(6201, "菜单不存在"),
+    MENU_HAS_CHILDREN(6202, "菜单存在子菜单，无法删除"),
+
+    TASK_NOT_FOUND(6301, "任务不存在"),
+    TASK_STATUS_ERROR(6302, "任务状态错误"),
+
+    SCHEDULE_NOT_FOUND(6401, "日程不存在");
+
+    private final Integer code;
+    private final String message;
+
+    ResultCode(Integer code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public Integer getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
+    }
 }

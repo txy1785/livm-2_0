@@ -38,6 +38,20 @@
             <artifactId>mybatis-plus-core</artifactId>
             <scope>compile</scope>
         </dependency>
+
+        <!-- Spring Boot项目的Security Starter（包含密码加密依赖） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <!-- 版本由Spring Boot的parent自动管理，无需手动指定 -->
+        </dependency>
+
+        <!-- Spring Boot 3.x+ 对应的参数校验 Starter（自动引入Jakarta Validation） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <!-- 版本由Spring Boot Parent自动管理，无需手动指定 -->
+        </dependency>
     </dependencies>
 
 </project>

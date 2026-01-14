@@ -6,4 +6,6 @@ package com.yct.livm.common.constant;
  * @Description:
  */
 public class CommonConstant {
+
+
 }
