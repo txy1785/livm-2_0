@@ -10,7 +10,11 @@ import com.yct.livm.common.model.pojo.SysUser;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.web.admin.service.ISysUserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import org.apache.ibatis.annotations.Results;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -18,8 +22,9 @@ import org.springframework.web.bind.annotation.*;
  * @Date: 2026/1/13 - 01 - 13 - 15:00
  * @Description: 用户连接管理器
  */
+@Validated
 @RestController
-@RequestMapping("/api/admin/user")
+@RequestMapping("/admin/user")
 public class SysUserController {
 
     @Autowired
@@ -40,23 +45,10 @@ public class SysUserController {
                                        @RequestParam(required = false) String username,
                                        @RequestParam(required = false) String realName,
                                        @RequestParam(required = false) Integer status) {
-        Page<SysUser> page = new Page<>(pageNum, pageSize);
-        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
-        if (username != null && !username.isEmpty()) {
-            wrapper.like(SysUser::getUsername, username);
-        }
-        if (realName != null && !realName.isEmpty()) {
-            wrapper.like(SysUser::getRealName, realName);
-        }
-        if (status != null) {
-            wrapper.eq(SysUser::getStatus, status);
-        }
 
-        // 只查询未删除的记录
-        wrapper.eq(SysUser::getDelFlag, 0);
-        // 按创建时间倒序
-        wrapper.orderByDesc(SysUser::getCreateTime);
-        return Result.success(userService.page(page, wrapper));
+
+        IPage<SysUser> sysUserIPage = userService.pageUsers(pageNum, pageSize, username, realName, status);
+        return Result.success(sysUserIPage);
     }
 
     /**
@@ -66,11 +58,8 @@ public class SysUserController {
      */
     @GetMapping("/{id}")
     public Result<SysUser> getById(@PathVariable Long id) {
-        SysUser user = userService.getById(id);
-        if (user == null) {
-            throw new BusinessException(ResultCode.USER_NOT_FOUND);
-        }
-        return Result.success(user);
+
+        return Result.success(userService.getUserById(id));
     }
 
     /**
@@ -88,7 +77,7 @@ public class SysUserController {
     @PutMapping
     public Result<Boolean> update(@Valid @RequestBody UserDTO userDTO) {
         if (userDTO.getId() == null) {
-            throw new BusinessException(ResultCode.USER_NOT_FOUND);
+            throw new BusinessException(ResultCode.BAD_REQUEST, "用户ID不能为空");
         }
         boolean success = userService.updateUser(userDTO);
         return Result.success(success);
@@ -97,12 +86,12 @@ public class SysUserController {
     /**
      * 删除用户（逻辑删除）
      */
+
     @DeleteMapping("/{id}")
-    public Result<Boolean> delete(@PathVariable Long id) {
-        SysUser user = userService.getById(id);
-        if (user == null || user.getDelFlag() == 1) {
-            throw new BusinessException(ResultCode.USER_NOT_FOUND);
-        }
+    public Result<Boolean> delete(
+            @NotNull(message = "用户ID不能为空")
+            @Positive(message = "用户id必须为整数")
+            @PathVariable Long id) {
         boolean success = userService.logicDeleteById(id);
         return Result.success(success);
     }
@@ -112,12 +101,7 @@ public class SysUserController {
      */
     @PutMapping("/{id}/status")
     public Result<Boolean> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
-        SysUser user = userService.getById(id);
-        if (user == null || user.getDelFlag() == 1) {
-            throw new BusinessException(ResultCode.USER_NOT_FOUND);
-        }
-        user.setStatus(status);
-        boolean success = userService.updateById(user);
-        return Result.success(success);
+
+        return Result.success(userService.updateUserStatus(id, status));
     }
 }

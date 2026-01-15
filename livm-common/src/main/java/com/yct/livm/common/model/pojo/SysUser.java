@@ -52,7 +52,11 @@ public class SysUser {
 
     /**
      * 删除标志：0-未删除，1-已删除
+     * @TableLogic 当字段被标记，Mybatis plus 在更新时可能会忽略该字段，
+     *      此时使用updateById()会检查字段策略，会跳过更新此字段
+     *      解决办法：使用lambdaUpdateWrapper可以绕过。
      */
-    @TableLogic
+    @TableLogic(value = "0", delval = "1")
+    @TableField("del_flag")
     private Integer delFlag;
 }

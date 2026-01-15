@@ -1,10 +1,15 @@
 package com.yct.livm.web.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.UserDTO;
 import com.yct.livm.common.model.pojo.SysUser;
+import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.PasswordUtils;
 import com.yct.livm.common.utils.StringUtils;
 import com.yct.livm.web.admin.mapper.SysUserMapper;
@@ -108,13 +113,63 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
 
-        //2. 构建更新对象，只需要修改 delFlag属性就行，更新时间会自己填充
+        //2. 使用 LambdaUpdateWrapper 更新 delFlag 字段
+        // //   这种方式可以绕过 @TableLogic 注解的限制，直接更新逻辑删除字段
+        // LambdaUpdateWrapper<SysUser> updateWrapper = new LambdaUpdateWrapper<>();
+        // updateWrapper.eq(SysUser::getId, userId)
+        //         .set(SysUser::getDelFlag, 1);
+        // // updateTime 字段会自动填充（通过 MyMetaObjectHandler）
+        //
+        // //3. 执行更新
+        // return this.update(updateWrapper);
+        return this.removeById(userId);
+
+    }
+
+    @Override
+    public IPage<SysUser> pageUsers(Integer pageNum, Integer pageSize, String username, String realName, Integer status) {
+
+        Page<SysUser> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+
+        // 条件查询
+        if (username != null && !username.isEmpty()) {
+            wrapper.like(SysUser::getUsername, username);
+        }
+        if (realName != null && !realName.isEmpty()) {
+            wrapper.like(SysUser::getRealName, realName);
+        }
+        if (status != null) {
+            wrapper.eq(SysUser::getStatus, status);
+        }
+
+        // 只查询未删除的记录
+        wrapper.eq(SysUser::getDelFlag, 0);
+        // 按创建时间倒序
+        wrapper.orderByDesc(SysUser::getCreateTime);
+        return page(page, wrapper);
+    }
+
+    @Override
+    public SysUser getUserById(Long id) {
+        SysUser user = this.getById(id);
+        if (user == null) {
+            throw new BusinessException(ResultCode.USER_NOT_FOUND);
+        }
+        return user;
+    }
+
+    @Override
+    public Boolean updateUserStatus(Long id, Integer status) {
+        // 1. 验证用户是否存在且未删除
+        this.getUserById(id); // 复用上面的方法，因为这个方法已经包含了验证
+
+        // 2. 更新状态
         SysUser updateUser = new SysUser();
-        updateUser.setId(userId);
-        updateUser.setDelFlag(1); // 标记为已删除
+        updateUser.setId(id);
+        updateUser.setStatus(status);
 
-        //3. 执行更新
+        // 3. 执行更新
         return updateById(updateUser);
-
     }
 }

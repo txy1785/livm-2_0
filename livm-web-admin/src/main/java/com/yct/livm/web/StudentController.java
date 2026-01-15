@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @Description:
  */
 @RestController
-@RequestMapping("/api/admin/user")
+@RequestMapping("/api/admin/student")
 public class StudentController {
 
     @GetMapping

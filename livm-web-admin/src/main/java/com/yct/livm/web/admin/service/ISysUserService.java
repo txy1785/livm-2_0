@@ -1,5 +1,6 @@
 package com.yct.livm.web.admin.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.UserDTO;
 import com.yct.livm.common.model.pojo.SysUser;
@@ -48,5 +49,30 @@ public interface ISysUserService extends IService<SysUser> {
      * @return
      */
     boolean logicDeleteById(Long userId);
+
+    /**
+     * 分页查询用户列表
+     * @param pageNum 页码
+     * @param pageSize 每页条数
+     * @param username 用户名（可选）
+     * @param realName 真实姓名（可选）
+     * @param status 状态（可选）
+     */
+    IPage<SysUser> pageUsers(Integer pageNum, Integer pageSize, String username, String realName, Integer status);
+
+    /**
+     * 根据ID查询用户信息（带验证）
+     * @param id 用户ID
+     * @return 用户信息
+     */
+    SysUser getUserById(Long id);
+
+    /**
+     * 更新用户状态
+     * @param id 用户ID
+     * @param status 新状态（0-禁用，1-启用）
+     * @return 是否成功
+     */
+    Boolean updateUserStatus(Long id, Integer status);
 }
 
