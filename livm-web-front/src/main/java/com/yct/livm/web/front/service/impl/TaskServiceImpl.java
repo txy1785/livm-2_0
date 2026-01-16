@@ -1,16 +1,161 @@
 package com.yct.livm.web.front.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yct.livm.common.enums.ResultCode;
+import com.yct.livm.common.exception.BusinessException;
+import com.yct.livm.common.model.dto.TaskDTO;
+import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.ITaskService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * @Author: Gx
- * @Date: 2026/1/13 - 01 - 13 - 15:04
- * @Description:
+ * @Date: 2026/1/13 - 01 - 13 - 15:00
+ * @Description: 任务服务实现类
  */
 @Service
 public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements ITaskService {
+
+    @Override
+    public Long createTask(TaskDTO taskDTO, Long userId) {
+        // 1. 创建任务对象
+        Task task = new Task();
+        BeanUtils.copyProperties(taskDTO, task);
+
+        // 2. 设置用户ID
+        task.setUserId(userId);
+
+        // 3. 设置默认值
+        if (task.getTaskType() == null) {
+            task.setTaskType(1); // 默认日常
+        }
+        if (task.getPriority() == null) {
+            task.setPriority(2); // 默认中
+        }
+        if (task.getStatus() == null) {
+            task.setStatus(0); // 默认待办
+        }
+
+        // 4. 保存任务
+        save(task);
+
+        return task.getId();
+    }
+
+    @Override
+    public boolean updateTask(TaskDTO taskDTO, Long userId) {
+        // 1. 检查任务是否存在且属于当前用户
+        this.getTaskById(taskDTO.getId(), userId);
+
+        // 2. 复制属性
+        Task task = new Task();
+        BeanUtils.copyProperties(taskDTO, task);
+
+        // 3. 确保用户ID不被修改
+        task.setUserId(userId);
+
+        // 4. 更新任务
+        return updateById(task);
+    }
+
+    @Override
+    public boolean updateTaskStatus(Long taskId, Integer status, Long userId) {
+        // 1. 检查任务是否存在且属于当前用户
+        Task task = getTaskById(taskId, userId);
+
+        // 2. 验证状态值
+        if (status < 0 || status > 2) {
+            throw new BusinessException(ResultCode.TASK_STATUS_ERROR, "任务状态值无效");
+        }
+
+        // 3. 更新状态
+        task.setStatus(status);
+        return updateById(task);
+    }
+
+    @Override
+    public IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO) {
+        Page<Task> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<Task> wrapper = buildQueryWrapper(queryDTO);
+
+        // 按创建时间倒序
+        wrapper.orderByDesc(Task::getCreateTime);
+
+        return page(page, wrapper);
+    }
+
+    @Override
+    public Task getTaskById(Long taskId, Long userId) {
+        Task task = getById(taskId);
+        if (task == null || task.getDelFlag() == 1) {
+            throw new BusinessException(ResultCode.TASK_NOT_FOUND);
+        }
+
+        // 权限验证：只能查看自己的任务（管理员可以查看所有任务，这里简化处理）
+        if (!task.getUserId().equals(userId)) { // 当任务id等于登录ID时，说明是自己的任务
+            throw new BusinessException(ResultCode.FORBIDDEN, "无权访问该任务");
+        }
+
+        return task;
+    }
+
+    /**
+     * 构建查询条件
+     */
+    private LambdaQueryWrapper<Task> buildQueryWrapper(TaskQueryDTO queryDTO) {
+        LambdaQueryWrapper<Task> wrapper = new LambdaQueryWrapper<>();
+
+        // 任务名称模糊查询
+        if (StringUtils.hasText(queryDTO.getTaskName())) {
+            wrapper.like(Task::getTaskName, queryDTO.getTaskName());
+        }
+
+        // 任务类型
+        if (queryDTO.getTaskType() != null) {
+            wrapper.eq(Task::getTaskType, queryDTO.getTaskType());
+        }
+
+        // 优先级
+        if (queryDTO.getPriority() != null) {
+            wrapper.eq(Task::getPriority, queryDTO.getPriority());
+        }
+
+        // 状态
+        if (queryDTO.getStatus() != null) {
+            wrapper.eq(Task::getStatus, queryDTO.getStatus());
+        }
+
+        // 用户ID（重要：只查询当前用户的任务）
+        if (queryDTO.getUserId() != null) {
+            wrapper.eq(Task::getUserId, queryDTO.getUserId());
+        }
+
+        // 开始时间范围
+        if (queryDTO.getStartTimeBegin() != null) {
+            wrapper.ge(Task::getStartTime, queryDTO.getStartTimeBegin());
+        }
+        if (queryDTO.getStartTimeEnd() != null) {
+            wrapper.le(Task::getStartTime, queryDTO.getStartTimeEnd());
+        }
+
+        // 结束时间范围
+        if (queryDTO.getEndTimeBegin() != null) {
+            wrapper.ge(Task::getEndTime, queryDTO.getEndTimeBegin());
+        }
+        if (queryDTO.getEndTimeEnd() != null) {
+            wrapper.le(Task::getEndTime, queryDTO.getEndTimeEnd());
+        }
+
+        // 只查询未删除的记录
+        wrapper.eq(Task::getDelFlag, 0);
+
+        return wrapper;
+    }
 }

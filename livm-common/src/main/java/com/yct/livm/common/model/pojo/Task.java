@@ -8,17 +8,11 @@ import java.time.LocalDateTime;
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:56
- * @Description:
+ * @Description: 任务实体类
  */
 @Data
 @TableName("task")
-public class Task {
-
-    /**
-     * 任务ID（主键，自增）
-     */
-    @TableId(type = IdType.AUTO)
-    private Long id;
+public class Task extends BaseEntity{
 
     /**
      * 任务名称
@@ -67,35 +61,5 @@ public class Task {
      */
     @TableField("user_id")
     private Long userId;
-
-    /**
-     * 创建时间（MyBatis-Plus自动填充）
-     */
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    /**
-     * 更新时间（MyBatis-Plus自动填充）
-     */
-    @TableField(value = "update_time", fill = FieldFill.UPDATE)
-    private LocalDateTime updateTime;
-
-    /**
-     * 删除标志：0-未删除，1-已删除
-     */
-    @TableField("del_flag")
-    private Integer delFlag;
-
-    /**
-     * 任务表预留字段1：存字符串（如项目名称/任务标签）
-     */
-    @TableField("reserve1")
-    private String reserve1;
-
-    /**
-     * 任务表预留字段2：存数字（如父任务ID/预估耗时）
-     */
-    @TableField("reserve2")
-    private Long reserve2;
 
 }

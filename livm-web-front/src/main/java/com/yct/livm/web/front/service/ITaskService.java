@@ -1,13 +1,58 @@
 package com.yct.livm.web.front.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.yct.livm.common.model.dto.TaskDTO;
+import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.pojo.Task;
 
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 15:04
- * @Description:
+ * @Description: 任务服务接口
  */
 
 public interface ITaskService extends IService<Task> {
+
+    /**
+     * 创建任务
+     * @param taskDTO 任务DTO
+     * @param userId 用户ID
+     * @return 任务ID
+     */
+    Long createTask(TaskDTO taskDTO, Long userId);
+
+    /**
+     * 更新任务
+     * @param taskDTO 任务DTO
+     * @param userId 用户ID（用于权限验证）
+     * @return 是否成功
+     */
+    boolean updateTask(TaskDTO taskDTO, Long userId);
+
+    /**
+     * 更新任务状态
+     * @param taskId 任务ID
+     * @param status 新状态
+     * @param userId 用户ID（用于权限验证）
+     * @return 是否成功
+     */
+    boolean updateTaskStatus(Long taskId, Integer status, Long userId);
+
+    /**
+     * 分页查询任务
+     * @param pageNum 页码
+     * @param pageSize 每页大小
+     * @param queryDTO 查询条件
+     * @return 分页结果
+     */
+    IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO);
+
+    /**
+     * 根据ID查询任务（带权限验证）
+     * @param taskId 任务ID
+     * @param userId 用户ID
+     * @return 任务信息
+     */
+    Task getTaskById(Long taskId, Long userId);
 }

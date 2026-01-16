@@ -87,5 +87,5 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param status 角色状态
      * @return
      */
-    Boolean updateUserStatus(Long id, Integer status);
+    Boolean updateRoleStatus(Long id, Integer status);
 }

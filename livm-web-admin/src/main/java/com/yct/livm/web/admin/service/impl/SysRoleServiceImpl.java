@@ -37,7 +37,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
         // 1. 检查角色编码是否已经存在
         if (this.existsByRoleCode(roleDTO.getRoleCode(), null)) {
-            throw new BusinessException(ResultCode.USER_ALREADY_EXISTS);
+            throw new BusinessException(ResultCode.ROLE_ALREADY_EXISTS);
         }
 
         // 2. 创建角色对象
@@ -162,7 +162,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     }
 
     @Override
-    public Boolean updateUserStatus(Long id, Integer status) {
+    public Boolean updateRoleStatus(Long id, Integer status) {
 
         // 1. 判断角色是否存在
         this.getByRoleId(id);

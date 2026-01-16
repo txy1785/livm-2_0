@@ -1,9 +1,37 @@
 package com.yct.livm.common.model.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:57
- * @Description:
+ * @Description: 任务数据传输对象
  */
+@Data
 public class TaskDTO {
+
+    private Long id;
+
+    @NotBlank(message = "任务名称不能为空")
+    @Size(max = 100, message = "任务名称长度不能超过100个字符")
+    private String taskName;
+
+    @Size(max = 1000, message = "任务描述长度不能超过1000个字符")
+    private String taskDesc;
+
+    private Integer taskType; // 1-日常，2-工作，3-学习
+
+    private Integer priority; // 1-高，2-中，3-低
+
+    private Integer status; // 0-待办，1-进行中，2-已完成
+
+    private LocalDateTime startTime;
+
+    private LocalDateTime endTime;
+
+    // 注意：userId 通常从当前登录用户获取，不需要前端传递
 }

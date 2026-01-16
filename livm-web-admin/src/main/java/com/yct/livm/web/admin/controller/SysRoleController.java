@@ -95,6 +95,6 @@ public class SysRoleController {
     @PutMapping("/{id}/status")
     public Result<Boolean> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
 
-        return Result.success(roleService.updateUserStatus(id, status));
+        return Result.success(roleService.updateRoleStatus(id, status));
     }
 }
