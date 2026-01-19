@@ -8,6 +8,7 @@ import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
+import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.ITaskService;
@@ -50,13 +51,13 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
     }
 
     @Override
-    public boolean updateTask(TaskDTO taskDTO, Long userId) {
+    public boolean updateTask(UpDataTaskDTO upDataTaskDTO, Long userId) {
         // 1. 检查任务是否存在且属于当前用户
-        this.getTaskById(taskDTO.getId(), userId);
+        this.getTaskById(upDataTaskDTO.getId(), userId);
 
         // 2. 复制属性
         Task task = new Task();
-        BeanUtils.copyProperties(taskDTO, task);
+        BeanUtils.copyProperties(upDataTaskDTO, task);
 
         // 3. 确保用户ID不被修改
         task.setUserId(userId);
@@ -104,6 +105,16 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         }
 
         return task;
+    }
+
+    @Override
+    public boolean logicDeleteById(Long id, Long userId) {
+        // 1. 验证权限
+        // 这里直接复用代码
+        this.getTaskById(id, userId);
+
+        // 2. 删除
+        return this.removeById(id);
     }
 
     /**

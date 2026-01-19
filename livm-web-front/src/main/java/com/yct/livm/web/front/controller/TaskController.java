@@ -1,13 +1,10 @@
 package com.yct.livm.web.front.controller;
 
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yct.livm.common.enums.ResultCode;
-import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
+import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.web.front.service.ITaskService;
@@ -37,11 +34,11 @@ public class TaskController {
     /**
      * 分页查询任务列表
      */
-    @GetMapping("/list")
+    @PostMapping("/list")
     public Result<IPage<Task>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            TaskQueryDTO queryDTO) {
+            @RequestBody TaskQueryDTO queryDTO) {
 
         // 设置当前用户ID（只查询当前用户的任务）
         if (queryDTO == null) {
@@ -75,11 +72,8 @@ public class TaskController {
      * 更新任务
      */
     @PutMapping
-    public Result<Boolean> update(@Valid @RequestBody TaskDTO taskDTO) {
-        if (taskDTO.getId() == null) {
-            throw new BusinessException(ResultCode.BAD_REQUEST, "任务ID不能为空");
-        }
-        boolean success = taskService.updateTask(taskDTO, getCurrentUserId());
+    public Result<Boolean> update(@Valid @RequestBody UpDataTaskDTO upDataTaskDTO) {
+        boolean success = taskService.updateTask(upDataTaskDTO, getCurrentUserId());
         return Result.success(success);
     }
 
@@ -102,7 +96,8 @@ public class TaskController {
         // 先验证权限
         taskService.getTaskById(id, getCurrentUserId());
         // 删除
-        boolean success = taskService.removeById(id);
+        // boolean success = taskService.removeById(id);
+        boolean success = taskService.logicDeleteById(id, getCurrentUserId());
         return Result.success(success);
     }
 }

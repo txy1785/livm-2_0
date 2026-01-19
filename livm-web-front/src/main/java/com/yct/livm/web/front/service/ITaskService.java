@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
+import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 
 /**
@@ -28,7 +29,7 @@ public interface ITaskService extends IService<Task> {
      * @param userId 用户ID（用于权限验证）
      * @return 是否成功
      */
-    boolean updateTask(TaskDTO taskDTO, Long userId);
+    boolean updateTask(UpDataTaskDTO upDataTaskDTO, Long userId);
 
     /**
      * 更新任务状态
@@ -55,4 +56,12 @@ public interface ITaskService extends IService<Task> {
      * @return 任务信息
      */
     Task getTaskById(Long taskId, Long userId);
+
+    /**
+     * 逻辑删除任务
+     * @param id 任务id
+     * @param userId 用户id
+     * @return
+     */
+    boolean logicDeleteById(Long id, Long userId);
 }
