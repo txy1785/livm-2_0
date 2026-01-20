@@ -1,6 +1,6 @@
 spring:
   application:
-    # ????
+    # 应用名称
     name: life-manager
   profiles:
     active: dev
@@ -10,8 +10,13 @@ spring:
     init:
       mode: never
 
-# ?????
+# 启动配置
 server:
   port: 8080
   servlet:
     context-path: /api
+
+# JWT配置
+jwt:
+  secret: life-manager-secret-key-2026-very-long-secret-key-for-security-change-in-production
+  expiration: 86400000 # 24小时（毫秒）

@@ -13,6 +13,8 @@ import com.yct.livm.common.model.pojo.SysRole;
 import com.yct.livm.common.model.pojo.SysUser;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.web.admin.mapper.SysRoleMapper;
+import com.yct.livm.web.admin.mapper.SysRoleMenuMapper;
+import com.yct.livm.web.admin.mapper.SysUserRoleMapper;
 import com.yct.livm.web.admin.service.ISysRoleService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +33,9 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     // 注意：这里需要注入用户角色关联表Mapper（后面再创建）
     // @Autowired
     // private SysUserRoleMapper userRoleMapper;
+
+    @Autowired
+    private SysRoleMenuMapper roleMenuMapper;
 
     @Override
     public Long createRole(RoleDTO roleDTO) {
@@ -174,5 +179,17 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 
         // 3. 返回结果
         return this.updateById(upDataRole);
+    }
+
+    @Override
+    public List<Long> getRoleMenuIds(Long roleId) {
+        this.getByRoleId(roleId);
+        return roleMenuMapper.selectMenuIdListByRoleId(roleId);
+    }
+
+    @Override
+    public List<String> getRoleMenuCodes(Long roleId) {
+        List<Long> roleMenuIds = this.getRoleMenuIds(roleId);
+        return roleMenuMapper.selectMenuCodeByIds(roleMenuIds);
     }
 }

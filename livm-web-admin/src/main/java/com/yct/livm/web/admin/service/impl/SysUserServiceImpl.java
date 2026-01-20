@@ -13,9 +13,13 @@ import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.PasswordUtils;
 import com.yct.livm.common.utils.StringUtils;
 import com.yct.livm.web.admin.mapper.SysUserMapper;
+import com.yct.livm.web.admin.mapper.SysUserRoleMapper;
 import com.yct.livm.web.admin.service.ISysUserService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 import static com.yct.livm.common.constant.UserConstant.DEFAULT_USER_PASSWORD;
 import static com.yct.livm.common.constant.UserConstant.DEFAULT_USER_STATUS;
@@ -28,6 +32,10 @@ import static com.yct.livm.common.enums.ResultCode.USER_ALREADY_EXISTS;
  */
 @Service
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> implements ISysUserService {
+
+    @Autowired
+    private SysUserRoleMapper userRoleMapper;
+
     @Override
     public Long createUser(UserDTO userDTO) {
         // 1. 检查用户名是否已经存在
@@ -171,5 +179,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
         // 3. 执行更新
         return updateById(updateUser);
+    }
+
+    @Override
+    public List<Long> getUserRoleIds(Long userId) {
+        this.getUserById(userId);
+        return userRoleMapper.selectRoleIdListByUserId(userId);
+    }
+
+    @Override
+    public List<String> getUserRoleCodes(Long userId) {
+        List<Long> userRoleIds = this.getUserRoleIds(userId);
+        return userRoleMapper.selectRoleCodeListById(userRoleIds);
     }
 }

@@ -88,4 +88,14 @@ public interface ISysRoleService extends IService<SysRole> {
      * @return
      */
     Boolean updateRoleStatus(Long id, Integer status);
+
+    /**
+     * 获取角色的菜单ID列表
+     */
+    List<Long> getRoleMenuIds(Long roleId);
+
+    /**
+     * 获取角色的菜单编码列表
+     */
+    List<String> getRoleMenuCodes(Long roleId);
 }

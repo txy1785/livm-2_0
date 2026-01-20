@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.UserDTO;
 import com.yct.livm.common.model.pojo.SysUser;
 
+import java.util.List;
+
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 15:00
@@ -74,5 +76,15 @@ public interface ISysUserService extends IService<SysUser> {
      * @return 是否成功
      */
     Boolean updateUserStatus(Long id, Integer status);
+
+    /**
+     * 获取用户角色ID列表
+     */
+    List<Long> getUserRoleIds(Long userId);
+
+    /**
+     * 获取用户角色编码列表
+     */
+    List<String> getUserRoleCodes(Long userId);
 }
 

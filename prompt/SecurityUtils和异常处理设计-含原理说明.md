@@ -22,6 +22,7 @@
 ```
 
 **关键点**：
+
 - `SecurityContext` 是**线程本地变量**（ThreadLocal），每个请求线程都有自己独立的 SecurityContext
 - 一旦在过滤器链中设置了认证信息，整个请求处理过程中都可以访问
 - 请求结束后，线程销毁，SecurityContext 也随之清除
@@ -41,7 +42,7 @@ ThreadLocal<SecurityContext> contextHolder = new ThreadLocal<>();
 
 ---
 
-### 1.2 Authentication 对象
+### 1.2 Authentication 对象（认证）
 
 `Authentication`（认证对象）是 `SecurityContext` 中存储的核心数据，包含：
 
@@ -68,7 +69,7 @@ public interface Authentication {
 
 ---
 
-### 1.3 SecurityContextHolder 的使用
+### 1.3 SecurityContextHolder 的使用-（安全上下文持有器）
 
 `SecurityContextHolder` 是获取 `SecurityContext` 的工具类：
 
@@ -267,6 +268,13 @@ public class SecurityUtils {
         
         return authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(authority));
+        /*
+        .anyMatch(...)
+        这是 Stream 的终止操作（核心判断逻辑），作用是：
+        遍历流中的每一个元素（即每一个权限）；
+        判断是否存在至少一个元素满足括号内的条件；
+        是 “短路操作”：只要找到第一个满足条件的元素，就立即返回 true，无需遍历全部（性能优化）；如果遍历完所有元素都不满足，返回 false。
+        */
     }
 }
 ```
