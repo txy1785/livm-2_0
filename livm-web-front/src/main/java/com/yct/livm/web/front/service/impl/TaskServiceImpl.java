@@ -82,10 +82,10 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
     }
 
     @Override
-    public IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO) {
+    public IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO, Long userId) {
         Page<Task> page = new Page<>(pageNum, pageSize);
+        queryDTO.setUserId(userId);
         LambdaQueryWrapper<Task> wrapper = buildQueryWrapper(queryDTO);
-
         // 按创建时间倒序
         wrapper.orderByDesc(Task::getCreateTime);
 

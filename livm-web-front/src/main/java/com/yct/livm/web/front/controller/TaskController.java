@@ -47,9 +47,8 @@ public class TaskController {
         }
         Long userId = SecurityUtils.getCurrentUserId();
 
-        queryDTO.setUserId(userId);
 
-        IPage<Task> page = taskService.pageTasks(pageNum, pageSize, queryDTO);
+        IPage<Task> page = taskService.pageTasks(pageNum, pageSize, queryDTO, userId);
         return Result.success(page);
     }
 

@@ -25,7 +25,7 @@ public interface ITaskService extends IService<Task> {
 
     /**
      * 更新任务
-     * @param taskDTO 任务DTO
+     * @param upDataTaskDTO 任务DTO
      * @param userId 用户ID（用于权限验证）
      * @return 是否成功
      */
@@ -47,7 +47,7 @@ public interface ITaskService extends IService<Task> {
      * @param queryDTO 查询条件
      * @return 分页结果
      */
-    IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO);
+    IPage<Task> pageTasks(Integer pageNum, Integer pageSize, TaskQueryDTO queryDTO, Long userId);
 
     /**
      * 根据ID查询任务（带权限验证）

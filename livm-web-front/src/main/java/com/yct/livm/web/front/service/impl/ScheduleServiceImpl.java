@@ -96,7 +96,6 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
         LambdaQueryWrapper<Schedule> queryWrapper = this.buildQueryWrapper(queryDTO);
 
         // 2.1 按日程日期和开始时间排序
-        queryWrapper.orderByAsc(Schedule::getScheduleDate);
         queryWrapper.orderByAsc(Schedule::getStartTime);
 
         // 3. 返回查询结果
@@ -106,7 +105,6 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
     @Override
     public List<Schedule> getSchedulesByDate(LocalDate scheduleDate, Long userId) {
         return lambdaQuery()
-                .eq(Schedule::getScheduleDate, scheduleDate)
                 .eq(Schedule::getUserId, userId)
                 .eq(Schedule::getDelFlag, 0)
                 .orderByAsc(Schedule::getStartTime)
@@ -154,10 +152,10 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
 
         // 日程日期范围
         if (queryDTO.getScheduleDateBegin() != null) {
-            queryWrapper.ge(Schedule::getScheduleDate, queryDTO.getScheduleDateBegin());
+            queryWrapper.ge(Schedule::getStartTime, queryDTO.getScheduleDateBegin());
         }
         if (queryDTO.getScheduleDateEnd() != null) {
-            queryWrapper.le(Schedule::getScheduleDate, queryDTO.getScheduleDateEnd());
+            queryWrapper.le(Schedule::getEndTime, queryDTO.getScheduleDateEnd());
         }
 
         // 是否提醒

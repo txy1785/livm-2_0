@@ -3,8 +3,7 @@ package com.yct.livm.common.model.pojo;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 /**
  * @Author: Gx
@@ -27,14 +26,11 @@ public class Schedule extends BaseEntity{
     @TableField("content")
     private String content;
 
-    @TableField("schedule_date")
-    private LocalDate scheduleDate; // 日程日期
-
     @TableField("start_time")
-    private LocalTime startTime; // 开始时间
+    private LocalDateTime startTime; // 开始时间
 
     @TableField("end_time")
-    private LocalTime endTime; // 结束时间
+    private LocalDateTime endTime; // 结束时间
 
     /**
      * 日程地点

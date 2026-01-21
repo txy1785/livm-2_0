@@ -3,6 +3,7 @@ package com.yct.livm.common.model.dto;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @Author: Gx
@@ -16,9 +17,9 @@ public class ScheduleQueryDTO {
 
     private Long userId; // 用户ID
 
-    private LocalDate scheduleDateBegin; // 日程日期范围-开始
+    private LocalDateTime scheduleDateBegin; // 日程日期范围-开始
 
-    private LocalDate scheduleDateEnd; // 日程日期范围-结束
+    private LocalDateTime scheduleDateEnd; // 日程日期范围-结束
 
     private Integer reminder; // 是否提醒
 
