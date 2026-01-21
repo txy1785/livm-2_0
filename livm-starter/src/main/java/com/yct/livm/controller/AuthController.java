@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
  * @Description: 认证控制器
  */
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     @Autowired

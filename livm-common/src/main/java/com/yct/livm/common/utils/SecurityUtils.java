@@ -1,7 +1,5 @@
 package com.yct.livm.common.utils;
 
-import com.yct.livm.common.enums.ResultCode;
-import com.yct.livm.common.exception.BusinessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
  * @Author: Gx
  * @Date: 2026/1/19 - 01 - 19 - 17:00
  * @Description: Security工具类（获取当前登录用户信息）
- * <p>
+ *
  * 原理说明：
  * 1. Spring Security 使用 SecurityContextHolder 存储当前请求的认证信息
  * 2. SecurityContext 是线程本地变量（ThreadLocal），每个请求线程独立
@@ -68,10 +66,6 @@ public class SecurityUtils {
 
     /**
      * 检查当前用户是否有指定权限
-     * <p>
-     * 原理：
-     * - Authentication.getAuthorities() 返回权限列表
-     * - 检查权限列表中是否包含指定权限
      *
      * @param authority 权限字符串（如 "ROLE_ADMIN" 或 "user:create"）
      * @return true-有权限，false-无权限
@@ -86,4 +80,3 @@ public class SecurityUtils {
                 .anyMatch(a -> a.getAuthority().equals(authority));
     }
 }
-

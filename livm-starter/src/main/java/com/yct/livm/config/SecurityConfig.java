@@ -34,10 +34,14 @@ public class SecurityConfig {
     }
 
     /**
-     * 认证管理器
+     * 单一的安全过滤链配置
+     * - 关闭 CSRF（使用 JWT）
+     * - 无状态 Session
+     * - 配置公开接口和受保护接口
+     * - 挂载 JWT 过滤器
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 // 禁用CSRF（因为使用JWT，不需要CSRF保护）
                 .csrf(csrf -> csrf.disable())
@@ -50,10 +54,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 公开接口（不需要认证）
                         .requestMatchers(
-                                "api/auth/login", // 登录接口
-                                "api/auth/register", // 注册接口
-                                "error",    // 错误页面
-                                "/favicon.ico"  //图标
+                                "/api/auth/login",    // 登录接口（注意带 /api 前缀）
+                                "/api/auth/register", // 注册接口
+                                "/error",             // 错误页面
+                                "/favicon.ico"        // 图标
                         ).permitAll()
 
                         // 前台接口需要认证
@@ -67,29 +71,7 @@ public class SecurityConfig {
                 )
 
                 // 添加JWT过滤器（在UsernamePasswordAuthenticationFilter之前）
-                .addFilterBefore(jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
-        return http.build();
-    }
-
-    /**
-     * 配置安全过滤器链
-     * 暂时允许所有请求通过，后续会添加认证和授权
-     */
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                // 禁用 CSRF（跨站请求伪造）保护，因为使用 REST API
-                .csrf(csrf -> csrf.disable())
-                // 配置请求授权
-                .authorizeHttpRequests(auth -> auth
-                        // 允许所有请求通过
-                        .anyRequest().permitAll()
-                )
-                // 禁用 Session（使用无状态认证）
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                );
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

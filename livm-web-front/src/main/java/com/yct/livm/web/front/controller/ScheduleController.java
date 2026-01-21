@@ -8,6 +8,7 @@ import com.yct.livm.common.model.dto.ScheduleQueryDTO;
 import com.yct.livm.common.model.dto.UpDataScheduleDTO;
 import com.yct.livm.common.model.pojo.Schedule;
 import com.yct.livm.common.model.vo.Result;
+import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.service.IScheduleService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,13 +42,14 @@ public class ScheduleController {
     public Result<IPage<Schedule>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestBody ScheduleQueryDTO queryDTO) {
+            @RequestBody(required = false) ScheduleQueryDTO queryDTO) {
 
         // 设置当前用户ID
         if (queryDTO == null) {
             queryDTO = new ScheduleQueryDTO();
         }
-        queryDTO.setUserId(getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        queryDTO.setUserId(userId);
 
         IPage<Schedule> page = scheduleService.pageSchedules(pageNum, pageSize, queryDTO);
         return Result.success(page);
@@ -59,7 +61,9 @@ public class ScheduleController {
     @GetMapping("/date")
     public Result<List<Schedule>> getByDate(
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate scheduleDate) {
-        List<Schedule> schedules = scheduleService.getSchedulesByDate(scheduleDate, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        List<Schedule> schedules = scheduleService.
+                getSchedulesByDate(scheduleDate, userId);
         return Result.success(schedules);
     }
 
@@ -68,7 +72,8 @@ public class ScheduleController {
      */
     @GetMapping("/{id}")
     public Result<Schedule> getById(@PathVariable Long id) {
-        Schedule schedule = scheduleService.getScheduleById(id, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        Schedule schedule = scheduleService.getScheduleById(id, userId);
         return Result.success(schedule);
     }
 
@@ -77,7 +82,8 @@ public class ScheduleController {
      */
     @PostMapping
     public Result<Long> create(@Valid @RequestBody ScheduleDTO scheduleDTO) {
-        Long scheduleId = scheduleService.createSchedule(scheduleDTO, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        Long scheduleId = scheduleService.createSchedule(scheduleDTO, userId);
         return Result.success(scheduleId);
     }
 
@@ -86,7 +92,8 @@ public class ScheduleController {
      */
     @PutMapping
     public Result<Boolean> update(@Valid @RequestBody UpDataScheduleDTO upDataScheduleDTO) {
-        boolean success = scheduleService.updateSchedule(upDataScheduleDTO, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = scheduleService.updateSchedule(upDataScheduleDTO, userId);
         return Result.success(success);
     }
 
@@ -95,7 +102,8 @@ public class ScheduleController {
      */
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
-        boolean success = scheduleService.logicDeleteById(id, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = scheduleService.logicDeleteById(id, userId);
         return Result.success(success);
     }
 }

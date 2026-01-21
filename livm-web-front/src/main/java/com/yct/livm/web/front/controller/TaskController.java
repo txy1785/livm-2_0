@@ -7,6 +7,7 @@ import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.Result;
+import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.service.ITaskService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +45,9 @@ public class TaskController {
         if (queryDTO == null) {
             queryDTO = new TaskQueryDTO();
         }
-        queryDTO.setUserId(getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+
+        queryDTO.setUserId(userId);
 
         IPage<Task> page = taskService.pageTasks(pageNum, pageSize, queryDTO);
         return Result.success(page);
@@ -55,7 +58,8 @@ public class TaskController {
      */
     @GetMapping("/{id}")
     public Result<Task> getById(@PathVariable Long id) {
-        Task task = taskService.getTaskById(id, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        Task task = taskService.getTaskById(id, userId);
         return Result.success(task);
     }
 
@@ -64,7 +68,8 @@ public class TaskController {
      */
     @PostMapping
     public Result<Long> create(@Valid @RequestBody TaskDTO taskDTO) {
-        Long taskId = taskService.createTask(taskDTO, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        Long taskId = taskService.createTask(taskDTO, userId);
         return Result.success(taskId);
     }
 
@@ -73,7 +78,8 @@ public class TaskController {
      */
     @PutMapping
     public Result<Boolean> update(@Valid @RequestBody UpDataTaskDTO upDataTaskDTO) {
-        boolean success = taskService.updateTask(upDataTaskDTO, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = taskService.updateTask(upDataTaskDTO, userId);
         return Result.success(success);
     }
 
@@ -84,7 +90,8 @@ public class TaskController {
     public Result<Boolean> updateStatus(
             @PathVariable Long id,
             @RequestParam Integer status) {
-        boolean success = taskService.updateTaskStatus(id, status, getCurrentUserId());
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = taskService.updateTaskStatus(id, status, userId);
         return Result.success(success);
     }
 
@@ -93,11 +100,12 @@ public class TaskController {
      */
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
+        Long userId = SecurityUtils.getCurrentUserId();
         // 先验证权限
-        taskService.getTaskById(id, getCurrentUserId());
+        taskService.getTaskById(id, userId);
         // 删除
         // boolean success = taskService.removeById(id);
-        boolean success = taskService.logicDeleteById(id, getCurrentUserId());
+        boolean success = taskService.logicDeleteById(id, userId);
         return Result.success(success);
     }
 }
