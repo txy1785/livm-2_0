@@ -1,0 +1,177 @@
+<template>
+  <div class="kb-tree-wrapper">
+    <div class="toolbar">
+      <el-button size="small" type="primary" @click="openCreateDialog()">
+        新建目录
+      </el-button>
+      <el-button
+        size="small"
+        type="danger"
+        :disabled="!currentNode"
+        @click="handleDelete"
+      >
+        删除目录
+      </el-button>
+    </div>
+
+    <el-tree
+      ref="treeRef"
+      :data="treeData"
+      :props="treeProps"
+      lazy
+      node-key="id"
+      :load="loadChildren"
+      :highlight-current="true"
+      @node-click="onNodeClick"
+      v-loading="treeLoading"
+      class="kb-tree"
+    />
+
+    <el-dialog v-model="createDialogVisible" title="新建目录" width="420px">
+      <el-form :model="createForm" label-width="90px">
+        <el-form-item label="目录名称">
+          <el-input v-model="createForm.name" maxlength="50" show-word-limit />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="createDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="createLoading" @click="handleCreate">
+          确定
+        </el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { getChildren, createFolder, deleteFolder } from '@/api/kb/folder'
+
+const emit = defineEmits<{
+  (e: 'folder-click', id: number): void
+}>()
+
+const treeData = ref<any[]>([])
+const treeLoading = ref(false)
+const treeRef = ref()
+
+const currentNode = ref<any>(null)
+
+const createDialogVisible = ref(false)
+const createLoading = ref(false)
+const createForm = ref({
+  name: '',
+})
+
+const treeProps = {
+  label: 'name',
+  children: 'children',
+  isLeaf: 'leaf',
+}
+
+async function reloadRoot() {
+  const res = await getChildren(0)
+  treeData.value = Array.isArray(res) ? res : []
+}
+
+// 第一次加载根节点
+onMounted(async () => {
+  treeLoading.value = true
+  try {
+    await reloadRoot()
+  } catch (error: any) {
+    ElMessage.error(error.message || '加载文件夹失败')
+    treeData.value = []
+  } finally {
+    treeLoading.value = false
+  }
+})
+
+// 懒加载子节点
+const loadChildren = async (node: any, resolve: (data: any[]) => void) => {
+  try {
+    const res = await getChildren(node.data.id)
+    // 响应拦截器已经返回了 res.data，所以这里 res 就是数组
+    const children = Array.isArray(res) ? res : []
+    resolve(children)
+  } catch (error: any) {
+    ElMessage.error(error.message || '加载子文件夹失败')
+    resolve([])
+  }
+}
+
+// 节点点击
+function onNodeClick(data: any) {
+  currentNode.value = data
+  emit('folder-click', data.id)
+}
+
+function openCreateDialog() {
+  createForm.value.name = ''
+  createDialogVisible.value = true
+}
+
+async function handleCreate() {
+  const name = createForm.value.name?.trim()
+  if (!name) {
+    ElMessage.warning('请输入目录名称')
+    return
+  }
+
+  // 规则：选中目录则新建子目录；未选中则新建根目录
+  const parentId = currentNode.value?.id ? Number(currentNode.value.id) : 0
+
+  createLoading.value = true
+  try {
+    await createFolder({ parentId, name, sort: 0 })
+    ElMessage.success('创建成功')
+    createDialogVisible.value = false
+    // 简化处理：创建后重新拉根节点（保证树状态正确）
+    treeLoading.value = true
+    await reloadRoot()
+  } catch (error: any) {
+    ElMessage.error(error.message || '创建失败')
+  } finally {
+    createLoading.value = false
+    treeLoading.value = false
+  }
+}
+
+async function handleDelete() {
+  if (!currentNode.value?.id) return
+  try {
+    // 轻量确认，避免误删
+    const ok = window.confirm(`确定删除目录「${currentNode.value.name}」吗？`)
+    if (!ok) return
+
+    await deleteFolder(Number(currentNode.value.id))
+    ElMessage.success('删除成功')
+    currentNode.value = null
+    emit('folder-click', 0)
+    treeLoading.value = true
+    await reloadRoot()
+  } catch (error: any) {
+    ElMessage.error(error.message || '删除失败')
+  } finally {
+    treeLoading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.kb-tree-wrapper {
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kb-tree {
+  width: 100%;
+}
+</style>
+

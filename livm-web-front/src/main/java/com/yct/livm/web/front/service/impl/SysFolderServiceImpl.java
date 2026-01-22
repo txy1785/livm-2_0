@@ -1,4 +1,4 @@
-package com.yct.livm.web.admin.service.impl;
+package com.yct.livm.web.front.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yct.livm.common.enums.ResultCode;
@@ -8,9 +8,11 @@ import com.yct.livm.common.model.dto.FolderUpdateDTO;
 import com.yct.livm.common.model.pojo.SysFolder;
 import com.yct.livm.common.model.vo.FolderNodeVO;
 import com.yct.livm.common.utils.SecurityUtils;
-import com.yct.livm.web.admin.mapper.SysFolderMapper;
-import com.yct.livm.web.admin.service.ISysFolderService;
+import com.yct.livm.web.front.mapper.SysFolderMapper;
+import com.yct.livm.web.front.mapper.SysNoteMapper;
+import com.yct.livm.web.front.service.ISysFolderService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,12 +26,13 @@ import java.util.stream.Collectors;
 @Service
 public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder>
         implements ISysFolderService {
+
+    @Autowired
+    private SysNoteMapper noteMapper;
+
     @Override
     public List<FolderNodeVO> listChildren(Long parentId) {
-        Long userId = SecurityUtils.getCurrentUserId();
-        if (userId == null) {
-            throw new BusinessException(ResultCode.UNAUTHORIZED);
-        }
+        Long userId = SecurityUtils.requireCurrentUserId();
         List<SysFolder> list = this.lambdaQuery()
                 .eq(SysFolder::getUserId, userId)
                 .eq(SysFolder::getParentId, parentId)
@@ -43,7 +46,7 @@ public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder
     @Override
     public Long createFolder(FolderCreateDTO dto) {
         // 1. 检查用户是否登录
-        Long userid = isLogin();
+        Long userid = SecurityUtils.requireCurrentUserId();
 
         // 2. 检查父文件夹是否存在且属于当前用户
         if (!dto.getParentId().equals(0L)) {
@@ -68,7 +71,7 @@ public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder
     @Override
     public boolean updateFolder(Long id, FolderUpdateDTO dto) {
         // 1.检查用户是否登录
-        Long userId = this.isLogin();
+        Long userId = SecurityUtils.requireCurrentUserId();
 
         // 2.检查更新文件夹是否属于该用户
         SysFolder folder = this.checkFolderExistsAndOwned(id, userId);
@@ -98,7 +101,7 @@ public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder
     @Override
     public boolean logicDeleteById(Long id) {
         // 1.判断用户是否登录
-        Long userId = this.isLogin();
+        Long userId = SecurityUtils.requireCurrentUserId();
 
         // 2.检查文件夹是否存在且属于当前用户
         SysFolder folder = this.checkFolderExistsAndOwned(id, userId);
@@ -117,6 +120,9 @@ public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder
 
         // 4.检查是否有笔记
         // TODO 实现笔记业务后来完成
+        if (noteMapper.selectByFolderId(id, userId) > 0) {
+            throw new BusinessException(ResultCode.FOLDER_IN_NOTE_USE);
+        }
 
         // 6.逻辑删除
         boolean success = this.removeById(id);
@@ -181,14 +187,5 @@ public class SysFolderServiceImpl extends ServiceImpl<SysFolderMapper, SysFolder
             // 5. 更新当前父ID为“上级父ID”，继续循环
             currentParentId = parent != null ? parent.getParentId() : null;
         }
-    }
-
-    // 判断用户是否已经登录，如果登录返回用户Id，未登录则抛出异常
-    private Long isLogin() {
-        Long userId = SecurityUtils.getCurrentUserId();
-        if (userId == null) {
-            throw new BusinessException(ResultCode.UNAUTHORIZED);
-        }
-        return userId;
     }
 }

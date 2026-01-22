@@ -39,7 +39,10 @@ public enum ResultCode {
 
     FOLDER_NOT_FOUND(6501, "文件夹不存在"),
     FOLDER_FORBIDDEN(6503, "无权访问该文件夹"),
-    FOLDER_IN_FOLDER_USE(650, "该文件夹下存在子文件夹，无法删除");
+    FOLDER_IN_FOLDER_USE(6502, "该文件夹下存在子文件夹，无法删除"),
+    FOLDER_IN_NOTE_USE(6502, "该文件夹下存在文件，无法删除"),
+
+    NOTE_NOT_FOUND(6601, "笔记不存在");
 
     private final Integer code;
     private final String message;

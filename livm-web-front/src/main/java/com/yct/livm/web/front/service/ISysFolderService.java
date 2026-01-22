@@ -1,4 +1,4 @@
-package com.yct.livm.web.admin.service;
+package com.yct.livm.web.front.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.FolderCreateDTO;

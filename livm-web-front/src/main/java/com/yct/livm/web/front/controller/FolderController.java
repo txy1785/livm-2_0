@@ -1,10 +1,10 @@
-package com.yct.livm.web.admin.kb.controller;
+package com.yct.livm.web.front.controller;
 
 import com.yct.livm.common.model.dto.FolderCreateDTO;
 import com.yct.livm.common.model.dto.FolderUpdateDTO;
 import com.yct.livm.common.model.vo.FolderNodeVO;
 import com.yct.livm.common.model.vo.Result;
-import com.yct.livm.web.admin.service.ISysFolderService;
+import com.yct.livm.web.front.service.ISysFolderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +19,9 @@ import java.util.List;
  * @Description:
  */
 @RestController
-@RequestMapping("/kb/folders")
+@RequestMapping("/front/folders")
 @Validated
-public class KbFolderController {
+public class FolderController {
     @Autowired
     private ISysFolderService folderService;
 

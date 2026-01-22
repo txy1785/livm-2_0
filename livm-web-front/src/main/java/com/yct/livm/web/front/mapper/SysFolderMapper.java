@@ -1,4 +1,4 @@
-package com.yct.livm.web.admin.mapper;
+package com.yct.livm.web.front.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.yct.livm.common.model.pojo.SysFolder;

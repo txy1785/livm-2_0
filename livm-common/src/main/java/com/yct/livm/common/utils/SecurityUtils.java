@@ -1,5 +1,7 @@
 package com.yct.livm.common.utils;
 
+import com.yct.livm.common.enums.ResultCode;
+import com.yct.livm.common.exception.BusinessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -80,5 +82,19 @@ public class SecurityUtils {
 
         return authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(authority));
+    }
+
+    /**
+     * 获取当前登录用户ID（必须登录，否则抛异常）
+     *
+     * @return 用户ID
+     * @throws BusinessException 如果用户未登录
+     */
+    public static Long requireCurrentUserId() {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED, "用户未登录");
+        }
+        return userId;
     }
 }
