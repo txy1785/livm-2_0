@@ -35,7 +35,11 @@ public enum ResultCode {
     TASK_NOT_FOUND(6301, "任务不存在"),
     TASK_STATUS_ERROR(6302, "任务状态错误"),
 
-    SCHEDULE_NOT_FOUND(6401, "日程不存在");
+    SCHEDULE_NOT_FOUND(6401, "日程不存在"),
+
+    FOLDER_NOT_FOUND(6501, "文件夹不存在"),
+    FOLDER_FORBIDDEN(6503, "无权访问该文件夹"),
+    FOLDER_IN_FOLDER_USE(650, "该文件夹下存在子文件夹，无法删除");
 
     private final Integer code;
     private final String message;

@@ -64,6 +64,8 @@ public class SecurityUtils {
                 && !"anonymousUser".equals(authentication.getPrincipal());
     }
 
+
+
     /**
      * 检查当前用户是否有指定权限
      *
