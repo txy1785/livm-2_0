@@ -10,11 +10,17 @@ import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
+import com.yct.livm.common.model.vo.TodayTaskVO;
 import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.ITaskService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
 
 /**
  * @Author: Gx
@@ -115,6 +121,35 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
 
         // 2. 删除
         return this.removeById(id);
+    }
+
+    @Override
+    public List<TodayTaskVO> getTodayTasks(Long userId) {
+        // 1.获取今日开始时间
+        LocalDateTime todayStart = LocalDate.now().atStartOfDay();
+        // 2.获取今日结束时间
+        LocalDateTime todayEnd = LocalDate.now().atTime(LocalTime.MAX);
+        // 3.获取当前时间（判断是否预期）
+        LocalDateTime now = LocalDateTime.now();
+
+        // 4.构建查询条件：今日截止 + 已逾期 + 进行中
+        LambdaQueryWrapper<Task> wrapper = new LambdaQueryWrapper<>();
+        wrapper
+                .eq(Task::getUserId, userId)
+                .eq(Task::getDelFlag, 0) // 未删除
+                .and(w -> w
+                        // 条件1：今日截至（end_time在今天范围内）
+                        .between(Task::getEndTime, todayStart, todayEnd)
+                        // 条件2：已逾期（end_time < 当前时间 且 status != 2（已完成）—）
+                        .or(w2 -> w2.lt(Task::getEndTime, now).ne(Task::getStatus, 2))
+                        // 条件3：进行中
+                        .or(w3 -> w3.eq(Task::getStatus, 1))
+                )
+                .orderByAsc(Task::getPriority) // 优先级升序（高优先级在前）
+                .orderByAsc(Task::getEndTime); // 截止时间升序（早截止在前）
+
+        // 5.
+        return List.of();
     }
 
     /**

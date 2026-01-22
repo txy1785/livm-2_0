@@ -6,6 +6,9 @@ import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
+import com.yct.livm.common.model.vo.TodayTaskVO;
+
+import java.util.List;
 
 /**
  * @Author: Gx
@@ -64,4 +67,12 @@ public interface ITaskService extends IService<Task> {
      * @return
      */
     boolean logicDeleteById(Long id, Long userId);
+
+    /**
+     * 获取今日任务列表（聚合：今日截止 + 已逾期 + 进行中）
+     *
+     * @param userId 用户ID
+     * @return 今日任务列表
+     */
+    List<TodayTaskVO> getTodayTasks(Long userId);
 }
