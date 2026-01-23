@@ -14,7 +14,7 @@ export default defineConfig({
     proxy: {
       // 将前端的 /api 请求代理到后端（后端 context-path 也是 /api）
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8089',
         changeOrigin: true,
       },
     },

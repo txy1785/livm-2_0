@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from '@/views/Login.vue'
 import Home from '@/views/Home.vue'
+import TodayTasks from '@/views/task/TodayTasks.vue'
+import TaskList from '@/views/task/TaskList.vue'
+import Dashboard from '@/views/dashboard/Dashboard.vue'
 
 const routes = [
   // 默认跳到登录页
@@ -18,10 +21,28 @@ const routes = [
     meta: { title: '首页' },
   },
   {
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: Dashboard,
+    meta: { title: '仪表盘' },
+  },
+  {
     path: '/kb',
     name: 'KnowledgeBase',
     component: () => import('@/views/kb/KnowledgeBase.vue'),
     meta: { title: '知识库' },
+  },
+  {
+    path: '/tasks/today',
+    name: 'TodayTasks',
+    component: TodayTasks,
+    meta: { title: '今日任务' },
+  },
+  {
+    path: '/tasks',
+    name: 'TaskList',
+    component: TaskList,
+    meta: { title: '任务列表' },
   },
 ]
 

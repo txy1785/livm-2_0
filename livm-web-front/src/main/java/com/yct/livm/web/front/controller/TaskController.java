@@ -7,11 +7,14 @@ import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.Result;
+import com.yct.livm.common.model.vo.TodayTaskVO;
 import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.service.ITaskService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @Author: Gx
@@ -24,13 +27,6 @@ public class TaskController {
 
     @Autowired
     private ITaskService taskService;
-
-    // TODO: 权限控制部分会讲解如何获取当前登录用户ID
-    // 这里先用临时方法，后续会替换为从SecurityContext获取
-    private Long getCurrentUserId() {
-        // 临时返回1，实际应该从SecurityContext获取
-        return 1L;
-    }
 
     /**
      * 分页查询任务列表
@@ -106,5 +102,16 @@ public class TaskController {
         // boolean success = taskService.removeById(id);
         boolean success = taskService.logicDeleteById(id, userId);
         return Result.success(success);
+    }
+
+    /**
+     * 获取今日任务列表（聚合：今日截止 + 已逾期 + 进行中）
+     * @return
+     */
+    @GetMapping("/today")
+    public Result<List<TodayTaskVO>> getTodayTasks() {
+        Long userId = SecurityUtils.getCurrentUserId();
+        List<TodayTaskVO> tasks = taskService.getTodayTasks(userId);
+        return Result.success(tasks);
     }
 }

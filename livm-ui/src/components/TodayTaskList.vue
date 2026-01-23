@@ -1,0 +1,87 @@
+<!-- 今日任务清单组件 -->
+<template>
+    <el-card shadow="never">
+      <template #header>
+        <div class="task-list-header">
+          <span>今日任务</span>
+          <el-button 
+            type="primary" 
+            size="small" 
+            @click="handleViewAll"
+          >
+            查看全部
+          </el-button>
+        </div>
+      </template>
+  
+      <div v-loading="loading">
+        <el-empty 
+          v-if="!loading && tasks.length === 0" 
+          description="今日暂无任务"
+        />
+        
+        <div v-else class="task-list">
+          <TaskCard
+            v-for="task in tasks.slice(0, 5)"
+            :key="task.id"
+            :task="task"
+            @click="handleTaskClick"
+          />
+        </div>
+      </div>
+    </el-card>
+  </template>
+  
+  <script setup lang="ts">
+  import { ref, onMounted } from 'vue'
+  import { ElMessage } from 'element-plus'
+  import TaskCard from '@/components/TaskCard.vue'
+  import { getTodayTasks } from '@/api/task'
+  
+  const loading = ref(false)
+  const tasks = ref<any[]>([])
+  
+  // 加载今日任务
+  async function loadTodayTasks() {
+    loading.value = true
+    try {
+      const res = await getTodayTasks()
+      tasks.value = Array.isArray(res) ? res : []
+    } catch (error: any) {
+      ElMessage.error(error.message || '加载今日任务失败')
+      tasks.value = []
+    } finally {
+      loading.value = false
+    }
+  }
+  
+  // 任务卡片点击
+  function handleTaskClick(task: any) {
+    // TODO: 跳转到任务详情页或打开编辑对话框
+    ElMessage.info(`点击了任务：${task.taskName}`)
+  }
+  
+  // 查看全部
+  function handleViewAll() {
+    // TODO: 跳转到任务列表页
+    ElMessage.info('跳转到任务列表页')
+  }
+  
+  onMounted(() => {
+    loadTodayTasks()
+  })
+  </script>
+  
+  <style scoped>
+  .task-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  </style>

@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: Gx
@@ -148,8 +149,28 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
                 .orderByAsc(Task::getPriority) // 优先级升序（高优先级在前）
                 .orderByAsc(Task::getEndTime); // 截止时间升序（早截止在前）
 
-        // 5.
-        return List.of();
+        List<Task> tasks = this.list(wrapper);
+
+        // 5.转换为 VO，并计算是否逾期
+
+        return tasks.stream().map(task -> {
+            TodayTaskVO vo = new TodayTaskVO();
+            BeanUtils.copyProperties(task, vo);
+
+            // 计算是否预期：end_time < 当前时间 且 status != 2已完成
+            // 意思是：过期了，但没完成就叫做逾期
+            vo.setOverdue(task.getEndTime() != null
+                    && task.getEndTime().isBefore(now)
+                    && !task.getStatus().equals(2));
+
+            // 设置任务名称
+            vo.setTaskName(getTaskTypeName(task.getTaskType()));
+
+            // 设置优先级名称
+            vo.setPriorityName(getPriorityName(task.getPriority()));
+
+            return vo;
+        }).collect(Collectors.toList());
     }
 
     /**
@@ -203,5 +224,50 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         wrapper.eq(Task::getDelFlag, 0);
 
         return wrapper;
+    }
+
+    private TodayTaskVO toVO(Task pojo) {
+        TodayTaskVO vo = new TodayTaskVO();
+        BeanUtils.copyProperties(pojo, vo);
+        return vo;
+    }
+
+    /**
+     * 获取任务类型名称
+     */
+    private String getTaskTypeName(Integer taskType) {
+        if (taskType == null) {
+            return "未知任务名称";
+        }
+        switch (taskType) {
+            case 1:
+                return "日常";
+            case 2:
+                return "工作";
+            case 3:
+                return "学习";
+            default:
+                return "未知";
+        }
+    }
+
+
+    /**
+     * 获取优先级名称
+     */
+    private String getPriorityName(Integer priority) {
+        if (priority == null) {
+            return "未知";
+        }
+        switch (priority) {
+            case 1:
+                return "高";
+            case 2:
+                return "中";
+            case 3:
+                return "低";
+            default:
+                return "未知";
+        }
     }
 }
