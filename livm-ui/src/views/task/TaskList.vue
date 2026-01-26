@@ -184,14 +184,18 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
 import {
   pageTasks,
+  getTaskById,
   createTask,
   updateTask,
   updateTaskStatus,
   deleteTask,
 } from '@/api/task'
+
+const route = useRoute()
 
 const loading = ref(false)
 const tableData = ref<any[]>([])
@@ -436,8 +440,22 @@ function formatDateTime(dateTime: string) {
   return `${year}-${month}-${day} ${hours}:${minutes}`
 }
 
-onMounted(() => {
+onMounted(async () => {
   loadData()
+  
+  // 检查是否有taskId参数，如果有则自动打开编辑对话框
+  const taskId = route.query.taskId
+  if (taskId) {
+    const id = typeof taskId === 'string' ? parseInt(taskId) : Number(taskId)
+    if (!isNaN(id)) {
+      try {
+        const task = await getTaskById(id)
+        openEditDialog(task)
+      } catch (error: any) {
+        ElMessage.error(error.message || '加载任务失败')
+      }
+    }
+  }
 })
 </script>
 

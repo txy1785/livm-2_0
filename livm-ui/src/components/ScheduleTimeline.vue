@@ -48,9 +48,12 @@
   
   <script setup lang="ts">
   import { ref, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
   import { Clock, Location } from '@element-plus/icons-vue'
   import { ElMessage } from 'element-plus'
   import { getSchedulesByDate } from '@/api/schedule'
+  
+  const router = useRouter()
   
   const loading = ref(false)
   const schedules = ref<any[]>([])
@@ -90,8 +93,7 @@
   
   // 查看全部
   function handleViewAll() {
-    // TODO: 跳转到日程列表页
-    ElMessage.info('跳转到日程列表页')
+    router.push('/schedules')
   }
   
   onMounted(() => {

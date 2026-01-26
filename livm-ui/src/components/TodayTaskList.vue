@@ -37,7 +37,9 @@
   import { ElMessage } from 'element-plus'
   import TaskCard from '@/components/TaskCard.vue'
   import { getTodayTasks } from '@/api/task'
+  import { useRouter } from 'vue-router'
   
+  const router = useRouter()
   const loading = ref(false)
   const tasks = ref<any[]>([])
   
@@ -57,14 +59,14 @@
   
   // 任务卡片点击
   function handleTaskClick(task: any) {
-    // TODO: 跳转到任务详情页或打开编辑对话框
-    ElMessage.info(`点击了任务：${task.taskName}`)
+    router.push({ path: '/tasks', query: { taskId: task.id } })
   }
   
   // 查看全部
   function handleViewAll() {
     // TODO: 跳转到任务列表页
     ElMessage.info('跳转到任务列表页')
+    router.push('/tasks')
   }
   
   onMounted(() => {

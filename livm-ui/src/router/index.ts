@@ -4,6 +4,7 @@ import Home from '@/views/Home.vue'
 import TodayTasks from '@/views/task/TodayTasks.vue'
 import TaskList from '@/views/task/TaskList.vue'
 import Dashboard from '@/views/dashboard/Dashboard.vue'
+import ScheduleList from '@/views/schedule/ScheduleList.vue'
 
 const routes = [
   // 默认跳到登录页
@@ -43,6 +44,12 @@ const routes = [
     name: 'TaskList',
     component: TaskList,
     meta: { title: '任务列表' },
+  },
+  {
+    path: '/schedules',
+    name: 'ScheduleList',
+    component: ScheduleList,
+    meta: { title: '日程列表' },
   },
 ]
 

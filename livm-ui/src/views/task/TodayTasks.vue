@@ -34,10 +34,13 @@
   
   <script setup lang="ts">
   import { ref, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import { Refresh } from '@element-plus/icons-vue'
   import TaskCard from '@/components/TaskCard.vue'
   import { getTodayTasks } from '@/api/task'
+  
+  const router = useRouter()
   
   const loading = ref(false)
   const tasks = ref<any[]>([])
@@ -64,9 +67,7 @@
   
   // 任务卡片点击
   function handleTaskClick(task: any) {
-    // 跳转到任务详情页或打开编辑对话框
-    ElMessage.info(`点击了任务：${task.taskName}`)
-    // TODO: 实现跳转逻辑
+    router.push({ path: '/tasks', query: { taskId: task.id } })
   }
   
   onMounted(() => {

@@ -77,6 +77,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import FolderTree from './FolderTree.vue'
 import {
@@ -86,6 +87,8 @@ import {
   updateNote,
   deleteNote,
 } from '@/api/kb/note'
+
+const route = useRoute()
 
 const currentFolderId = ref<number | null>(null)
 const noteList = ref<any[]>([])
@@ -228,13 +231,39 @@ async function handleDeleteNote(noteId: number) {
 }
 
 // 快捷键保存
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 's') {
       e.preventDefault()
       saveNote()
     }
   })
+  
+  // 检查是否有noteId参数，如果有则自动打开笔记
+  const noteId = route.query.noteId
+  if (noteId) {
+    const id = typeof noteId === 'string' ? parseInt(noteId) : Number(noteId)
+    if (!isNaN(id)) {
+      try {
+        const res = await getNote(id)
+        currentNote.value = res
+        editorVisible.value = true
+        form.value = {
+          id: res.id,
+          title: res.title,
+          content: res.content || '',
+          folderId: res.folderId,
+        }
+        // 如果当前文件夹ID为空，则加载笔记所在的文件夹
+        if (!currentFolderId.value && res.folderId) {
+          currentFolderId.value = res.folderId
+          await loadNotes(res.folderId)
+        }
+      } catch (error: any) {
+        ElMessage.error(error.message || '加载笔记失败')
+      }
+    }
+  }
 })
 </script>
 

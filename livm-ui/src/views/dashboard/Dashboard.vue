@@ -76,11 +76,14 @@
   
   <script setup lang="ts">
   import { ref, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import StatCard from '@/components/StatCard.vue'
   import ScheduleTimeline from '@/components/ScheduleTimeline.vue'
   import TodayTaskList from '@/components/TodayTaskList.vue'
   import { getDashboardSummary } from '@/api/dashboard'
+  
+  const router = useRouter()
   
   const loading = ref(false)
   const summary = ref<any>({
@@ -113,7 +116,8 @@
   // 笔记点击
   function handleNoteClick(note: any) {
     // TODO: 跳转到笔记详情页
-    ElMessage.info(`点击了笔记：${note.title}`)
+    // ElMessage.info(`点击了笔记：${note.title}`)
+    router.push({path: '/kb', query: { noteId: note.id}})
   }
   
   // 格式化日期时间
