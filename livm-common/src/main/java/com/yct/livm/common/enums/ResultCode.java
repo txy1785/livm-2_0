@@ -1,5 +1,7 @@
 package com.yct.livm.common.enums;
 
+import com.yct.livm.common.model.pojo.FinanceAccount;
+
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:50
@@ -42,7 +44,16 @@ public enum ResultCode {
     FOLDER_IN_FOLDER_USE(6502, "该文件夹下存在子文件夹，无法删除"),
     FOLDER_IN_NOTE_USE(6502, "该文件夹下存在文件，无法删除"),
 
-    NOTE_NOT_FOUND(6601, "笔记不存在");
+    NOTE_NOT_FOUND(6601, "笔记不存在"),
+
+    FINANCE_ACCOUNT_NOT_FOUND(6701, "账户不存在"),
+    FINANCE_CATEGORY_NOT_FOUND(6701, "账户分类不存在"),
+    FINANCE_RECORD_NOT_FOUND(6701, "财务记录不存在"),
+    FINANCE_BUDGET_NOT_FOUND(6701, "预算对象不存在"),
+    FINANCE_ACCOUNT_FORBIDDEN(6703, "无权访问该账户"),
+    FINANCE_CATEGORY_FORBIDDEN(6703, "无权访问该分类"),
+    FINANCE_RECORD_FORBIDDEN(6703, "无权访问该财务记录"),
+    FINANCE_BUDGET_FORBIDDEN(6703, "无权访问该预算对象");
 
     private final Integer code;
     private final String message;

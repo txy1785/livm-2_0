@@ -62,7 +62,7 @@
 ```java
 package com.yct.livm.web.front.controller;
 
-import com.yct.livm.common.model.dto.FinanceAccountDTO;
+import com.yct.livm.common.model.dto.FinanceAccountCreateDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.service.IFinanceAccountService;
@@ -219,7 +219,7 @@ public class FinanceAccountController {
 ```java
 package com.yct.livm.web.front.controller;
 
-import com.yct.livm.common.model.dto.FinanceCategoryDTO;
+import com.yct.livm.common.model.dto.FinanceCategoryCreateDTO;
 import com.yct.livm.common.model.pojo.FinanceCategory;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.service.IFinanceCategoryService;
@@ -343,7 +343,7 @@ package com.yct.livm.web.front.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yct.livm.common.model.dto.FinanceRecordDTO;
+import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.pojo.FinanceRecord;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.service.IFinanceRecordService;
@@ -515,7 +515,7 @@ public class FinanceRecordController {
 ```java
 package com.yct.livm.web.front.controller;
 
-import com.yct.livm.common.model.dto.FinanceBudgetDTO;
+import com.yct.livm.common.model.dto.FinanceBudgetCreateDTO;
 import com.yct.livm.common.model.pojo.FinanceBudget;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.service.IFinanceBudgetService;

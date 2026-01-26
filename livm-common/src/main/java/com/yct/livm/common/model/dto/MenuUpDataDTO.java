@@ -10,7 +10,7 @@ import lombok.Data;
  * @Description:
  */
 @Data
-public class UpDataMenuDTO {
+public class MenuUpDataDTO {
 
     @NotNull(message = "更新菜单时，菜单ID不能为空")
     private Long id;

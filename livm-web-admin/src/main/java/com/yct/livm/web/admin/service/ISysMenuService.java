@@ -3,10 +3,9 @@ package com.yct.livm.web.admin.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.MenuDTO;
-import com.yct.livm.common.model.dto.UpDataMenuDTO;
+import com.yct.livm.common.model.dto.MenuUpDataDTO;
 import com.yct.livm.common.model.pojo.SysMenu;
 import com.yct.livm.common.model.vo.MenuVO;
-import com.yct.livm.common.model.vo.Result;
 
 import java.util.List;
 
@@ -26,10 +25,10 @@ public interface ISysMenuService extends IService<SysMenu> {
 
     /**
      * 更新菜单
-     * @param upDataMenuDTO 菜单DTO
+     * @param menuUpDataDTO 菜单DTO
      * @return 是否成功
      */
-    boolean updateMenu(UpDataMenuDTO upDataMenuDTO);
+    boolean updateMenu(MenuUpDataDTO menuUpDataDTO);
 
     /**
      * 检查菜单是否有子菜单

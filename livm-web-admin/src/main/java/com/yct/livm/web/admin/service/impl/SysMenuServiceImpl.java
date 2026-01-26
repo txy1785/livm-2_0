@@ -7,10 +7,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.MenuDTO;
-import com.yct.livm.common.model.dto.UpDataMenuDTO;
+import com.yct.livm.common.model.dto.MenuUpDataDTO;
 import com.yct.livm.common.model.pojo.SysMenu;
 import com.yct.livm.common.model.vo.MenuVO;
-import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.web.admin.mapper.SysMenuMapper;
 import com.yct.livm.web.admin.service.ISysMenuService;
 import org.springframework.beans.BeanUtils;
@@ -58,19 +57,19 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     }
 
     @Override
-    public boolean updateMenu(UpDataMenuDTO upDataMenuDTO) {
+    public boolean updateMenu(MenuUpDataDTO menuUpDataDTO) {
 
         // 1. 检查菜单是否存在
-        this.getByMenuId(upDataMenuDTO.getId());
+        this.getByMenuId(menuUpDataDTO.getId());
 
         // 2. 检查是否将父菜单设置为自己或自己的子菜单（防止循环引用）
-        if (upDataMenuDTO.getParentId() != null && upDataMenuDTO.getParentId().equals(upDataMenuDTO.getId())) {
+        if (menuUpDataDTO.getParentId() != null && menuUpDataDTO.getParentId().equals(menuUpDataDTO.getId())) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "不能将父菜单设置为自己");
         }
 
         // 3. 复制属性
         SysMenu upDataMenu = new SysMenu();
-        BeanUtils.copyProperties(upDataMenuDTO, upDataMenu);
+        BeanUtils.copyProperties(menuUpDataDTO, upDataMenu);
 
         // 4. 更新菜单
         return this.updateById(upDataMenu);

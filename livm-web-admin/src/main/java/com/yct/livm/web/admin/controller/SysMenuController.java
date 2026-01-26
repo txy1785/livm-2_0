@@ -1,12 +1,8 @@
 package com.yct.livm.web.admin.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yct.livm.common.enums.ResultCode;
-import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.MenuDTO;
-import com.yct.livm.common.model.dto.UpDataMenuDTO;
+import com.yct.livm.common.model.dto.MenuUpDataDTO;
 import com.yct.livm.common.model.pojo.SysMenu;
 import com.yct.livm.common.model.vo.MenuVO;
 import com.yct.livm.common.model.vo.Result;
@@ -85,9 +81,9 @@ public class SysMenuController {
      * 更新菜单
      */
     @PutMapping
-    public Result<Boolean> update(@Valid @RequestBody UpDataMenuDTO upDataMenuDTO) {
+    public Result<Boolean> update(@Valid @RequestBody MenuUpDataDTO menuUpDataDTO) {
         // 已经使用@Valid做参数校验了，这里不需要重复
-        boolean success = menuService.updateMenu(upDataMenuDTO);
+        boolean success = menuService.updateMenu(menuUpDataDTO);
         return Result.success(success);
     }
 

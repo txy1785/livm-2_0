@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
 @SpringBootApplication(exclude = {
         HibernateJpaAutoConfiguration.class
 })
+
 public class LifeManagerApplication {
 
     public static void main(String[] args) {

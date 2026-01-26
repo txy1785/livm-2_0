@@ -1,7 +1,6 @@
 package com.yct.livm.web.admin.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -9,7 +8,6 @@ import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.UserDTO;
 import com.yct.livm.common.model.pojo.SysUser;
-import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.PasswordUtils;
 import com.yct.livm.common.utils.StringUtils;
 import com.yct.livm.web.admin.mapper.SysUserMapper;

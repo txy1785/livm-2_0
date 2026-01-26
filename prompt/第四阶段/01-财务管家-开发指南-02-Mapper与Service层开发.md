@@ -526,9 +526,13 @@ public interface IFinanceRecordService extends IService<FinanceRecord> {
      * @param accountId 账户ID（可选）
      * @param categoryId 分类ID（可选）
      * @param recordType 记录类型（可选）
-     * @param startDate 开始日期（可选）
-     * @param endDate 结束日期（可选）
+     * @param startDate 开始日期（可选，用于筛选 record_date >= startDate）
+     * @param endDate 结束日期（可选，用于筛选 record_date <= endDate）
      * @return 分页结果
+     * 
+     * 注意：startDate 和 endDate 是查询参数，不是数据库字段
+     * - 它们用于筛选 finance_record 表中的 record_date 字段
+     * - 数据库表中只有 record_date 字段，没有 startDate 和 endDate 字段
      */
     IPage<FinanceRecord> pageRecords(
             Page<FinanceRecord> page,
@@ -572,9 +576,12 @@ public interface IFinanceRecordService extends IService<FinanceRecord> {
      * 
      * @param userId 用户ID
      * @param recordType 记录类型：1-收入，2-支出
-     * @param startDate 开始日期
-     * @param endDate 结束日期
+     * @param startDate 开始日期（可选，用于筛选 record_date >= startDate）
+     * @param endDate 结束日期（可选，用于筛选 record_date <= endDate）
      * @return 总金额
+     * 
+     * 注意：startDate 和 endDate 是查询参数，不是数据库字段
+     * - 它们用于筛选 finance_record 表中的 record_date 字段
      */
     BigDecimal sumAmount(Long userId, Integer recordType, LocalDate startDate, LocalDate endDate);
     
@@ -583,9 +590,12 @@ public interface IFinanceRecordService extends IService<FinanceRecord> {
      * 
      * @param userId 用户ID
      * @param recordType 记录类型
-     * @param startDate 开始日期
-     * @param endDate 结束日期
+     * @param startDate 开始日期（可选，用于筛选 record_date >= startDate）
+     * @param endDate 结束日期（可选，用于筛选 record_date <= endDate）
      * @return Map<分类ID, 金额>
+     * 
+     * 注意：startDate 和 endDate 是查询参数，不是数据库字段
+     * - 它们用于筛选 finance_record 表中的 record_date 字段
      */
     Map<Long, BigDecimal> sumAmountByCategory(
             Long userId, 
@@ -659,11 +669,15 @@ public class FinanceRecordServiceImpl
         if (recordType != null) {
             wrapper.eq(FinanceRecord::getRecordType, recordType);
         }
+        // 为什么 startDate 和 endDate 是查询参数而不是数据库字段？
+        // - 它们是用于筛选 record_date 字段的查询条件
+        // - 数据库表中只有 record_date 字段，没有 startDate 和 endDate 字段
+        // - 这样可以灵活地查询任意日期范围的记录
         if (startDate != null) {
-            wrapper.ge(FinanceRecord::getRecordDate, startDate);  // >=
+            wrapper.ge(FinanceRecord::getRecordDate, startDate);  // record_date >= startDate
         }
         if (endDate != null) {
-            wrapper.le(FinanceRecord::getRecordDate, endDate);  // <=
+            wrapper.le(FinanceRecord::getRecordDate, endDate);  // record_date <= endDate
         }
         
         // 按日期倒序排列（最新的在前）
