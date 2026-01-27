@@ -31,6 +31,12 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    @Autowired
+    private CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
+
+    @Autowired
+    private CustomAccessDeniedHandler customAccessDeniedHandler;
+
     /**
      * 密码编辑器
      */
@@ -81,6 +87,14 @@ public class SecurityConfig {
 
                         // 其他请求需要认证
                         .anyRequest().authenticated()
+                )
+
+                // 配置异常处理
+                .exceptionHandling(exception -> exception
+                        // 未认证时（未登录或Token无效）返回401
+                        .authenticationEntryPoint(customAuthenticationEntryPoint)
+                        // 已认证但无权限时返回403
+                        .accessDeniedHandler(customAccessDeniedHandler)
                 )
 
                 // 添加JWT过滤器（在UsernamePasswordAuthenticationFilter之前）

@@ -39,7 +39,7 @@ public class Result<T> {
     public static <T> Result<T> error(ResultCode resultCode) {
         Result<T> result = new Result<>();
         result.setCode(resultCode.getCode());
-        result.setMessage(result.getMessage());
+        result.setMessage(resultCode.getMessage());
         return result;
     }
 

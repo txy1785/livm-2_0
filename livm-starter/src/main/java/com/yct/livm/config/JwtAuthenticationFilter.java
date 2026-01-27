@@ -2,6 +2,7 @@ package com.yct.livm.config;
 
 import com.yct.livm.common.utils.JwtUtils;
 import com.yct.livm.common.utils.StringUtils;
+import com.yct.livm.service.impl.UserDetailsServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

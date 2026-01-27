@@ -7,6 +7,9 @@
       <el-button @click="$router.push('/tasks/today')" style="margin-left: 12px;">
         今日任务
       </el-button>
+      <el-button @click="$router.push('/finance/accounts')" style="margin-left: 12px;">
+        财务管家
+      </el-button>
     </div>
   </div>
 </template>

@@ -16,7 +16,6 @@ import java.time.LocalDate;
 @Data
 public class FinanceRecordUpDateDTO {
 
-    @NotNull(message = "财务记录主键ID不能为空")
     private Long id;
     /**
      * 账户ID

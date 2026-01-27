@@ -5,6 +5,10 @@ import TodayTasks from '@/views/task/TodayTasks.vue'
 import TaskList from '@/views/task/TaskList.vue'
 import Dashboard from '@/views/dashboard/Dashboard.vue'
 import ScheduleList from '@/views/schedule/ScheduleList.vue'
+import FinanceAccount from '@/views/finance/FinanceAccount.vue'
+import FinanceRecord from '@/views/finance/FinanceRecord.vue'
+import FinanceBudget from '@/views/finance/FinanceBudget.vue'
+import FinanceReport from '@/views/finance/FinanceReport.vue'
 
 const routes = [
   // 默认跳到登录页
@@ -51,12 +55,38 @@ const routes = [
     component: ScheduleList,
     meta: { title: '日程列表' },
   },
+
+   // 财务管家模块路由
+   {
+    path: '/finance/accounts',
+    name: 'FinanceAccount',
+    component: FinanceAccount,
+    meta: { title: '账户管理' },
+  },
+  {
+    path: '/finance/records',
+    name: 'FinanceRecord',
+    component: FinanceRecord,
+    meta: { title: '收支记录' },
+  },
+  {
+    path: '/finance/budgets',
+    name: 'FinanceBudget',
+    component: FinanceBudget,
+    meta: { title: '预算管理' },
+  },
+  {
+    path: '/finance/reports',
+    name: 'FinanceReport',
+    component: FinanceReport,
+    meta: { title: '报表分析' },
+  },
 ]
 
 const router = createRouter({ history: createWebHistory(), routes })
 
 // 简单路由守卫：未登录时拦截需要认证的页面
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const token = localStorage.getItem('token')
   if (to.meta.public) {
     return next()

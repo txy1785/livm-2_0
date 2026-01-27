@@ -50,6 +50,8 @@ public enum ResultCode {
     FINANCE_CATEGORY_NOT_FOUND(6701, "账户分类不存在"),
     FINANCE_RECORD_NOT_FOUND(6701, "财务记录不存在"),
     FINANCE_BUDGET_NOT_FOUND(6701, "预算对象不存在"),
+    FINANCE_BUDGET_BAD_REQUEST(6700, "参数错误"),
+
     FINANCE_ACCOUNT_FORBIDDEN(6703, "无权访问该账户"),
     FINANCE_CATEGORY_FORBIDDEN(6703, "无权访问该分类"),
     FINANCE_RECORD_FORBIDDEN(6703, "无权访问该财务记录"),

@@ -1,7 +1,6 @@
 package com.yct.livm.common.model.dto;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -14,7 +13,6 @@ import java.math.BigDecimal;
 @Data
 public class FinanceBudgetUpDateDTO {
 
-    @NotNull(message = "预算ID不能为空")
     private Long id;
 
     /**
@@ -36,10 +34,13 @@ public class FinanceBudgetUpDateDTO {
     /**
      * 预算年份
      */
+    @Min(value = 1, message = "预算年份必须大于0")
     private Integer budgetYear;
 
     /**
      * 预算月份（年度预算时为NULL）
      */
+    @Min(value = 1, message = "月份不能小于1")
+    @Max(value = 12, message = "月份不能大于12")
     private Integer budgetMonth;
 }

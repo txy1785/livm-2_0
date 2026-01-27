@@ -13,6 +13,13 @@
         <el-menu-item index="/kb">知识库</el-menu-item>
         <el-menu-item index="/tasks">任务列表</el-menu-item>
         <el-menu-item index="/tasks/today">今日任务</el-menu-item>
+        <el-sub-menu index="/finance">
+          <template #title>财务管家</template>
+          <el-menu-item index="/finance/accounts">账户管理</el-menu-item>
+          <el-menu-item index="/finance/records">收支记录</el-menu-item>
+          <el-menu-item index="/finance/budgets">预算管理</el-menu-item>
+          <el-menu-item index="/finance/reports">报表分析</el-menu-item>
+        </el-sub-menu>
       </el-menu>
     </el-header>
     <el-main class="app-main">

@@ -13,7 +13,6 @@ import lombok.Data;
 @Data
 public class FinanceCategoryUpDateDTO {
 
-    @NotNull(message = "分类ID不能为空")
     private Long id;
 
     @Size(max = 50, message = "分类名称长度不能超过50个字符")

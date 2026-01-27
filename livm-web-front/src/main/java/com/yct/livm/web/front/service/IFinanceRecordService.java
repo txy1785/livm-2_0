@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceRecord;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,7 +17,6 @@ import java.util.Map;
  * @Date: 2026/1/26 - 01 - 26 - 17:00
  * @Description: 财务记录Service接口
  */
-
 public interface IFinanceRecordService extends IService<FinanceRecord> {
 
     /**

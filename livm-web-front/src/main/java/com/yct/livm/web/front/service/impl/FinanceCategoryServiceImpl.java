@@ -49,6 +49,7 @@ public class FinanceCategoryServiceImpl extends ServiceImpl<FinanceCategoryMappe
     @Override
     public Long createCategory(FinanceCategoryCreateDTO categoryDTO, Long userId) {
         FinanceCategory category = new FinanceCategory();
+        BeanUtils.copyProperties(categoryDTO, category);
         category.setUserId(userId);
         category.setSort(0);
         this.save(category);

@@ -13,6 +13,7 @@ import com.yct.livm.common.model.pojo.FinanceRecord;
 import com.yct.livm.web.front.mapper.FinanceRecordMapper;
 import com.yct.livm.web.front.service.IFinanceRecordService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
  * @Date: 2026/1/26 - 01 - 26 - 17:02
  * @Description:
  */
+@Service
 public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, FinanceRecord>
         implements IFinanceRecordService {
     @Override
@@ -172,7 +174,7 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
         if (record == null) {
             throw new BusinessException(ResultCode.FINANCE_RECORD_NOT_FOUND);
         }
-        if (record.getUserId().equals(userId)) {
+        if (!record.getUserId().equals(userId)) {
             throw new BusinessException(ResultCode.FINANCE_RECORD_FORBIDDEN);
         }
         return record;

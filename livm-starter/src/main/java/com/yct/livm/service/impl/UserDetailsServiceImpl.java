@@ -1,4 +1,4 @@
-package com.yct.livm.config;
+package com.yct.livm.service.impl;
 
 import com.yct.livm.common.model.pojo.SysUser;
 import com.yct.livm.web.admin.service.ISysUserService;

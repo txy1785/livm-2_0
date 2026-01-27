@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @Data
 public class FinanceAccountUpDateDTO {
 
-    @NotNull(message = "账户ID不能为空")
+    // @NotNull(message = "账户ID不能为空")
     private Long id;
     /**
      * 账户名称
