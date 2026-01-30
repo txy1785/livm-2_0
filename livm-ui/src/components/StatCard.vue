@@ -1,18 +1,18 @@
 <!-- 统计卡片组件 -->
 <template>
-    <el-card :class="['stat-card', `stat-card-${type}`]" shadow="hover">
-      <div class="stat-content">
-        <div class="stat-icon">
-          <el-icon :size="40">
-            <component :is="icon" />
-          </el-icon>
-        </div>
-        <div class="stat-info">
-          <div class="stat-value">{{ value }}</div>
-          <div class="stat-label">{{ label }}</div>
-        </div>
+  <el-card :class="['stat-card', 'card-hover-zoom', `stat-card-${type}`]" shadow="never">
+    <div class="stat-content">
+      <div class="stat-icon">
+        <el-icon :size="28">
+          <component :is="icon" />
+        </el-icon>
       </div>
-    </el-card>
+      <div class="stat-info">
+        <div class="stat-value">{{ value }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </div>
+  </el-card>
   </template>
   
   <script setup lang="ts">
@@ -20,7 +20,7 @@
     List, 
     Warning, 
     Calendar, 
-    Document 
+    Notebook 
   } from '@element-plus/icons-vue'
   
   interface Props {
@@ -35,47 +35,53 @@
     pending: List,
     overdue: Warning,
     schedule: Calendar,
-    note: Document
+    note: Notebook
   }
   
   const icon = iconMap[props.type]
   </script>
   
   <style scoped>
-  .stat-card {
-    border-radius: 8px;
-    transition: all 0.3s;
+  /* 说明：hover 动效交给全局 .card-hover-zoom；这里只负责皮肤 */
+  .stat-card :deep(.el-card__body) {
+    padding: 10px 14px;
   }
-  
-  .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-  }
-  
+
   .stat-card-pending {
-    border-left: 4px solid #409eff;
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    color: #fff;
   }
   
   .stat-card-overdue {
-    border-left: 4px solid #f56c6c;
+    background: linear-gradient(135deg, #fb7185, #fb923c);
+    color: #fff;
   }
   
   .stat-card-schedule {
-    border-left: 4px solid #67c23a;
+    background: linear-gradient(135deg, #34d399, #22c55e);
+    color: #fff;
   }
   
   .stat-card-note {
-    border-left: 4px solid #e6a23c;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    color: #fff;
   }
   
   .stat-content {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
   }
   
   .stat-icon {
-    color: #909399;
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.95);
   }
   
   .stat-info {
@@ -83,15 +89,14 @@
   }
   
   .stat-value {
-    font-size: 32px;
-    font-weight: 600;
-    color: #303133;
+    font-size: 22px;
+    font-weight: 700;
     line-height: 1;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   
   .stat-label {
-    font-size: 14px;
-    color: #909399;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
   }
   </style>

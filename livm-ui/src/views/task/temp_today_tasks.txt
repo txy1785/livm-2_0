@@ -1,0 +1,359 @@
+﻿<template>
+    <div class="today-tasks-page">
+      <el-card shadow="never">
+        <template #header>
+          <div class="page-header">
+            <h2>浠婃棩浠诲姟</h2>
+            <el-button type="primary" @click="handleRefresh">
+              <el-icon><Refresh /></el-icon>
+              鍒锋柊
+            </el-button>
+          </div>
+        </template>
+  
+        <div v-loading="loading" class="tasks-container">
+          <template v-if="!loading">
+            <el-empty 
+              v-if="todayTasks.length === 0 && overdueTasks.length === 0" 
+              description="浠婃棩鏆傛棤浠诲姟"
+            />
+
+            <template v-else>
+              <div v-if="todayTasks.length > 0">
+                <h3 class="section-title">浠婂ぉ鍒版湡 / 杩涜涓?/h3>
+                <div class="tasks-grid">
+                  <TaskCard
+                    v-for="task in todayTasks"
+                    :key="task.id"
+                    :task="task"
+                    @click="handleTaskClick"
+                  />
+                </div>
+              </div>
+              <div v-if="overdueTasks.length > 0" class="overdue-section">
+                <h3 class="section-title">閫炬湡鏈畬鎴?/h3>
+                <div class="tasks-grid">
+                  <TaskCard
+                    v-for="task in overdueTasks"
+                    :key="task.id"
+                    :task="task"
+                    @click="handleTaskClick"
+                  />
+                </div>
+              </div>
+            </template>
+          </template>
+        </div>
+      </el-card>
+
+      <!-- 浠诲姟璇︽儏/缂栬緫瀵硅瘽妗?-->
+      <el-dialog
+        v-model="dialogVisible"
+        title="浠诲姟璇︽儏"
+        width="600px"
+        :close-on-click-modal="false"
+      >
+        <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
+          <el-form-item label="浠诲姟鍚嶇О" prop="taskName">
+            <el-input v-model="form.taskName" maxlength="100" show-word-limit />
+          </el-form-item>
+          <el-form-item label="浠诲姟鎻忚堪">
+            <el-input
+              v-model="form.taskDesc"
+              type="textarea"
+              :rows="3"
+              maxlength="1000"
+              show-word-limit
+            />
+          </el-form-item>
+          <el-form-item label="浠诲姟绫诲瀷">
+            <el-select v-model="form.taskType" placeholder="璇烽€夋嫨绫诲瀷" style="width: 100%">
+              <el-option label="鏃ュ父" :value="1" />
+              <el-option label="宸ヤ綔" :value="2" />
+              <el-option label="瀛︿範" :value="3" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="浼樺厛绾?>
+            <el-select v-model="form.priority" placeholder="璇烽€夋嫨浼樺厛绾? style="width: 100%">
+              <el-option label="楂? :value="1" />
+              <el-option label="涓? :value="2" />
+              <el-option label="浣? :value="3" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="鐘舵€?>
+            <el-select v-model="form.status" placeholder="璇烽€夋嫨鐘舵€? style="width: 100%">
+              <el-option label="寰呭姙" :value="0" />
+              <el-option label="杩涜涓? :value="1" />
+              <el-option label="宸插畬鎴? :value="2" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="寮€濮嬫椂闂?>
+            <el-date-picker
+              v-model="form.startTime"
+              type="datetime"
+              placeholder="閫夋嫨寮€濮嬫椂闂?
+              style="width: 100%"
+            />
+          </el-form-item>
+          <el-form-item label="鎴鏃堕棿" prop="endTime">
+            <el-date-picker
+              v-model="form.endTime"
+              type="datetime"
+              placeholder="閫夋嫨鎴鏃堕棿锛堝彲寤舵湡锛?
+              style="width: 100%"
+            />
+            <div class="form-tip" v-if="form.overdue">
+              <el-icon><Warning /></el-icon>
+              <span>姝や换鍔″凡閫炬湡锛屽缓璁欢鏈熸埅姝㈡椂闂?/span>
+            </div>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-button @click="dialogVisible = false">鍙?娑?/el-button>
+            <!-- <el-button type="warning" :loading="dialogLoading" @click="handleExtend"> -->
+            <el-button type="warning" :loading="dialogLoading" @click="extendTask">
+              浠呭欢鏈?
+            </el-button>
+            <el-button type="primary" :loading="dialogLoading" @click="handleSave">
+              淇濆瓨淇敼
+            </el-button>
+          </div>
+        </template>
+      </el-dialog>
+    </div>
+  </template>
+  
+  <script setup lang="ts">
+  import { ref, reactive, onMounted } from 'vue'
+  import { ElMessage, FormInstance, FormRules } from 'element-plus'
+  import { Refresh, Warning } from '@element-plus/icons-vue'
+  import TaskCard from '@/components/TaskCard.vue'
+  import { getTodayTasks, getTaskById, updateTask, extendTask } from '@/api/task'
+  
+  const loading = ref(false)
+  const todayTasks = ref<any[]>([])
+  const overdueTasks = ref<any[]>([])
+  
+  // 瀵硅瘽妗嗙浉鍏?
+  const dialogVisible = ref(false)
+  const dialogLoading = ref(false)
+  const formRef = ref<FormInstance>()
+  
+  const form = reactive<any>({
+    id: null,
+    taskName: '',
+    taskDesc: '',
+    taskType: 1,
+    priority: 2,
+    status: 0,
+    startTime: null,
+    endTime: null,
+    overdue: false,
+  })
+  
+  const rules: FormRules = {
+    taskName: [{ required: true, message: '璇疯緭鍏ヤ换鍔″悕绉?, trigger: 'blur' }],
+  }
+  
+  // 鍔犺浇浠婃棩浠诲姟
+  async function loadTodayTasks() {
+    loading.value = true
+    try {
+      const res = await getTodayTasks()
+      const list = Array.isArray(res) ? res : []
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const end = new Date()
+      end.setHours(23, 59, 59, 999)
+
+      const today: any[] = []
+      const overdue: any[] = []
+
+      for (const t of list) {
+        const endTime = t.endTime ? new Date(t.endTime) : null
+        const isToday = endTime && endTime >= start && endTime <= end
+        if (isToday || t.status === 1) {
+          today.push(t)
+        } else if (t.overdue) {
+          overdue.push(t)
+        }
+      }
+      todayTasks.value = today
+      overdueTasks.value = overdue
+    } catch (error: any) {
+      ElMessage.error(error.message || '鍔犺浇浠婃棩浠诲姟澶辫触')
+      todayTasks.value = []
+      overdueTasks.value = []
+    } finally {
+      loading.value = false
+    }
+  }
+  
+  // 鍒锋柊
+  function handleRefresh() {
+    loadTodayTasks()
+  }
+  
+  // 浠诲姟鍗＄墖鐐瑰嚮 - 鎵撳紑璇︽儏瀵硅瘽妗?
+  async function handleTaskClick(task: any) {
+    try {
+      // 鑾峰彇瀹屾暣鐨勪换鍔¤鎯?
+      const taskDetail = await getTaskById(task.id)
+      Object.assign(form, {
+        id: taskDetail.id,
+        taskName: taskDetail.taskName || '',
+        taskDesc: taskDetail.taskDesc || '',
+        taskType: taskDetail.taskType ?? 1,
+        priority: taskDetail.priority ?? 2,
+        status: taskDetail.status ?? 0,
+        startTime: taskDetail.startTime || null,
+        endTime: taskDetail.endTime || null,
+        overdue: taskDetail.overdue || false,
+      })
+      dialogVisible.value = true
+    } catch (error: any) {
+      ElMessage.error(error.message || '鍔犺浇浠诲姟璇︽儏澶辫触')
+    }
+  }
+  
+  // 浠呭欢鏈熶换鍔★紙鍙洿鏂版埅姝㈡椂闂达級
+
+  // 浠呭欢鏈熶换鍔★紙鍙洿鏂版埅姝㈡椂闂达級
+  async function extendTask() {
+    if (!form.endTime) {
+      ElMessage.warning('璇烽€夋嫨鏂扮殑鎴鏃堕棿')
+      return
+    }
+    dialogLoading.value = true
+    try {
+      // 浣跨敤鏂扮殑寤舵湡鎺ュ彛锛屼紶鍏?Date 瀵硅薄
+      await extendTask(form.id, form.endTime)
+      ElMessage.success('浠诲姟宸插欢鏈?)
+      dialogVisible.value = false
+      loadTodayTasks() // 鍒锋柊鍒楄〃
+    } catch (error: any) {
+      ElMessage.error(error.message || '寤舵湡澶辫触')
+    } finally {
+      dialogLoading.value = false
+    }
+  }
+
+  // TODO 鍚庣画鍙互鍦ㄥ悗绔坊鍔犳寚瀹氬欢鏈熸椂闂?
+  // async function handleExtend() {
+  //   if (!form.endTime) {
+  //     ElMessage.warning('璇烽€夋嫨鏂扮殑鎴鏃堕棿')
+  //     return
+  //   }
+  //   dialogLoading.value = true
+  //   try {
+  //     await updateTask({
+  //       id: form.id,
+  //       endTime: form.endTime,
+  //     })
+  //     ElMessage.success('浠诲姟宸插欢鏈?)
+  //     dialogVisible.value = false
+  //     loadTodayTasks() // 鍒锋柊鍒楄〃
+  //   } catch (error: any) {
+  //     ElMessage.error(error.message || '寤舵湡澶辫触')
+  //   } finally {
+  //     dialogLoading.value = false
+  //   }
+  // }
+  
+  // 淇濆瓨鎵€鏈変慨鏀?
+  async function handleSave() {
+    if (!formRef.value) return
+    await formRef.value.validate(async (valid) => {
+      if (!valid) return
+      dialogLoading.value = true
+      try {
+        await updateTask({
+          id: form.id,
+          taskName: form.taskName,
+          taskDesc: form.taskDesc,
+          taskType: form.taskType,
+          priority: form.priority,
+          status: form.status,
+          startTime: form.startTime,
+          endTime: form.endTime,
+        })
+        ElMessage.success('淇濆瓨鎴愬姛')
+        dialogVisible.value = false
+        loadTodayTasks() // 鍒锋柊鍒楄〃
+      } catch (error: any) {
+        ElMessage.error(error.message || '淇濆瓨澶辫触')
+      } finally {
+        dialogLoading.value = false
+      }
+    })
+  }
+  
+  onMounted(() => {
+    loadTodayTasks()
+  })
+  </script>
+  
+  <style scoped>
+  .today-tasks-page {
+    padding: 20px;
+  }
+  
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .page-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #303133;
+  }
+  
+  .tasks-container {
+    min-height: 200px;
+  }
+  
+  .section-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #303133;
+  }
+
+  .overdue-section {
+    margin-top: 24px;
+  }
+  
+  .tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    .tasks-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-tip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: #e6a23c;
+    font-size: 12px;
+  }
+
+  .form-tip .el-icon {
+    font-size: 14px;
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  </style>

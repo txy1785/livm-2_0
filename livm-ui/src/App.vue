@@ -8,13 +8,31 @@
         :router="true"
         class="app-menu"
       >
-        <el-menu-item index="/dashboard">仪表盘</el-menu-item>
-        <el-menu-item index="/home">首页</el-menu-item>
-        <el-menu-item index="/kb">知识库</el-menu-item>
-        <el-menu-item index="/tasks">任务列表</el-menu-item>
-        <el-menu-item index="/tasks/today">今日任务</el-menu-item>
+        <el-menu-item index="/home">
+          <el-icon><House /></el-icon>
+          生活首页
+        </el-menu-item>
+        <el-menu-item index="/dashboard">
+          <el-icon><DataLine /></el-icon>
+          生活看板
+        </el-menu-item>
+        <el-menu-item index="/kb">
+          <el-icon><Notebook /></el-icon>
+          知识库
+        </el-menu-item>
+        <el-menu-item index="/tasks">
+          <el-icon><List /></el-icon>
+          任务列表
+        </el-menu-item>
+        <el-menu-item index="/tasks/today">
+          <el-icon><Calendar /></el-icon>
+          今日任务
+        </el-menu-item>
         <el-sub-menu index="/finance">
-          <template #title>财务管家</template>
+          <template #title>
+            <el-icon><Wallet /></el-icon>
+            财务管家
+          </template>
           <el-menu-item index="/finance/accounts">账户管理</el-menu-item>
           <el-menu-item index="/finance/records">收支记录</el-menu-item>
           <el-menu-item index="/finance/budgets">预算管理</el-menu-item>
@@ -23,13 +41,18 @@
       </el-menu>
     </el-header>
     <el-main class="app-main">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <transition name="route-fade" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </el-main>
   </el-container>
 </template>
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
+import { Calendar, DataLine, House, List, Notebook, Wallet } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -50,6 +73,8 @@ const goHome = () => {
   justify-content: space-between;
   padding: 0 24px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
 }
 
 .logo {

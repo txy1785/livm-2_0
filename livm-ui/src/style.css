@@ -1,79 +1,117 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color: #303133;
+  background-color: #f5f7fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
+  background-color: #f5f7fa;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+a {
+  color: #409eff;
+  text-decoration: none;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-.card {
-  padding: 2em;
+a:hover {
+  color: #66b1ff;
 }
 
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  min-height: 100vh;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+/* 通用页面容器：可选，用于非 Element Plus 卡片页面 */
+.page {
+  padding: 20px 24px;
 }
+
+/* 统计卡片的统一风格（Dashboard / 财务报表等可以共用） */
+.stat-card {
+  border-radius: 12px;
+  border: none;
+  overflow: hidden;
+}
+
+.stat-card .stat-content {
+  padding: 12px 16px;
+}
+
+.stat-card.income-card {
+  background: linear-gradient(135deg, #67c23a, #a3e635);
+  color: #fff;
+}
+
+.stat-card.expense-card {
+  background: linear-gradient(135deg, #f56c6c, #fb923c);
+  color: #fff;
+}
+
+.stat-card.balance-card {
+  background: linear-gradient(135deg, #409eff, #60a5fa);
+  color: #fff;
+}
+
+.stat-label {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.stat-value {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* 通用卡片 hover 动画 */
+.card-hover-zoom {
+  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+}
+
+.card-hover-zoom:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* 入场淡入动画（用于首页 hero 等） */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+}
+}
+
+.card-fade-up {
+  animation: fade-up 0.4s ease-out;
+}
+
+/* 路由切换的轻微动效（让整体更“活”） */
+.route-fade-enter-active,
+.route-fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.route-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+  }
+
+.route-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+  }
+
+

@@ -50,6 +50,22 @@ export const updateTaskStatus = (id: number, status: number) => {
 }
 
 /**
+ * 延期任务
+ */
+export const extendTask = (id: number, extendTime?: string) => {
+  return request.put(`/api/front/task/${id}/extend`, null, {
+    params: extendTime ? { extendTime } : {},
+  })
+}
+
+/**
+ * 延期任务（兼容旧命名）
+ */
+export const handleExtendTask = (id: number, extendTime?: string) => {
+  return extendTask(id, extendTime)
+}
+
+/**
  * 删除任务（逻辑删除）
  */
 export const deleteTask = (id: number) => {

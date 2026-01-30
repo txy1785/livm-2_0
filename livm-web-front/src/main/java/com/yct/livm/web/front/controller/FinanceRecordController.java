@@ -3,6 +3,7 @@ package com.yct.livm.web.front.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
+import com.yct.livm.common.model.dto.FinanceRecordQueryDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceRecord;
 import com.yct.livm.common.model.vo.Result;
@@ -34,27 +35,35 @@ public class FinanceRecordController {
 
     /**
      * 分页查询记录
-     *
+     * <p>
      * 使用 POST
      * - 避免 URL 过长
      * - 更灵活的参数传递
-     *
      */
     @PostMapping("/page")
+    // public Result<IPage<FinanceRecord>> pageRecords(
+    //         @RequestParam(defaultValue = "1") Integer pageNum,
+    //         @RequestParam(defaultValue = "10") Integer pageSize,
+    //         @RequestParam(required = false) Long accountId,
+    //         @RequestParam(required = false) Long categoryId,
+    //         @RequestParam(required = false) Integer recordType,
+    //         @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+    //         @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
+    // ) {
     public Result<IPage<FinanceRecord>> pageRecords(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestParam(required = false) Long accountId,
-            @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) Integer recordType,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
+            @RequestBody(required = false) FinanceRecordQueryDTO financeRecordQueryDTO
     ) {
         Long userId = SecurityUtils.requireCurrentUserId();
 
         Page<FinanceRecord> page = new Page<>(pageNum, pageSize);
         IPage<FinanceRecord> result = recordService.pageRecords(
-                page, userId, accountId, categoryId, recordType, startDate, endDate
+                page, userId, financeRecordQueryDTO.getAccountId(),
+                financeRecordQueryDTO.getCategoryId(),
+                financeRecordQueryDTO.getRecordType(),
+                financeRecordQueryDTO.getStartDate(),
+                financeRecordQueryDTO.getEndDate()
         );
 
         return Result.success(result);
@@ -111,7 +120,7 @@ public class FinanceRecordController {
 
     /**
      * 统计总金额
-     *
+     * <p>
      * 为什么单独提供一个统计接口？
      * - 统计是常用操作，单独接口更清晰
      * - 可以缓存统计结果，提高性能
@@ -129,7 +138,7 @@ public class FinanceRecordController {
 
     /**
      * 按分类统计金额
-     *
+     * <p>
      * 为什么返回 Map？
      * - Map<分类ID, 金额> 便于前端展示
      * - 前端可以根据分类ID查询分类名称

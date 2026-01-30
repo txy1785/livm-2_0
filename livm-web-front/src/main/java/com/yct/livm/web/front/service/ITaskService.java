@@ -8,6 +8,7 @@ import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.TodayTaskVO;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -75,4 +76,12 @@ public interface ITaskService extends IService<Task> {
      * @return 今日任务列表
      */
     List<TodayTaskVO> getTodayTasks(Long userId);
+
+    /**
+     * 任务延期
+     * @param id
+     * @param extendTime
+     * @param userId
+     */
+    boolean updateTaskEndTime(Long id, LocalDateTime extendTime, Long userId);
 }

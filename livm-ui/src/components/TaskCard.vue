@@ -157,7 +157,7 @@
   
   <style scoped>
   .task-card {
-    margin-bottom: 16px;
+  margin-bottom: 8px;
     cursor: pointer;
     transition: all 0.3s;
   }
@@ -179,7 +179,7 @@
   
   .task-title {
     font-weight: 600;
-    font-size: 16px;
+  font-size: 14px;
     color: #303133;
   }
   
@@ -189,13 +189,13 @@
   }
   
   .task-content {
-    margin-top: 12px;
+  margin-top: 8px;
   }
   
   .task-desc {
     color: #606266;
-    font-size: 14px;
-    margin-bottom: 12px;
+  font-size: 13px;
+  margin-bottom: 6px;
     line-height: 1.5;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -217,6 +217,6 @@
   }
   
   .task-status {
-    margin-top: 8px;
+  margin-top: 4px;
   }
   </style>

@@ -58,8 +58,8 @@ const handleLogin = () => {
       })
       // 响应拦截器已返回 res.data，这里 res 即为 LoginVO
       localStorage.setItem('token', res.token)
-      // 登录成功后跳转到知识库
-      router.push('/kb')
+      // 登录成功后跳转到“生活首页”
+      router.push('/home')
     } catch (error: any) {
       ElMessage.error(error.message || '登录失败')
     } finally {

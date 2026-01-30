@@ -70,9 +70,22 @@ const treeProps = {
   isLeaf: 'leaf',
 }
 
+function dedupeById(list: any[]): any[] {
+  if (!Array.isArray(list)) return []
+  const seen = new Set<number | string>()
+  return list.filter((item) => {
+    const id = item?.id
+    if (id === undefined || id === null) return false
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
+}
+
 async function reloadRoot() {
   const res = await getChildren(0)
-  treeData.value = Array.isArray(res) ? res : []
+  const list = Array.isArray(res) ? res : []
+  treeData.value = dedupeById(list)
 }
 
 // 第一次加载根节点
@@ -93,7 +106,7 @@ const loadChildren = async (node: any, resolve: (data: any[]) => void) => {
   try {
     const res = await getChildren(node.data.id)
     // 响应拦截器已经返回了 res.data，所以这里 res 就是数组
-    const children = Array.isArray(res) ? res : []
+    const children = dedupeById(Array.isArray(res) ? res : [])
     resolve(children)
   } catch (error: any) {
     ElMessage.error(error.message || '加载子文件夹失败')

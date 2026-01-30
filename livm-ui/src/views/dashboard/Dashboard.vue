@@ -1,5 +1,32 @@
 <template>
     <div class="dashboard-page">
+      <!-- 生活化顶部：问候 + 今日小结 + 快捷入口（同时保留数据感） -->
+      <el-card shadow="never" class="dashboard-hero card-fade-up">
+        <div class="hero-left">
+          <div class="hero-subtitle">{{ greeting }}</div>
+          <div class="hero-title">生活看板</div>
+          <div class="hero-meta">
+            <span class="hero-date">{{ todayText }}</span>
+            <span class="hero-dot">·</span>
+            <span class="hero-tip">
+              待办 {{ summary.pendingTaskCount || 0 }} · 日程 {{ summary.todayScheduleCount || 0 }} · 逾期 {{ summary.overdueTaskCount || 0 }}
+            </span>
+          </div>
+          <div class="hero-actions">
+            <el-button type="primary" @click="go('/tasks/today')">安排今天</el-button>
+            <el-button type="success" plain @click="go('/schedules')">看看日程</el-button>
+            <el-button type="warning" plain @click="go('/finance/records')">记一笔收支</el-button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-pill">
+            <div class="pill-day">{{ dayOfMonth }}</div>
+            <div class="pill-week">星期{{ weekdayText }}</div>
+            <div class="pill-month">{{ month }}月</div>
+          </div>
+        </div>
+      </el-card>
+
       <!-- 统计卡片 -->
       <el-row :gutter="20" class="stats-row">
         <el-col :xs="12" :sm="12" :md="6" :lg="6">
@@ -75,7 +102,7 @@
   </template>
   
   <script setup lang="ts">
-  import { ref, onMounted } from 'vue'
+  import { computed, ref, onMounted } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import StatCard from '@/components/StatCard.vue'
@@ -85,6 +112,29 @@
   
   const router = useRouter()
   
+  const now = new Date()
+  const month = now.getMonth() + 1
+  const dayOfMonth = now.getDate()
+  const weekdayText = computed(() => {
+    const map = ['日', '一', '二', '三', '四', '五', '六']
+    return map[now.getDay()]
+  })
+
+  const todayText = computed(() => {
+    const year = now.getFullYear()
+    const m = month
+    const d = dayOfMonth
+    return `${year} 年 ${m} 月 ${d} 日`
+  })
+
+  const greeting = computed(() => {
+    const hour = new Date().getHours()
+    if (hour < 11) return '早上好，愿你今天轻松又高效'
+    if (hour < 14) return '中午好，别忘了好好吃饭'
+    if (hour < 18) return '下午好，慢一点也没关系'
+    return '晚上好，今天也辛苦啦'
+  })
+
   const loading = ref(false)
   const summary = ref<any>({
     pendingTaskCount: 0,
@@ -112,6 +162,10 @@
       loading.value = false
     }
   }
+
+  function go(path: string) {
+    router.push(path)
+  }
   
   // 笔记点击
   function handleNoteClick(note: any) {
@@ -138,21 +192,106 @@
   
   <style scoped>
   .dashboard-page {
-    padding: 20px;
-    background: #f5f7fa;
-    min-height: calc(100vh - 60px);
+    padding: 16px 20px;
+  }
+
+  .dashboard-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 0% 0%, #ffe7ba, #ffd1a1, #fff7e6);
+    border: none;
+    margin-bottom: 12px;
+  }
+
+  .hero-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    color: #a65d12;
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #7c3a00;
+    letter-spacing: 0.2px;
+  }
+
+  .hero-meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #b26b1a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hero-dot {
+    opacity: 0.7;
+  }
+
+  .hero-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-left: 16px;
+  }
+
+  .hero-pill {
+    width: 110px;
+    height: 110px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .pill-day {
+    font-size: 34px;
+    font-weight: 800;
+    color: #cf5f00;
+    line-height: 1;
+  }
+
+  .pill-week {
+    font-size: 13px;
+    color: #a65d12;
+  }
+
+  .pill-month {
+    font-size: 12px;
+    color: #a6a6a6;
   }
   
   .stats-row {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
   
   .content-row {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
   
   .recent-notes-card {
-    margin-top: 20px;
+    margin-top: 12px;
   }
   
   .notes-list {
@@ -190,5 +329,17 @@
   .note-time {
     color: #909399;
     font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-hero {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hero-right {
+      padding-left: 0;
+    }
   }
   </style>

@@ -15,19 +15,31 @@
       </template>
   
       <div v-loading="loading">
-        <el-empty 
-          v-if="!loading && tasks.length === 0" 
-          description="今日暂无任务"
-        />
-        
-        <div v-else class="task-list">
-          <TaskCard
-            v-for="task in tasks.slice(0, 5)"
-            :key="task.id"
-            :task="task"
-            @click="handleTaskClick"
+        <template v-if="!loading">
+          <el-empty 
+            v-if="todayTasks.length === 0 && overdueTasks.length === 0" 
+            description="今日暂无任务"
           />
-        </div>
+          
+          <template v-else>
+            <div v-if="todayTasks.length > 0" class="task-list">
+              <TaskCard
+                v-for="task in todayTasks.slice(0, 5)"
+                :key="task.id"
+                :task="task"
+                @click="handleTaskClick"
+              />
+            </div>
+            <div v-if="overdueTasks.length > 0" class="task-list overdue-list">
+              <TaskCard
+                v-for="task in overdueTasks.slice(0, 3)"
+                :key="task.id"
+                :task="task"
+                @click="handleTaskClick"
+              />
+            </div>
+          </template>
+        </template>
       </div>
     </el-card>
   </template>
@@ -41,17 +53,38 @@
   
   const router = useRouter()
   const loading = ref(false)
-  const tasks = ref<any[]>([])
+  const todayTasks = ref<any[]>([])
+  const overdueTasks = ref<any[]>([])
   
   // 加载今日任务
   async function loadTodayTasks() {
     loading.value = true
     try {
       const res = await getTodayTasks()
-      tasks.value = Array.isArray(res) ? res : []
+      const list = Array.isArray(res) ? res : []
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const end = new Date()
+      end.setHours(23, 59, 59, 999)
+
+      const today: any[] = []
+      const overdue: any[] = []
+
+      for (const t of list) {
+        const endTime = t.endTime ? new Date(t.endTime) : null
+        const isToday = endTime && endTime >= start && endTime <= end
+        if (isToday || t.status === 1) {
+          today.push(t)
+        } else if (t.overdue) {
+          overdue.push(t)
+        }
+      }
+      todayTasks.value = today
+      overdueTasks.value = overdue
     } catch (error: any) {
       ElMessage.error(error.message || '加载今日任务失败')
-      tasks.value = []
+      todayTasks.value = []
+      overdueTasks.value = []
     } finally {
       loading.value = false
     }
@@ -84,6 +117,13 @@
   .task-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
   }
+
+.overdue-list {
+  margin-top: 8px;
+}
   </style>

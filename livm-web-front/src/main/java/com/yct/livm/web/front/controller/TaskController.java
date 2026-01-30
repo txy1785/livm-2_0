@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -87,6 +88,17 @@ public class TaskController {
             @RequestParam Integer status) {
         Long userId = SecurityUtils.getCurrentUserId();
         boolean success = taskService.updateTaskStatus(id, status, userId);
+        return Result.success(success);
+    }
+
+    /**
+     * 任务延期
+     */
+    @PutMapping("/{id}/extend")
+    public Result<Boolean> extendTask(@PathVariable Long id,
+                                @RequestParam(required = false) LocalDateTime extendTime) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = taskService.updateTaskEndTime(id, extendTime, userId);
         return Result.success(success);
     }
 

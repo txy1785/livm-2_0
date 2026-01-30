@@ -11,8 +11,8 @@ import FinanceBudget from '@/views/finance/FinanceBudget.vue'
 import FinanceReport from '@/views/finance/FinanceReport.vue'
 
 const routes = [
-  // 默认跳到登录页
-  { path: '/', redirect: '/login' },
+  // 默认进“生活首页”，未登录会被守卫拦回 /login
+  { path: '/', redirect: '/home' },
   {
     path: '/login',
     name: 'Login',
@@ -23,13 +23,13 @@ const routes = [
     path: '/home',
     name: 'Home',
     component: Home,
-    meta: { title: '首页' },
+    meta: { title: '生活首页' },
   },
   {
     path: '/dashboard',
     name: 'Dashboard',
     component: Dashboard,
-    meta: { title: '仪表盘' },
+    meta: { title: '生活看板' },
   },
   {
     path: '/kb',
@@ -87,6 +87,10 @@ const router = createRouter({ history: createWebHistory(), routes })
 
 // 简单路由守卫：未登录时拦截需要认证的页面
 router.beforeEach((to, _from, next) => {
+  // 设置浏览器标题（增强“产品感”）
+  if (typeof to.meta.title === 'string') {
+    document.title = `Life Manager · ${to.meta.title}`
+  }
   const token = localStorage.getItem('token')
   if (to.meta.public) {
     return next()

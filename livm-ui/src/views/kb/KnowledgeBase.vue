@@ -6,7 +6,7 @@
         <el-card class="kb-card" shadow="never">
           <template #header>
             <div class="kb-card-header">
-              <span>目录</span>
+              <span class="kb-title">目录</span>
             </div>
           </template>
           <FolderTree @folder-click="handleFolderClick" />
@@ -15,10 +15,43 @@
 
       <!-- 右侧：笔记 -->
       <section class="kb-right">
-        <el-card class="kb-card kb-notes" shadow="never">
+        <!-- 子目录区：模仿资源管理器，同一目录下先列出子文件夹 -->
+        <el-card
+          v-if="currentFolderId !== null"
+          class="kb-card kb-children"
+          shadow="never"
+        >
           <template #header>
             <div class="kb-card-header">
-              <span>笔记</span>
+              <span class="kb-title">子目录 ({{ childFolders.length }})</span>
+            </div>
+          </template>
+          <div v-if="childFolders.length === 0" class="kb-empty-text">
+            当前目录下暂无子目录
+          </div>
+          <el-row v-else :gutter="8" class="kb-folder-row">
+            <el-col
+              v-for="folder in childFolders"
+              :key="folder.id"
+              :xs="12"
+              :sm="8"
+              :md="6"
+              :lg="6"
+            >
+              <div class="kb-folder-item card-hover-zoom" @click="handleFolderClick(folder.id)">
+                <div class="kb-folder-icon">📁</div>
+                <div class="kb-folder-name" :title="folder.name">
+                  {{ folder.name }}
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+
+        <el-card class="kb-card kb-notes card-hover-zoom" shadow="never">
+          <template #header>
+            <div class="kb-card-header">
+              <span class="kb-title">笔记列表 ({{ noteList.length }})</span>
               <el-button type="primary" size="small" @click="handleCreateNote">
                 新建笔记
               </el-button>
@@ -30,7 +63,7 @@
             v-loading="noteLoading"
             @row-click="selectNote"
             highlight-current-row
-            height="260"
+            height="220"
           >
             <el-table-column prop="title" label="标题" />
             <el-table-column prop="updateTime" label="更新时间" width="180" />
@@ -48,15 +81,17 @@
           </el-table>
         </el-card>
 
-        <el-card v-if="editorVisible" class="kb-card kb-editor" shadow="never">
+        <el-card v-if="editorVisible" class="kb-card kb-editor card-fade-up" shadow="never">
           <template #header>
-            <div class="kb-card-header">
+            <div class="kb-card-header" style="align-items:flex-start;">
               <el-input
                 v-model="form.title"
                 placeholder="笔记标题"
                 style="max-width: 420px"
               />
-              <div class="kb-actions">
+              <div style="display:flex;align-items:center;gap:8px">
+                <el-button :type="!previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = false">编辑</el-button>
+                <el-button :type="previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = true">预览</el-button>
                 <el-button
                   type="primary"
                   @click="saveNote"
@@ -68,7 +103,12 @@
             </div>
           </template>
 
-          <v-md-editor v-model="form.content" height="420px" />
+          <div v-if="!previewVisible">
+            <v-md-editor v-model="form.content" height="520px" />
+          </div>
+          <div v-else class="kb-preview">
+            <v-md-editor v-model="form.content" height="520px" mode="preview" />
+          </div>
         </el-card>
       </section>
     </div>
@@ -87,6 +127,7 @@ import {
   updateNote,
   deleteNote,
 } from '@/api/kb/note'
+import { getChildren } from '@/api/kb/folder'
 
 const route = useRoute()
 
@@ -96,6 +137,7 @@ const noteLoading = ref(false)
 const currentNote = ref<any>(null)
 const saveLoading = ref(false)
 const editorVisible = ref(false)
+const childFolders = ref<any[]>([])
 
 const form = ref({
   id: null as number | null,
@@ -103,12 +145,14 @@ const form = ref({
   content: '',
   folderId: null as number | null,
 })
+const previewVisible = ref(false)
 
 // 文件夹点击事件
 function handleFolderClick(folderId: number) {
   // folderId=0 表示未选中（例如删除目录后重置）
   if (!folderId) {
     currentFolderId.value = null
+    childFolders.value = []
     noteList.value = []
     currentNote.value = null
     editorVisible.value = false
@@ -116,7 +160,19 @@ function handleFolderClick(folderId: number) {
     return
   }
   currentFolderId.value = folderId
+  loadChildFolders(folderId)
   loadNotes(folderId)
+}
+
+// 加载子文件夹（当前目录下的文件夹）
+async function loadChildFolders(folderId: number) {
+  try {
+    const res = await getChildren(folderId)
+    childFolders.value = Array.isArray(res) ? res : []
+  } catch (error: any) {
+    ElMessage.error(error.message || '加载子目录失败')
+    childFolders.value = []
+  }
 }
 
 // 加载笔记列表
@@ -269,9 +325,7 @@ onMounted(async () => {
 
 <style scoped>
 .kb-page {
-  padding: 16px;
-  background: #f6f7fb;
-  min-height: calc(100vh - 0px);
+  padding: 16px 20px;
 }
 
 .kb-layout {
@@ -282,7 +336,7 @@ onMounted(async () => {
 }
 
 .kb-card {
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .kb-card-header {
@@ -290,6 +344,12 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.kb-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
 }
 
 .kb-actions {
@@ -300,7 +360,50 @@ onMounted(async () => {
 .kb-right {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.kb-children {
+  padding-bottom: 8px;
+}
+
+.kb-folder-row {
+  margin-top: 4px;
+}
+
+.kb-folder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.kb-folder-item:hover {
+  background: #f0f4ff;
+}
+
+.kb-folder-icon {
+  font-size: 18px;
+}
+
+.kb-folder-name {
+  font-size: 13px;
+  color: #303133;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb-preview {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  min-height: 200px;
+  box-shadow: inset 0 0 0 1px #f2f4f7;
 }
 
 @media (max-width: 980px) {

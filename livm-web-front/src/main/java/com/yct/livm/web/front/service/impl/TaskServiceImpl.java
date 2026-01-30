@@ -173,6 +173,26 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         }).collect(Collectors.toList());
     }
 
+    @Override
+    public boolean updateTaskEndTime(Long id, LocalDateTime extendTime, Long userId) {
+        Task oldTask = this.getTaskById(id, userId);
+        Task task = new Task();
+        task.setUserId(userId); // 确保用户id不能修改
+
+        // 判断延期时间
+        if (extendTime == null) {
+            // 默认延期一天
+            LocalDateTime defaultExtendTime = oldTask.getEndTime().plusDays(1);
+            task.setEndTime(defaultExtendTime);
+            return this.updateById(task);
+        }
+        if (extendTime.isBefore(oldTask.getEndTime())) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "延期时间不能在截止时间之前");
+        }
+        task.setEndTime(extendTime);
+        return this.updateById(task);
+    }
+
     /**
      * 构建查询条件
      */
