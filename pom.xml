@@ -22,6 +22,7 @@
         <module>livm-web-admin</module>
         <module>livm-web-front</module>
         <module>livm-starter</module>
+        <module>livm-file</module>
     </modules>
 
     <properties>
@@ -31,6 +32,10 @@
         <lombok.version>1.18.42</lombok.version>
         <mybatis-plus-spring-boot3-starter.version>3.5.5</mybatis-plus-spring-boot3-starter.version>
         <mybati-plus-core.version>3.5.10</mybati-plus-core.version>
+        <thumbnailator.version>0.4.20</thumbnailator.version>
+        <commons-io.version>2.15.1</commons-io.version>
+        <!-- 文件类型检测 -->
+        <tika-core.version>2.9.2</tika-core.version>
     </properties>
 
     <dependencyManagement>
@@ -79,6 +84,27 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-core</artifactId>
                 <version>${mybati-plus-core.version}</version>
+            </dependency>
+
+            <!-- 图片处理库：Thumbnailator-->
+            <dependency>
+                <groupId>net.coobird</groupId>
+                <artifactId>thumbnailator</artifactId>
+                <version>${thumbnailator.version}</version>
+            </dependency>
+
+            <!-- Apache Commons IO：文件操作工具 -->
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${commons-io.version}</version>
+            </dependency>
+
+            <!-- 文件类型检测 -->
+            <dependency>
+                <groupId>org.apache.tika</groupId>
+                <artifactId>tika-core</artifactId>
+                <version>${tika-core.version}</version>
             </dependency>
 
         </dependencies>
