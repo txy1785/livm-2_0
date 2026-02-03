@@ -2,11 +2,9 @@ package com.yct.livm.file.util;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.tika.Tika;
-import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -24,17 +22,22 @@ public class FileUtils {
 
     /**
      * 生成文件存储路径（按日期分目录）
-     * 格式：yyyy/MM/dd/uuid.扩展名
+     * 推荐格式：yyyy/MM/dd/uuid.扩展名
+     *
+     * 注意：之前这里返回的是 yyyy/MM/dd/uuid/.扩展名，
+     *      导致实际文件名形如 ".jpg"（只有后缀，没有前面的名字）。
+     *      这里修正为把 uuid 放在文件名部分，避免出现 ".+后缀名" 的情况。
      *
      * @param originalFilename 原始文件名
      * @return 相对路径（相对于存储根目录）
      */
-    private static String generateStoragePath(String originalFilename) {
+    public static String generateStoragePath(String originalFilename) {
         String datePath = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
         // 2. 安全获取文件的后缀名（如jpg、png、pdf，不含点.）
         String extension = FilenameUtils.getExtension(originalFilename);
         String uuid = UUID.randomUUID().toString().replace("-", "");
-        return datePath + "/" + uuid + "/" + (extension.isEmpty() ? "" : "." + extension);
+        // yyyy/MM/dd/uuid[.ext]
+        return datePath + "/" + uuid + (extension.isEmpty() ? "" : "." + extension);
     }
 
     /**
@@ -42,9 +45,14 @@ public class FileUtils {
      * @param originalPath 原图路径
      * @return 缩略图路径
      */
-    private static String generateThumbnailPath(String originalPath) {
+    public static String generateThumbnailPath(String originalPath, String thumbnailPath ) {
+
         // 1. 移除文件后缀，包括 .
         String pathWithoutExt = FilenameUtils.removeExtension(originalPath);
+        // if (thumbnailPath != null && !thumbnailPath.isEmpty()) {
+        //     // TODO 是否需要将缩略图放到缩略图目录下，有待考究
+        //     pathWithoutExt = pathWithoutExt + thumbnailPath;
+        // }
         // 2. 取出后缀，不包括 .
         String extension = FilenameUtils.getExtension(originalPath);
         return pathWithoutExt + "_thumb." + extension;
@@ -56,7 +64,7 @@ public class FileUtils {
      * @param file 文件
      * @return MIME类型
      */
-    public static String detectMineType(File file) {
+    public static String detectMimeType(File file) {
         try {
             return tika.detect(file);
         } catch (IOException e) {
@@ -107,7 +115,7 @@ public class FileUtils {
      * @param filename 文件名
      * @return 扩展名（不含点）
      */
-    private static String getExtension(String filename) {
+    public static String getExtension(String filename) {
         return FilenameUtils.getExtension(filename).toLowerCase();
     }
 }
