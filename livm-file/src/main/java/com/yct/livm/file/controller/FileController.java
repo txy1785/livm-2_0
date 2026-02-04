@@ -1,6 +1,7 @@
 package com.yct.livm.file.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.FileQueryDTO;
 import com.yct.livm.common.model.dto.FileUploadDTO;
@@ -20,7 +21,10 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.IIOException;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 
 /**
  * @Author: Gx
@@ -132,7 +136,121 @@ public class FileController {
                 .body(resource);
     }
 
-    
+    /**
+     * 访问文件（直接显示，不下载）
+     * 用于图片预览等场景
+     *
+     * @param fileId 文件ID
+     * @return 文件资源
+     */
+    @GetMapping("/access/{fileId}")
+    public ResponseEntity<Resource> access(@PathVariable Long fileId) {
+        // 0. 权限验证：确保用户只能访问自己的文件（可选，如果需要更严格的权限控制）
+        // Long currentUserId = SecurityUtils.getCurrentUserId();
+        // FileVO fileVO = fileService.getFileInfo(fileId);
+        // if (!fileVO.getUserId().equals(currentUserId)) {
+        //     return ResponseEntity.status(403).build();
+        // }
+        
+        // 1. 查询文件
+        File file = fileService.getFile(fileId);
+        if (file == null) {
+            log.warn("文件预览失败，文件ID：{} 不存在", fileId);
+            return ResponseEntity.notFound().build();
+        }
+
+        // 2. 封装为Spring资源，校验存在性和可读性
+        FileSystemResource resource = new FileSystemResource(file);
+        if (!resource.exists() || !resource.isReadable()) {
+            log.error("文件预览失败，文件ID：{} 不存在或不可读，路径：{}", fileId, file.getAbsolutePath());
+            return ResponseEntity.notFound().build();
+        }
+
+        // 3. 探测文件真实MIME类型
+        String contentType;
+        try {
+            contentType = Files.probeContentType(file.toPath());
+            if (contentType == null) {
+                log.warn("文件预览，MIME类型探测为null，文件ID：{}，路径：{}", fileId, file.getAbsolutePath());
+                contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+            } else {
+                log.debug("文件预览，探测到MIME类型：{}，文件ID：{}", contentType, fileId);
+            }
+
+        } catch (IOException e) {
+            log.error("文件预览失败，MIME类型探测异常，文件ID：{}，路径：{}", fileId, file.getAbsolutePath(), e.getMessage());
+            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        }
+
+        // 4. 构建预览专属响应头
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(contentType));
+        headers.setContentLength(file.length());
+
+        // 5. 返回响应体
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(resource);
+
+    }
 
 
+    /**
+     * 访问缩略图
+     *
+     * @param fileId 文件ID
+     * @return 缩略图资源
+     */
+    @GetMapping("/thumbnails/{fileId}")
+    public ResponseEntity<Resource> getThumbnail(@PathVariable Long fileId) {
+        // ★1. 查询文件VO元信息（而非原生File），核心是获取缩略图URL（数据库存储的元信息）
+        FileVO fileVO = fileService.getFileInfo(fileId);
+
+        // ★2. 第一层兜底：检查是否有缩略图URL（数据库中未生成/未存储缩略图，直接返回原图）
+        if (fileVO.getThumbnailUrl() == null || fileVO.getThumbnailUrl().isEmpty()) {
+            return access(fileId); // 直接调用已有的preview接口，复用原图预览逻辑，无重复代码
+        }
+
+        // ★3. 解析缩略图URL，提取服务器本地的实际存储路径
+        // 约定URL格式：/api/files/thumbnails/2026/01/26/uuid_thumb.jpg
+        // String thumbnailUrl = fileVO.getThumbnailUrl();
+        // 直接从数据库获取缩略图路径
+        File thumbnailFile = fileService.getThumbnailFile(fileId);
+
+        // String path = thumbnailUrl.replace("/api/files/thumbnails/", ""); // 剔除接口前缀，得到相对路径
+
+        // ★4. 构建缩略图的本地File对象（需和文件上传/缩略图生成的存储路径一致）
+        // File thumbnailFile = new File("E:/A_TXY/life-manager/uploads/thumbnails/" + path);
+
+        // ★5. 第二层兜底：缩略图URL存在但本地文件丢失（如磁盘删除），仍返回原图
+        if (!thumbnailFile.exists()) {
+            return access(fileId);
+        }
+
+        // 👇以下都是复用预览接口的基础逻辑，仅MIME兜底改为图片专属👇
+        // 封装为Spring文件资源
+        Resource resource = new FileSystemResource(thumbnailFile);
+
+        // 探测MIME类型，缩略图都是图片，兜底为image/jpeg（适配所有图片格式）
+        String contentType;
+        try {
+            contentType = Files.probeContentType(thumbnailFile.toPath());
+            if (contentType == null) {
+                contentType = "image/jpeg"; // 预览接口兜底为通用流，这里固定图片类型
+            }
+        } catch (IOException e) {
+            contentType = "image/jpeg";
+        }
+
+        // 构建响应头：设置图片MIME类型+文件大小
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(contentType));
+        headers.setContentLength(thumbnailFile.length());
+
+        // 返回缩略图资源，浏览器直接预览（和图片预览逻辑一致）
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(resource);
+
+    }
 }

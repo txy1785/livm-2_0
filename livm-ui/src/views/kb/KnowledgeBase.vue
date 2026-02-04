@@ -67,8 +67,15 @@
           >
             <el-table-column prop="title" label="标题" />
             <el-table-column prop="updateTime" label="更新时间" width="180" />
-            <el-table-column label="操作" width="110">
+            <el-table-column label="操作" width="180">
               <template #default="{ row }">
+                <el-button
+                  type="primary"
+                  size="small"
+                  @click.stop="handleDownloadNote(row.id, row.title)"
+                >
+                  下载
+                </el-button>
                 <el-button
                   type="danger"
                   size="small"
@@ -93,6 +100,14 @@
                 <el-button :type="!previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = false">编辑</el-button>
                 <el-button :type="previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = true">预览</el-button>
                 <el-button
+                  v-if="form.id"
+                  type="success"
+                  size="small"
+                  @click="handleDownloadNote(form.id, form.title)"
+                >
+                  下载
+                </el-button>
+                <el-button
                   type="primary"
                   @click="saveNote"
                   :loading="saveLoading"
@@ -103,16 +118,46 @@
             </div>
           </template>
 
-          <div v-if="!previewVisible">
-            <v-md-editor v-model="form.content" height="520px" />
+          <!-- 图片上传按钮区域 -->
+          <div v-if="!previewVisible" class="upload-toolbar">
+            <el-upload
+              ref="uploadRef"
+              :auto-upload="false"
+              :on-change="handleFileChange"
+              :show-file-list="false"
+              accept="image/*"
+              multiple
+            >
+              <template #trigger>
+                <el-button type="primary" :icon="Upload" size="small">
+                  上传图片
+                </el-button>
+              </template>
+            </el-upload>
+            <span class="upload-tip">支持拖拽图片到编辑器，或点击按钮选择图片</span>
+          </div>
+
+          <div v-if="!previewVisible" class="markdown-editor-wrapper">
+            <v-md-editor 
+              v-model="form.content" 
+              height="520px"
+              @upload-image="handleUploadImage"
+            />
+            <div v-if="uploading" class="upload-overlay">
+              <el-icon class="is-loading"><Loading /></el-icon>
+              <span>上传中...</span>
+            </div>
           </div>
           <div v-else class="kb-preview">
             <v-md-editor v-model="form.content" height="520px" mode="preview" />
           </div>
         </el-card>
+        
       </section>
     </div>
   </div>
+
+  
 </template>
 
 <script setup lang="ts">
@@ -126,8 +171,11 @@ import {
   createNote,
   updateNote,
   deleteNote,
+  downloadNote,
 } from '@/api/kb/note'
 import { getChildren } from '@/api/kb/folder'
+import { uploadFile } from '@/api/file'
+import { Loading, Upload } from '@element-plus/icons-vue'
 
 const route = useRoute()
 
@@ -146,6 +194,8 @@ const form = ref({
   folderId: null as number | null,
 })
 const previewVisible = ref(false)
+const uploading = ref(false)
+const uploadRef = ref()
 
 // 文件夹点击事件
 function handleFolderClick(folderId: number) {
@@ -268,6 +318,45 @@ async function saveNote() {
   }
 }
 
+// 下载笔记
+async function handleDownloadNote(noteId: number, title: string) {
+  try {
+    const response = await downloadNote(noteId)
+    
+    // 确保是 Blob 对象
+    let blob: Blob
+    if (response instanceof Blob) {
+      blob = response
+    } else if (response?.data instanceof Blob) {
+      blob = response.data
+    } else {
+      // 如果不是 Blob，尝试转换
+      blob = new Blob([JSON.stringify(response)], { type: 'text/markdown' })
+    }
+    
+    // 创建下载链接
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    
+    // 设置文件名（清理特殊字符）
+    const filename = (title || 'note').replace(/[\\/:*?"<>|]/g, '_') + '.md'
+    link.download = filename
+    
+    // 触发下载
+    document.body.appendChild(link)
+    link.click()
+    
+    // 清理
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+    
+    ElMessage.success('下载成功')
+  } catch (error: any) {
+    ElMessage.error(error.message || '下载失败')
+  }
+}
+
 // 删除笔记
 async function handleDeleteNote(noteId: number) {
   try {
@@ -283,6 +372,83 @@ async function handleDeleteNote(noteId: number) {
     if (error !== 'cancel') {
       ElMessage.error(error.message || '删除失败')
     }
+  }
+}
+
+// 处理el-upload的文件选择（按钮上传）
+async function handleFileChange(file: any) {
+  const rawFile = file.raw
+  if (!rawFile) return
+  
+  // 验证文件类型
+  if (!rawFile.type.startsWith('image/')) {
+    ElMessage.warning(`文件 ${rawFile.name} 不是图片格式`)
+    return
+  }
+  
+  // 验证文件大小（5MB）
+  if (rawFile.size > 5 * 1024 * 1024) {
+    ElMessage.warning(`图片 ${rawFile.name} 大小超过5MB`)
+    return
+  }
+  
+  uploading.value = true
+  try {
+    // 上传文件
+    const res = await uploadFile(rawFile)
+    
+    // 插入图片到编辑器（Markdown格式）
+    const imageMarkdown = `![${res.originalFilename}](${res.url})\n`
+    form.value.content += imageMarkdown
+    
+    ElMessage.success(`图片 ${rawFile.name} 上传成功`)
+  } catch (error: any) {
+    ElMessage.error(`图片 ${rawFile.name} 上传失败：${error.message || '未知错误'}`)
+  } finally {
+    uploading.value = false
+    // 清空上传组件的文件列表
+    if (uploadRef.value) {
+      uploadRef.value.clearFiles()
+    }
+  }
+}
+
+// 处理v-md-editor的图片上传（拖拽、粘贴等）
+async function handleUploadImage(_event: any, insertImage: any, files: File[]) {
+  uploading.value = true
+  try {
+    // files 是选中的文件列表
+    for (const file of files) {
+      // 验证文件类型
+      if (!file.type.startsWith('image/')) {
+        ElMessage.warning(`文件 ${file.name} 不是图片格式`)
+        continue
+      }
+      
+      // 验证文件大小（5MB）
+      if (file.size > 5 * 1024 * 1024) {
+        ElMessage.warning(`图片 ${file.name} 大小超过5MB`)
+        continue
+      }
+      
+      try {
+        // 上传文件
+        const res = await uploadFile(file)
+        
+        // 插入图片到编辑器
+        // res.url 是图片访问URL，可以直接用于Markdown
+        insertImage({
+          url: res.url,
+          desc: res.originalFilename,
+        })
+        
+        ElMessage.success(`图片 ${file.name} 上传成功`)
+      } catch (error: any) {
+        ElMessage.error(`图片 ${file.name} 上传失败：${error.message || '未知错误'}`)
+      }
+    }
+  } finally {
+    uploading.value = false
   }
 }
 
@@ -404,6 +570,52 @@ onMounted(async () => {
   padding: 16px;
   min-height: 200px;
   box-shadow: inset 0 0 0 1px #f2f4f7;
+}
+
+.upload-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 12px;
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #909399;
+}
+
+.markdown-editor-wrapper {
+  position: relative;
+}
+
+.upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 1000;
+  border-radius: 8px;
+}
+
+.upload-overlay .is-loading {
+  animation: rotating 2s linear infinite;
+}
+
+@keyframes rotating {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 980px) {

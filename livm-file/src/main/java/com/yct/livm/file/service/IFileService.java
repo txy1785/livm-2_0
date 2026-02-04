@@ -58,4 +58,12 @@ public interface IFileService extends IService<SysFile> {
      * @return 文件绝对路径
      */
     File getFile(Long fileId);
+
+    /**
+     * 获取缩略图文件
+     *
+     * @param fileId 文件ID
+     * @return 缩略图文件
+     */
+    File getThumbnailFile(Long fileId);
 }

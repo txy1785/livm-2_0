@@ -23,6 +23,11 @@ service.interceptors.request.use(
 // 响应拦截器：统一处理业务 code 和 401/403
 service.interceptors.response.use(
   (response) => {
+    // 如果是 blob 响应（文件下载），直接返回 blob 对象
+    if (response.config.responseType === 'blob' || response.data instanceof Blob) {
+      return response.data
+    }
+    
     // 后端统一返回结构：{ code, message, data }
     const res = response.data
     // 如果后端没有包装，直接返回原始响应

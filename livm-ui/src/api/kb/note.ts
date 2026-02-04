@@ -30,3 +30,10 @@ export const updateNote = (
 // 删除笔记
 export const deleteNote = (id: number) =>
   request.delete(`/api/front/notes/${id}`)
+
+// 下载笔记为Markdown文件
+export const downloadNote = (id: number) => {
+  return request.get(`/api/front/notes/${id}/download`, {
+    responseType: 'blob', // 重要：指定响应类型为blob
+  })
+}

@@ -241,4 +241,25 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
         }
         return file;
     }
+
+    @Override
+    public File getThumbnailFile(Long fileId) {
+        SysFile sysFile = this.lambdaQuery()
+                .eq(SysFile::getId, fileId)
+                .eq(SysFile::getDelFlag, 0)
+                .one();
+
+        if (sysFile == null || !sysFile.getThumbnailPath().isEmpty()) {
+            return null;
+        }
+
+        Path thumbnailPath = Paths.get(storageConfig.getBasePath(),
+                sysFile.getThumbnailPath());
+        File file = thumbnailPath.toFile();
+
+        if (!file.exists()) {
+            return null;
+        }
+        return file;
+    }
 }

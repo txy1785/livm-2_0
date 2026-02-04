@@ -68,22 +68,25 @@ public class SecurityConfig {
                 // 配置请求权限
                 .authorizeHttpRequests(auth -> auth
                         // 公开接口（不需要认证）
-                        // 注意：由于 context-path 是 /api，实际请求路径是 /api/auth/login
-                        // 但 Spring Security 的 requestMatchers 需要匹配完整路径（包括 context-path）
+                        // 注意：由于 context-path 是 /api，Spring Security 的 requestMatchers 匹配的是去掉 context-path 后的路径
+                        // 例如：请求 /api/files/xxx，在 Security 中应该匹配 /files/**
+                        // 重要：顺序很重要，更具体的路径应该放在前面
                         .requestMatchers(
-                                "/api/auth/login",    // 登录接口
-                                "/api/auth/register", // 注册接口
-                                "/auth/login",        // 兼容性：也支持不带 /api 的路径
-                                "/auth/register",     // 兼容性：也支持不带 /api 的路径
+                                "/files/**",          // 文件访问接口（通过路径访问，允许匿名）- 去掉 context-path
+                                "/front/files/access/**",  // 文件访问接口（通过ID访问，允许匿名）
+                                "/front/files/thumbnails/**",  // 缩略图访问接口（允许匿名）
+                                "/auth/login",        // 登录接口
+                                "/auth/register",     // 注册接口
                                 "/error",             // 错误页面
                                 "/favicon.ico"        // 图标
                         ).permitAll()
 
-                        // 前台接口需要认证
-                        .requestMatchers("/api/front/**", "/front/**").authenticated()
+                        // 前台接口需要认证（文件上传、删除等操作需要认证）
+                        // 注意：去掉 context-path 前缀
+                        .requestMatchers("/front/**").authenticated()
 
                         // 后台管理接口需要认证（后续可以添加角色权限认证）
-                        .requestMatchers("/api/admin/**", "/admin/**").authenticated()
+                        .requestMatchers("/admin/**").authenticated()
 
                         // 其他请求需要认证
                         .anyRequest().authenticated()

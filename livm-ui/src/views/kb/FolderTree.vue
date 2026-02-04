@@ -83,13 +83,33 @@ function dedupeById(list: any[]): any[] {
 }
 
 async function reloadRoot() {
-  const res = await getChildren(0)
-  const list = Array.isArray(res) ? res : []
-  treeData.value = dedupeById(list)
+  try {
+    const res = await getChildren(0)
+    const list = Array.isArray(res) ? res : []
+    // 先清空树数据，避免重复
+    treeData.value = []
+    // 使用 nextTick 确保清空后再设置新数据
+    await new Promise(resolve => setTimeout(resolve, 0))
+    treeData.value = dedupeById(list)
+    // 重置树组件状态
+    if (treeRef.value) {
+      treeRef.value.setCurrentKey(null)
+    }
+  } catch (error: any) {
+    console.error('重新加载根节点失败:', error)
+    treeData.value = []
+  }
 }
 
 // 第一次加载根节点
+let isMounted = false
 onMounted(async () => {
+  // 防止重复加载
+  if (isMounted) {
+    return
+  }
+  isMounted = true
+  
   treeLoading.value = true
   try {
     await reloadRoot()
@@ -104,6 +124,12 @@ onMounted(async () => {
 // 懒加载子节点
 const loadChildren = async (node: any, resolve: (data: any[]) => void) => {
   try {
+    // 如果节点已经有子节点数据，直接返回（避免重复加载）
+    if (node.data.children && Array.isArray(node.data.children) && node.data.children.length > 0) {
+      resolve(dedupeById(node.data.children))
+      return
+    }
+    
     const res = await getChildren(node.data.id)
     // 响应拦截器已经返回了 res.data，所以这里 res 就是数组
     const children = dedupeById(Array.isArray(res) ? res : [])

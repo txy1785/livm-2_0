@@ -30,6 +30,10 @@ public class UpDataTaskDTO {
 
     private Integer status; // 0-待办，1-进行中，2-已完成
 
+    private LocalDateTime startTime;
+
+    private LocalDateTime endTime;
+
 
 
     // 注意：userId 通常从当前登录用户获取，不需要前端传递
