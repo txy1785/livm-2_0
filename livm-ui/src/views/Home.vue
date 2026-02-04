@@ -45,7 +45,7 @@
       </div>
     </el-card>
 
-    <!-- 模块入口：任务 / 日程 / 财务 / 知识库 -->
+    <!-- 模块入口：任务 / 日程 / 财务 / 知识库 / 健康追踪 -->
     <el-row :gutter="20" class="home-sections">
       <el-col :xs="24" :sm="12" :md="12" :lg="6">
         <el-card shadow="hover" class="module-card card-hover-zoom" @click="goTodayTasks">
@@ -86,6 +86,16 @@
           <div class="module-desc">把零散的想法和笔记收好，慢慢积累自己的知识库。</div>
         </el-card>
       </el-col>
+
+      <el-col :xs="24" :sm="12" :md="12" :lg="6">
+        <el-card shadow="hover" class="module-card card-hover-zoom" @click="goHealthSleep">
+          <div class="module-icon module-icon-health">
+            <el-icon><TrendCharts /></el-icon>
+          </div>
+          <div class="module-title">健康追踪</div>
+          <div class="module-desc">记录作息和运动，让身体状态也成为你生活的一个维度。</div>
+        </el-card>
+      </el-col>
     </el-row>
   </div>
 </template>
@@ -93,7 +103,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Calendar, Wallet, Notebook, List } from '@element-plus/icons-vue'
+import { Calendar, Wallet, Notebook, List, TrendCharts } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -132,6 +142,11 @@ const goSchedules = () => {
 
 const goKnowledge = () => {
   router.push('/kb')
+}
+
+// 健康追踪入口：统一落到健康追踪中心
+const goHealthSleep = () => {
+  router.push('/health')
 }
 </script>
 
@@ -291,6 +306,10 @@ const goKnowledge = () => {
 
 .module-icon-kb {
   background: linear-gradient(135deg, #e6a23c, #f3d19e);
+}
+
+.module-icon-health {
+  background: linear-gradient(135deg, #67c23a, #409eff);
 }
 
 .module-title {

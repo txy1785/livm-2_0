@@ -55,7 +55,15 @@ public enum ResultCode {
     FINANCE_ACCOUNT_FORBIDDEN(6703, "无权访问该账户"),
     FINANCE_CATEGORY_FORBIDDEN(6703, "无权访问该分类"),
     FINANCE_RECORD_FORBIDDEN(6703, "无权访问该财务记录"),
-    FINANCE_BUDGET_FORBIDDEN(6703, "无权访问该预算对象");
+    FINANCE_BUDGET_FORBIDDEN(6703, "无权访问该预算对象"),
+
+    HEALTH_SLEEP_NOT_FOUND(6804, "睡眠记录不存在"),
+    HEALTH_SLEEP_FORBIDDEN(6803, "无权访问该睡眠记录"),
+    HEALTH_SLEEP_BAD_REQUEST(6800, "睡眠时长不在合理范围内"),
+    HEALTH_EXERCISE_NOT_FOUND(6804, "运动记录不存在"),
+    HEALTH_EXERCISE_FORBIDDEN(6803, "无权访问该运动记录"),
+    HEALTH_EXERCISE_BAD_REQUEST(6800, "参数错误")
+    ;
 
     private final Integer code;
     private final String message;

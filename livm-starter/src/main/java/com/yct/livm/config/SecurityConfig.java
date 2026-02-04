@@ -72,6 +72,7 @@ public class SecurityConfig {
                         // 例如：请求 /api/files/xxx，在 Security 中应该匹配 /files/**
                         // 重要：顺序很重要，更具体的路径应该放在前面
                         .requestMatchers(
+                                "front/health/exercise-types", // 获取运动类型列表
                                 "/files/**",          // 文件访问接口（通过路径访问，允许匿名）- 去掉 context-path
                                 "/front/files/access/**",  // 文件访问接口（通过ID访问，允许匿名）
                                 "/front/files/thumbnails/**",  // 缩略图访问接口（允许匿名）

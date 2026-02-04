@@ -9,6 +9,11 @@ import FinanceAccount from '@/views/finance/FinanceAccount.vue'
 import FinanceRecord from '@/views/finance/FinanceRecord.vue'
 import FinanceBudget from '@/views/finance/FinanceBudget.vue'
 import FinanceReport from '@/views/finance/FinanceReport.vue'
+// 健康追踪模块页面使用路由懒加载
+const HealthHome = () => import('@/views/health/HealthHome.vue')
+const HealthSleep = () => import('@/views/health/HealthSleep.vue')
+const HealthExercise = () => import('@/views/health/HealthExercise.vue')
+const HealthReport = () => import('@/views/health/HealthReport.vue')
 
 const routes = [
   // 默认进“生活首页”，未登录会被守卫拦回 /login
@@ -57,7 +62,7 @@ const routes = [
   },
 
    // 财务管家模块路由
-   {
+  {
     path: '/finance/accounts',
     name: 'FinanceAccount',
     component: FinanceAccount,
@@ -80,6 +85,34 @@ const routes = [
     name: 'FinanceReport',
     component: FinanceReport,
     meta: { title: '报表分析' },
+  },
+
+  // 健康追踪模块统一入口
+  {
+    path: '/health',
+    name: 'HealthHome',
+    component: HealthHome,
+    meta: { title: '健康追踪' },
+  },
+
+  // 健康追踪模块路由
+  {
+    path: '/health/sleep',
+    name: 'HealthSleep',
+    component: HealthSleep,
+    meta: { title: '作息记录' },
+  },
+  {
+    path: '/health/exercise',
+    name: 'HealthExercise',
+    component: HealthExercise,
+    meta: { title: '运动记录' },
+  },
+  {
+    path: '/health/report',
+    name: 'HealthReport',
+    component: HealthReport,
+    meta: { title: '健康报告' },
   },
 ]
 
