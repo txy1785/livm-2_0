@@ -1,4 +1,5 @@
 :root {
+  /* 基础排版 */
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -8,22 +9,35 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* 全局主题变量 */
+  --lm-color-primary: #409eff;
+  --lm-color-primary-soft: #66b1ff;
+  --lm-color-bg: #f5f7fa;
+  --lm-color-text-main: #303133;
+  --lm-color-text-muted: #909399;
+
+  --lm-radius-card: 14px;
+  --lm-radius-pill: 24px;
+
+  --lm-spacing-page-x: 24px;
+  --lm-spacing-page-y: 20px;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #f5f7fa;
+  background-color: var(--lm-color-bg);
 }
 
 a {
-  color: #409eff;
+  color: var(--lm-color-primary);
   text-decoration: none;
 }
 
 a:hover {
-  color: #66b1ff;
+  color: var(--lm-color-primary-soft);
 }
 
 #app {
@@ -32,7 +46,7 @@ a:hover {
 
 /* 通用页面容器：可选，用于非 Element Plus 卡片页面 */
 .page {
-  padding: 20px 24px;
+  padding: var(--lm-spacing-page-y) var(--lm-spacing-page-x);
 }
 
 /* 统计卡片的统一风格（Dashboard / 财务报表等可以共用） */

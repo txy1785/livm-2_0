@@ -33,29 +33,64 @@
             <el-icon><Wallet /></el-icon>
             财务管家
           </template>
+          <el-menu-item index="/finance">财务概览</el-menu-item>
           <el-menu-item index="/finance/accounts">账户管理</el-menu-item>
           <el-menu-item index="/finance/records">收支记录</el-menu-item>
           <el-menu-item index="/finance/budgets">预算管理</el-menu-item>
           <el-menu-item index="/finance/reports">报表分析</el-menu-item>
         </el-sub-menu>
+        <el-sub-menu index="/health">
+          <template #title>
+            <el-icon><TrendCharts /></el-icon>
+            健康追踪
+          </template>
+          <el-menu-item index="/health">健康概览</el-menu-item>
+          <el-menu-item index="/health/sleep">作息记录</el-menu-item>
+          <el-menu-item index="/health/exercise">运动记录</el-menu-item>
+          <el-menu-item index="/health/report">健康报告</el-menu-item>
+        </el-sub-menu>
       </el-menu>
     </el-header>
     <el-main class="app-main">
-      <router-view v-slot="{ Component }">
+      <router-view v-slot="{ Component, route }">
         <transition name="route-fade" mode="out-in">
-          <component :is="Component" />
+          <keep-alive :include="cachedViews">
+            <component :is="Component" :key="route.fullPath" />
+          </keep-alive>
         </transition>
       </router-view>
+      <GlobalLoading />
+      <GlobalErrorHandler />
     </el-main>
   </el-container>
 </template>
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { Calendar, DataLine, House, List, Notebook, Wallet } from '@element-plus/icons-vue'
+import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts } from '@element-plus/icons-vue'
+import GlobalLoading from '@/components/GlobalLoading.vue'
+import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
 
 const route = useRoute()
 const router = useRouter()
+
+// 缓存的页面组件（按路由 name）
+const cachedViews = [
+  'Home',
+  'Dashboard',
+  'KnowledgeBase',
+  'TodayTasks',
+  'TaskList',
+  'ScheduleList',
+  'FinanceAccount',
+  'FinanceRecord',
+  'FinanceBudget',
+  'FinanceReport',
+  'HealthHome',
+  'HealthSleep',
+  'HealthExercise',
+  'HealthReport',
+]
 
 const goHome = () => {
   router.push('/home')

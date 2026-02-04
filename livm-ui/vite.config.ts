@@ -19,4 +19,17 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    // Vite 默认已做 Tree Shaking 和压缩，这里主要做代码分割优化
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vue: ['vue', 'vue-router', 'pinia'],
+          element: ['element-plus'],
+          echarts: ['echarts'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
 })

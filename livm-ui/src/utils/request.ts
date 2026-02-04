@@ -1,4 +1,6 @@
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/user'
 
 // 创建 Axios 实例
 const service = axios.create({
@@ -6,12 +8,17 @@ const service = axios.create({
   timeout: 10000,
 })
 
-// 请求拦截器：自动携带 token
+// 请求拦截器：自动携带 token（从用户状态中获取）
 service.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`
+    try {
+      const userStore = useUserStore()
+      const token = userStore.token
+      if (token && config.headers) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    } catch {
+      // 在 Pinia 尚未初始化或发生异常时，静默降级
     }
     return config
   },
@@ -20,7 +27,7 @@ service.interceptors.request.use(
   },
 )
 
-// 响应拦截器：统一处理业务 code 和 401/403
+// 响应拦截器：统一处理业务 code 和常见 HTTP 错误
 service.interceptors.response.use(
   (response) => {
     // 如果是 blob 响应（文件下载），直接返回 blob 对象
@@ -35,9 +42,9 @@ service.interceptors.response.use(
       return response
     }
     if (res.code !== 200) {
-      // 业务错误，抛给调用方处理（前端用 ElMessage 提示）
-      // 兼容 message 和 msg 两种字段名
-      return Promise.reject(new Error(res.message || res.msg || '请求失败'))
+      const msg = res.message || res.msg || '请求失败'
+      ElMessage.error(msg)
+      return Promise.reject(new Error(msg))
     }
     // 直接返回 data，方便前端使用（注意：这里返回的是 res.data，不是整个 res）
     return res.data
@@ -46,17 +53,25 @@ service.interceptors.response.use(
     if (error.response) {
       const status = error.response.status
       const res = error.response.data
-      
-      // 处理401/403错误（未登录或无权限）
-      if (status === 401 || status === 403) {
-        // 如果后端返回了Result格式的响应，提取错误消息
-        if (res && res.code !== undefined) {
-          const errorMessage = res.message || res.msg || '未登录或无权限，请先登录'
-          // 可以在这里显示错误提示，然后跳转登录页
-          console.error(errorMessage)
-        }
-        // 跳转到登录页（根据你的路由实际调整）
+
+      const baseMsg = res?.message || res?.msg
+      let friendly = baseMsg
+
+      if (status === 401) {
+        friendly = baseMsg || '未登录或登录已过期，请重新登录'
+        ElMessage.error(friendly)
         window.location.href = '/login'
+      } else if (status === 403) {
+        friendly = baseMsg || '没有权限执行此操作'
+        ElMessage.error(friendly)
+      } else if (status === 404) {
+        friendly = baseMsg || '请求的资源不存在'
+        ElMessage.error(friendly)
+      } else if (status >= 500) {
+        friendly = baseMsg || '服务器开小差了，请稍后重试'
+        ElMessage.error(friendly)
+      } else if (baseMsg) {
+        ElMessage.error(baseMsg)
       }
     }
     return Promise.reject(error)
