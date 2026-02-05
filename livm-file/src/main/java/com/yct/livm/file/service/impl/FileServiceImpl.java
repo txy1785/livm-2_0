@@ -5,15 +5,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yct.livm.common.enums.FileType;
-import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.FileQueryDTO;
 import com.yct.livm.common.model.dto.FileUploadDTO;
 import com.yct.livm.common.model.pojo.SysFile;
-import com.yct.livm.common.model.pojo.SysFolder;
-import com.yct.livm.common.model.pojo.SysNote;
 import com.yct.livm.common.model.vo.FileVO;
-import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.file.config.FileStorageConfig;
 import com.yct.livm.file.mapper.FileMapper;
 import com.yct.livm.file.service.IFileService;
@@ -210,6 +206,25 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
         if (queryDTO.getFileType() != null && !queryDTO.getFileType().isEmpty()) {
             wrapper.eq(SysFile::getFileType, queryDTO.getFileType());
         }
+
+        // 文件名关键字匹配
+        if (queryDTO.getKeyword() != null && !queryDTO.getKeyword().isEmpty()) {
+            wrapper.like(SysFile::getOriginalFilename, queryDTO.getKeyword());
+        }
+
+        // 上传时间范围过滤
+        if (queryDTO.getStartTime() != null) {
+            wrapper.ge(SysFile::getCreateTime, queryDTO.getStartTime());
+        }
+        if (queryDTO.getEndTime() != null) {
+            wrapper.le(SysFile::getCreateTime, queryDTO.getEndTime());
+        }
+
+        // TODO 后续如果需要文件大小字段可以添加
+        // if (queryDTO.getBizModule() != null) {
+        //     wrapper.eq(SysFile::getBizModule, queryDTO.getgetBizModule());
+        // }
+
         Page<SysFile> filePage = this.page(page, wrapper);
 
         // 转换为VO

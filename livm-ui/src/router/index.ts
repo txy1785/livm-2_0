@@ -4,7 +4,7 @@ import { healthRoutes } from './modules/health'
 import { useUserStore } from '@/stores/user'
 
 const baseRoutes: RouteRecordRaw[] = [
-  // 默认进“生活首页”，未登录会被守卫拦回 /login
+  // 默认进"生活首页"，未登录会被守卫拦回 /login
   { path: '/', redirect: '/home' },
   {
     path: '/login',
@@ -41,6 +41,12 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'TaskList',
     component: () => import('@/views/task/TaskList.vue'),
     meta: { title: '任务列表' },
+  },
+  {
+    path: '/assets',
+    name: 'AssetLibrary',
+    component: () => import('@/views/asset/AssetLibrary.vue'),
+    meta: { title: '个人资产库' },
   },
 ]
 

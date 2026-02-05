@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import javax.imageio.IIOException;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.LocalDateTime;
 
 /**
  * @Author: Gx
@@ -89,16 +91,27 @@ public class FileController {
     public Result<IPage<FileVO>> listFiles(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
-            @RequestParam(required = false) String fileType
+            @RequestParam(required = false) String fileType,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false)
+            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
+            @RequestParam(required = false)
+            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime
     ) {
         Long userId = SecurityUtils.getCurrentUserId();
-        // TODO 构建查询对象
+
         FileQueryDTO queryDTO = new FileQueryDTO();
         queryDTO.setPageNum(pageNum);
         queryDTO.setPageSize(pageSize);
-        if (fileType != null) {
+        if (fileType != null && !fileType.isEmpty()) {
             queryDTO.setFileType(fileType);
         }
+        if (keyword != null && !keyword.isEmpty()) {
+            queryDTO.setKeyword(keyword.trim());
+        }
+        queryDTO.setStartTime(startTime);
+        queryDTO.setEndTime(endTime);
+
         IPage<FileVO> page = fileService.listUserFiles(userId, queryDTO);
         return Result.success(page);
     }

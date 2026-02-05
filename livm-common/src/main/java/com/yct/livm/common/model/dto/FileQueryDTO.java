@@ -2,6 +2,8 @@ package com.yct.livm.common.model.dto;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * @Author: Gx
  * @Date: 2026/2/2 - 02 - 02 - 17:54
@@ -13,6 +15,24 @@ public class FileQueryDTO {
      * 文件类型（可选）
      */
     private String fileType;
+
+    /**
+     * 文件名关键字（可选）
+     * 将用于 original_filename 的模糊匹配：LIKE %keyword%
+     */
+    private String keyword;
+
+    /**
+     * 上传开始时间（可选）
+     * 用于过滤 create_time >= startTime
+     */
+    private LocalDateTime startTime;
+
+    /**
+     * 上传结束时间（可选）
+     * 用于过滤 create_time <= endTime
+     */
+    private LocalDateTime endTime;
 
     /**
      * 页码
