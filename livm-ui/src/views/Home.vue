@@ -96,6 +96,16 @@
           <div class="module-desc">记录作息和运动，让身体状态也成为你生活的一个维度。</div>
         </el-card>
       </el-col>
+
+      <el-col :xs="24" :sm="12" :md="12" :lg="6">
+        <el-card shadow="hover" class="module-card card-hover-zoom" @click="goAssets">
+          <div class="module-icon module-icon-asset">
+            <el-icon><Folder /></el-icon>
+          </div>
+          <div class="module-title">个人资产库</div>
+          <div class="module-desc">统一管理你的文件资源，图片、文档、视频都在这里。</div>
+        </el-card>
+      </el-col>
     </el-row>
   </div>
 </template>
@@ -103,7 +113,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Calendar, Wallet, Notebook, List, TrendCharts } from '@element-plus/icons-vue'
+import { Calendar, Wallet, Notebook, List, TrendCharts, Folder } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -147,6 +157,11 @@ const goKnowledge = () => {
 // 健康追踪入口：统一落到健康追踪中心
 const goHealthSleep = () => {
   router.push('/health')
+}
+
+// 个人资产库入口
+const goAssets = () => {
+  router.push('/assets')
 }
 </script>
 
@@ -310,6 +325,10 @@ const goHealthSleep = () => {
 
 .module-icon-health {
   background: linear-gradient(135deg, #67c23a, #409eff);
+}
+
+.module-icon-asset {
+  background: linear-gradient(135deg, #9c27b0, #ba68c8);
 }
 
 .module-title {

@@ -28,6 +28,10 @@
           <el-icon><Calendar /></el-icon>
           今日任务
         </el-menu-item>
+        <el-menu-item index="/assets">
+          <el-icon><Folder /></el-icon>
+          个人资产库
+        </el-menu-item>
         <el-sub-menu index="/finance">
           <template #title>
             <el-icon><Wallet /></el-icon>
@@ -67,7 +71,7 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts } from '@element-plus/icons-vue'
+import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder } from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
 
@@ -90,6 +94,7 @@ const cachedViews = [
   'HealthSleep',
   'HealthExercise',
   'HealthReport',
+  'AssetLibrary',
 ]
 
 const goHome = () => {

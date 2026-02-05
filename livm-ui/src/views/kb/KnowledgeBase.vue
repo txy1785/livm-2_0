@@ -137,7 +137,11 @@
             <span class="upload-tip">支持拖拽图片到编辑器，或点击按钮选择图片</span>
           </div>
 
-          <div v-if="!previewVisible" class="markdown-editor-wrapper">
+          <div
+            v-if="!previewVisible"
+            class="markdown-editor-wrapper"
+            ref="editorWrapperRef"
+          >
             <v-md-editor 
               v-model="form.content" 
               height="520px"
@@ -161,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import FolderTree from './FolderTree.vue'
@@ -196,6 +200,7 @@ const form = ref({
 const previewVisible = ref(false)
 const uploading = ref(false)
 const uploadRef = ref()
+const editorWrapperRef = ref<HTMLElement | null>(null)
 
 // 文件夹点击事件
 function handleFolderClick(folderId: number) {
@@ -452,7 +457,76 @@ async function handleUploadImage(_event: any, insertImage: any, files: File[]) {
   }
 }
 
-// 快捷键保存
+// 处理剪贴板图片粘贴
+async function handlePaste(e: ClipboardEvent) {
+  // 只有在编辑器可见且是编辑模式下才处理
+  if (!editorVisible.value || previewVisible.value) return
+
+  // 仅当粘贴发生在 markdown 编辑区域内时才处理
+  const target = e.target as Node | null
+  console.log('[KB] paste event target:', target)
+  if (!target || !editorWrapperRef.value || !editorWrapperRef.value.contains(target)) {
+    console.log('[KB] paste ignored: target not inside editorWrapper')
+    return
+  }
+
+  const clipboardData = e.clipboardData
+  console.log('[KB] clipboardData items:', clipboardData?.items?.length)
+  if (!clipboardData || !clipboardData.items || clipboardData.items.length === 0) return
+
+  const files: File[] = []
+  for (let i = 0; i < clipboardData.items.length; i++) {
+    const item = clipboardData.items[i]
+    if (!item) {
+      continue
+    }
+    if (item.kind === 'file' && item.type.startsWith('image/')) {
+      const file = item.getAsFile()
+      if (file) {
+        files.push(file)
+      }
+    }
+  }
+
+  if (files.length === 0) return
+
+  // 有图片时，阻止默认粘贴行为，走自定义上传逻辑
+  e.preventDefault()
+  console.log('[KB] paste with images, count:', files.length)
+
+  // 这里复用 handleUploadImage，自己实现 insertImage，将图片 Markdown 插入到内容末尾
+  await handleUploadImage(
+    e as any,
+    (payload: { url: string; desc?: string }) => {
+      const desc = payload.desc || 'image'
+      const imageMarkdown = `![${desc}](${payload.url})\n`
+      insertAtCursor(imageMarkdown)
+    },
+    files,
+  )
+}
+
+// 将文本插入到当前光标/选区位置
+function insertAtCursor(text: string) {
+  const textarea = editorWrapperRef.value?.querySelector('textarea') as HTMLTextAreaElement | null
+  if (!textarea) {
+    // 兜底：直接追加
+    form.value.content += text
+    return
+  }
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
+  const value = form.value.content || ''
+  form.value.content = value.slice(0, start) + text + value.slice(end)
+  // 还原光标到插入文本之后
+  nextTick(() => {
+    const pos = start + text.length
+    textarea.setSelectionRange(pos, pos)
+    textarea.focus()
+  })
+}
+
+// 生命周期：快捷键、粘贴图片、初始化笔记
 onMounted(async () => {
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 's') {
@@ -460,6 +534,8 @@ onMounted(async () => {
       saveNote()
     }
   })
+
+  document.addEventListener('paste', handlePaste)
   
   // 检查是否有noteId参数，如果有则自动打开笔记
   const noteId = route.query.noteId
@@ -486,6 +562,10 @@ onMounted(async () => {
       }
     }
   }
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('paste', handlePaste)
 })
 </script>
 
