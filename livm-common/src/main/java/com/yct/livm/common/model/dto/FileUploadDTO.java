@@ -43,4 +43,14 @@ public class FileUploadDTO {
      * 文件类型
      */
     private String fileType;
+
+    /**
+     * 业务模块
+     */
+    private String bizModule;
+
+    /**
+     * 关联业务ID
+     */
+    private Long bizId;
 }

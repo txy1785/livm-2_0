@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yct.livm.common.enums.BizModule;
 import com.yct.livm.common.enums.FileType;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.FileQueryDTO;
@@ -46,7 +47,142 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
     @Override
     @Transactional(rollbackFor = Exception.class)
     public FileUploadDTO uploadFile(MultipartFile file, Long userId) {
+        // 向后兼容：调用新的重载方法，默认业务模块为 ASSET_LIB
+        return uploadFile(file, userId, BizModule.ASSET_LIB.getCode(), null);
+    }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean deleteFile(Long fileId, Long userId) {
+        SysFile file = this.lambdaQuery()
+                .eq(SysFile::getId, fileId)
+                .eq(SysFile::getDelFlag, 0)
+                .one();
+        if (file == null) {
+            throw new BusinessException("文件不存在");
+        }
+
+        if (file.getUserId() != userId) {
+            throw new BusinessException("无权删除此文件");
+        }
+
+        // 逻辑删除
+        boolean success = this.removeById(fileId);
+        if (!success) {
+            throw new BusinessException("文件删除失败，请稍后重试");
+        }
+        log.info("文件删除成功：fileId={}，userId={}", fileId, userId);
+        return true;
+    }
+
+    @Override
+    public FileVO getFileInfo(Long fileId) {
+        SysFile file = this.lambdaQuery()
+                .eq(SysFile::getId, fileId)
+                .eq(SysFile::getDelFlag, 0)
+                .one();
+        if (file == null) {
+            throw new BusinessException("文件不存在！！！");
+        }
+
+        FileVO fileVO = new FileVO();
+        BeanUtils.copyProperties(file, fileVO);
+
+        return fileVO;
+    }
+
+    @Override
+    public IPage<FileVO> listUserFiles(Long userId, FileQueryDTO queryDTO) {
+        Page<SysFile> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
+
+        LambdaQueryWrapper<SysFile> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysFile:: getUserId, userId)
+                .eq(SysFile:: getDelFlag, 0)
+                .orderByDesc(SysFile:: getCreateTime);
+
+        if (queryDTO.getFileType() != null && !queryDTO.getFileType().isEmpty()) {
+            wrapper.eq(SysFile::getFileType, queryDTO.getFileType());
+        }
+
+        // 文件名关键字匹配
+        if (queryDTO.getKeyword() != null && !queryDTO.getKeyword().isEmpty()) {
+            wrapper.like(SysFile::getOriginalFilename, queryDTO.getKeyword());
+        }
+
+        // 上传时间范围过滤
+        if (queryDTO.getStartTime() != null) {
+            wrapper.ge(SysFile::getCreateTime, queryDTO.getStartTime());
+        }
+        if (queryDTO.getEndTime() != null) {
+            wrapper.le(SysFile::getCreateTime, queryDTO.getEndTime());
+        }
+
+        // 业务模块过滤
+        if (queryDTO.getBizModule() != null && !queryDTO.getBizModule().isEmpty()) {
+            wrapper.eq(SysFile::getBizModule, queryDTO.getBizModule());
+        }
+
+        // 关联业务ID过滤
+        if (queryDTO.getBizId() != null) {
+            wrapper.eq(SysFile::getBizId, queryDTO.getBizId());
+        }
+
+        Page<SysFile> filePage = this.page(page, wrapper);
+
+        // 转换为VO
+        Page<FileVO> voPage = new Page<>(filePage.getCurrent(), filePage.getSize(), filePage.getTotal());
+        voPage.setRecords(filePage.getRecords().stream().map(file -> {
+            FileVO fileVO = new FileVO();
+            BeanUtils.copyProperties(file, fileVO);
+            return fileVO;
+        }).toList());
+
+        return voPage;
+    }
+
+    @Override
+    public File getFile(Long fileId) {
+        SysFile sysFile = this.lambdaQuery()
+                .eq(SysFile::getId, fileId)
+                .eq(SysFile::getDelFlag, 0)
+                .one();
+
+        if (sysFile == null) {
+            throw new BusinessException("文件不存在");
+        }
+
+        Path filePath = Paths.get(storageConfig.getBasePath(), sysFile.getStoragePath());
+        File file = filePath.toFile();
+        if (!file.exists()) {
+            throw new BusinessException("文件不存在");
+        }
+        return file;
+    }
+
+    @Override
+    public File getThumbnailFile(Long fileId) {
+        SysFile sysFile = this.lambdaQuery()
+                .eq(SysFile::getId, fileId)
+                .eq(SysFile::getDelFlag, 0)
+                .one();
+
+        if (sysFile == null || !sysFile.getThumbnailPath().isEmpty()) {
+            return null;
+        }
+
+        Path thumbnailPath = Paths.get(storageConfig.getBasePath(),
+                sysFile.getThumbnailPath());
+        File file = thumbnailPath.toFile();
+
+        if (!file.exists()) {
+            return null;
+        }
+        return file;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public FileUploadDTO uploadFile(MultipartFile file, Long userId, String bizModule, Long bizId) {
         // 1.参数验证
         if (file == null || file.isEmpty()) {
             throw new BusinessException("文件不能为空");
@@ -125,7 +261,12 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
         // 10.构建访问URL
         String url = storageConfig.getUrlPrefix() + "/" + storagePath;
 
-        // 11.保存文件记录到数据库
+        // 11.设置业务模块（如果未指定，默认为 ASSET_LIB）
+        if (bizModule == null || bizModule.isEmpty()) {
+            bizModule = BizModule.ASSET_LIB.getCode();
+        }
+
+        // 12.保存文件记录到数据库
         SysFile sysFile = new SysFile();
         sysFile.setUserId(userId);
         sysFile.setOriginalFilename(originalFilename);
@@ -133,13 +274,15 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
         sysFile.setFileSize(fileSize);
         sysFile.setMimeType(mimeType);
         sysFile.setFileType(fileType.getCode());
+        sysFile.setBizModule(bizModule);
+        sysFile.setBizId(bizId);
         sysFile.setThumbnailPath(thumbnailPath);
         sysFile.setUrl(url);
         sysFile.setThumbnailUrl(thumbnailUrl);
 
         this.save(sysFile);
 
-        // 12.构建返回DTO
+        // 13.构建返回DTO
         FileUploadDTO dto = new FileUploadDTO();
         dto.setId(sysFile.getId());
         dto.setOriginalFilename(originalFilename);
@@ -148,133 +291,17 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, SysFile> implements
         dto.setFileSize(fileSize);
         dto.setMimeType(mimeType);
         dto.setFileType(fileType.getCode());
+        dto.setBizModule(bizModule);
+        dto.setBizId(bizId);
 
-        log.info("文件上传成功：userId={}，fileId={}，path={}", userId, sysFile.getId(), storagePath);
+        log.info("文件上传成功：userId={}，fileId={}，bizModule={}，bizId={}，path={}", 
+                userId, sysFile.getId(), bizModule, bizId, storagePath);
 
         return dto;
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean deleteFile(Long fileId, Long userId) {
-        SysFile file = this.lambdaQuery()
-                .eq(SysFile::getId, fileId)
-                .eq(SysFile::getDelFlag, 0)
-                .one();
-        if (file == null) {
-            throw new BusinessException("文件不存在");
-        }
-
-        if (file.getUserId() != userId) {
-            throw new BusinessException("无权删除此文件");
-        }
-
-        // 逻辑删除
-        boolean success = this.removeById(fileId);
-        if (!success) {
-            throw new BusinessException("文件删除失败，请稍后重试");
-        }
-        log.info("文件删除成功：fileId={}，userId={}", fileId, userId);
-        return true;
-    }
-
-    @Override
-    public FileVO getFileInfo(Long fileId) {
-        SysFile file = this.lambdaQuery()
-                .eq(SysFile::getId, fileId)
-                .eq(SysFile::getDelFlag, 0)
-                .one();
-        if (file == null) {
-            throw new BusinessException("文件不存在！！！");
-        }
-
-        FileVO fileVO = new FileVO();
-        BeanUtils.copyProperties(file, fileVO);
-
-        return fileVO;
-    }
-
-    @Override
-    public IPage<FileVO> listUserFiles(Long userId, FileQueryDTO queryDTO) {
-        Page<SysFile> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
-
-        LambdaQueryWrapper<SysFile> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysFile:: getUserId, userId)
-                .eq(SysFile:: getDelFlag, 0)
-                .orderByDesc(SysFile:: getCreateTime);
-
-        if (queryDTO.getFileType() != null && !queryDTO.getFileType().isEmpty()) {
-            wrapper.eq(SysFile::getFileType, queryDTO.getFileType());
-        }
-
-        // 文件名关键字匹配
-        if (queryDTO.getKeyword() != null && !queryDTO.getKeyword().isEmpty()) {
-            wrapper.like(SysFile::getOriginalFilename, queryDTO.getKeyword());
-        }
-
-        // 上传时间范围过滤
-        if (queryDTO.getStartTime() != null) {
-            wrapper.ge(SysFile::getCreateTime, queryDTO.getStartTime());
-        }
-        if (queryDTO.getEndTime() != null) {
-            wrapper.le(SysFile::getCreateTime, queryDTO.getEndTime());
-        }
-
-        // TODO 后续如果需要文件大小字段可以添加
-        // if (queryDTO.getBizModule() != null) {
-        //     wrapper.eq(SysFile::getBizModule, queryDTO.getgetBizModule());
-        // }
-
-        Page<SysFile> filePage = this.page(page, wrapper);
-
-        // 转换为VO
-        Page<FileVO> voPage = new Page<>(filePage.getCurrent(), filePage.getSize(), filePage.getTotal());
-        voPage.setRecords(filePage.getRecords().stream().map(file -> {
-            FileVO fileVO = new FileVO();
-            BeanUtils.copyProperties(file, fileVO);
-            return fileVO;
-        }).toList());
-
-        return voPage;
-    }
-
-    @Override
-    public File getFile(Long fileId) {
-        SysFile sysFile = this.lambdaQuery()
-                .eq(SysFile::getId, fileId)
-                .eq(SysFile::getDelFlag, 0)
-                .one();
-
-        if (sysFile == null) {
-            throw new BusinessException("文件不存在");
-        }
-
-        Path filePath = Paths.get(storageConfig.getBasePath(), sysFile.getStoragePath());
-        File file = filePath.toFile();
-        if (!file.exists()) {
-            throw new BusinessException("文件不存在");
-        }
-        return file;
-    }
-
-    @Override
-    public File getThumbnailFile(Long fileId) {
-        SysFile sysFile = this.lambdaQuery()
-                .eq(SysFile::getId, fileId)
-                .eq(SysFile::getDelFlag, 0)
-                .one();
-
-        if (sysFile == null || !sysFile.getThumbnailPath().isEmpty()) {
-            return null;
-        }
-
-        Path thumbnailPath = Paths.get(storageConfig.getBasePath(),
-                sysFile.getThumbnailPath());
-        File file = thumbnailPath.toFile();
-
-        if (!file.exists()) {
-            return null;
-        }
-        return file;
+    public FileUploadDTO uploadKnowledgeFile(MultipartFile file, Long userId) {
+        return uploadFile(file, userId, BizModule.AI_KNOWLEDGE.getCode(), null);
     }
 }

@@ -1,6 +1,7 @@
 package com.yct.livm.file.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.yct.livm.common.enums.BizModule;
 import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.FileQueryDTO;
@@ -56,6 +57,37 @@ public class FileController {
     }
 
     /**
+     * 上传文件到知识库（大模型学习用）
+     *
+     * @param file 文件
+     * @return 文件信息
+     */
+    @PostMapping("/upload/knowledge")
+    public Result<FileUploadDTO> uploadKnowledgeFile(@RequestParam("file") MultipartFile file) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        FileUploadDTO dto = fileService.uploadKnowledgeFile(file, userId);
+        return Result.success(dto);
+    }
+
+    /**
+     * 上传文件（支持指定业务模块）
+     *
+     * @param file 文件
+     * @param bizModule 业务模块（可选，默认为 ASSET_LIB）
+     * @param bizId 关联业务ID（可选）
+     * @return 文件信息
+     */
+    @PostMapping("/upload/with-module")
+    public Result<FileUploadDTO> uploadWithModule(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false, defaultValue = "ASSET_LIB") String bizModule,
+            @RequestParam(required = false) Long bizId) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        FileUploadDTO dto = fileService.uploadFile(file, userId, bizModule, bizId);
+        return Result.success(dto);
+    }
+
+    /**
      * 删除文件
      *
      * @param fileId 文件ID
@@ -93,6 +125,8 @@ public class FileController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String fileType,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String bizModule,  // 新增：业务模块过滤
+            @RequestParam(required = false) Long bizId,         // 新增：关联业务ID过滤
             @RequestParam(required = false)
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
             @RequestParam(required = false)
@@ -109,8 +143,37 @@ public class FileController {
         if (keyword != null && !keyword.isEmpty()) {
             queryDTO.setKeyword(keyword.trim());
         }
+        if (bizModule != null && !bizModule.isEmpty()) {
+            queryDTO.setBizModule(bizModule);
+        }
+        if (bizId != null) {
+            queryDTO.setBizId(bizId);
+        }
         queryDTO.setStartTime(startTime);
         queryDTO.setEndTime(endTime);
+
+        IPage<FileVO> page = fileService.listUserFiles(userId, queryDTO);
+        return Result.success(page);
+    }
+
+    /**
+     * 查询知识库文件列表（便捷接口）
+     */
+    @GetMapping("/knowledge/list")
+    public Result<IPage<FileVO>> listKnowledgeFiles(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String keyword
+    ) {
+        Long userId = SecurityUtils.getCurrentUserId();
+
+        FileQueryDTO queryDTO = new FileQueryDTO();
+        queryDTO.setPageNum(pageNum);
+        queryDTO.setPageSize(pageSize);
+        queryDTO.setBizModule(BizModule.AI_KNOWLEDGE.getCode());  // 固定为知识库模块
+        if (keyword != null && !keyword.isEmpty()) {
+            queryDTO.setKeyword(keyword.trim());
+        }
 
         IPage<FileVO> page = fileService.listUserFiles(userId, queryDTO);
         return Result.success(page);

@@ -23,6 +23,22 @@
           <!-- 筛选栏 -->
           <div class="filter-bar">
             <el-form :inline="true" :model="query">
+              <el-form-item label="业务模块">
+                <el-select
+                  v-model="query.bizModule"
+                  placeholder="全部模块"
+                  clearable
+                  style="width: 140px"
+                >
+                  <el-option
+                    v-for="item in bizModuleOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+
               <el-form-item label="文件类型">
                 <el-select
                   v-model="query.fileType"
@@ -38,7 +54,7 @@
                   />
                 </el-select>
               </el-form-item>
-  
+
               <el-form-item label="关键字">
                 <el-input
                   v-model="query.keyword"
@@ -48,7 +64,7 @@
                   @keyup.enter.native="handleSearch"
                 />
               </el-form-item>
-  
+
               <el-form-item label="上传时间">
                 <el-date-picker
                   v-model="dateRange"
@@ -61,7 +77,7 @@
                   style="width: 340px"
                 />
               </el-form-item>
-  
+
               <el-form-item>
                 <el-button type="primary" @click="handleSearch">查询</el-button>
                 <el-button @click="handleReset">重置</el-button>
@@ -85,6 +101,7 @@
                     :src="getThumbnailSrc(item)"
                     alt="thumb"
                     class="thumb-image"
+                    @error="(e) => handleThumbError(e, item)"
                   />
                   <div v-else class="thumb-icon-wrapper">
                     <el-icon class="thumb-icon">
@@ -103,6 +120,15 @@
                     <span class="file-size">{{ formatSize(item.fileSize) }}</span>
                     <span class="dot">·</span>
                     <span class="file-time">{{ formatTime(item.createTime) }}</span>
+                  </div>
+                  <div class="file-biz-module" v-if="item.bizModule">
+                    <el-tag
+                      :type="getBizModuleTagType(item.bizModule)"
+                      size="small"
+                      effect="plain"
+                    >
+                      {{ getBizModuleLabel(item.bizModule) }}
+                    </el-tag>
                   </div>
                 </div>
   
@@ -191,6 +217,15 @@
               <el-descriptions-item label="上传时间">
                 {{ formatTime(previewItem.createTime) }}
               </el-descriptions-item>
+              <el-descriptions-item label="业务模块" v-if="previewItem.bizModule">
+                <el-tag
+                  :type="getBizModuleTagType(previewItem.bizModule)"
+                  size="small"
+                  effect="plain"
+                >
+                  {{ getBizModuleLabel(previewItem.bizModule) }}
+                </el-tag>
+              </el-descriptions-item>
             </el-descriptions>
           </template>
         </div>
@@ -235,12 +270,13 @@ import {
   const pageSize = ref(20)
   const total = ref(0)
   
-  const query = reactive<AssetListQuery>({
-    fileType: undefined,
-    keyword: '',
-    startTime: undefined,
-    endTime: undefined,
-  })
+const query = reactive<AssetListQuery>({
+  fileType: undefined,
+  keyword: '',
+  bizModule: undefined, // 默认显示所有模块，用户可以通过筛选器选择
+  startTime: undefined,
+  endTime: undefined,
+})
   
   // 时间范围，用于日期选择器（字符串数组）
   const dateRange = ref<[string, string] | null>(null)
@@ -253,10 +289,49 @@ import {
   const fileTypeOptions = [
     { label: '全部类型', value: '' },
     { label: '图片', value: 'IMAGE' },
-    { label: '文档', value: 'DOC' },
+    { label: '文档', value: 'DOCUMENT' },
     { label: '视频', value: 'VIDEO' },
     { label: '其他', value: 'OTHER' },
   ]
+
+  // 业务模块选项
+  const bizModuleOptions = [
+    { label: '全部模块', value: '' },
+    { label: '个人资产库', value: 'ASSET_LIB' },
+    { label: '知识库笔记', value: 'KB_NOTE' },
+    { label: '任务', value: 'TASK' },
+    { label: '财务', value: 'FINANCE' },
+    { label: '大模型知识库', value: 'AI_KNOWLEDGE' },
+    { label: '其他', value: 'OTHER' },
+  ]
+
+  // 业务模块标签映射
+  const bizModuleLabelMap: Record<string, string> = {
+    ASSET_LIB: '个人资产库',
+    KB_NOTE: '知识库笔记',
+    TASK: '任务',
+    FINANCE: '财务',
+    AI_KNOWLEDGE: '大模型知识库',
+    OTHER: '其他',
+  }
+
+  // 获取业务模块标签
+  function getBizModuleLabel(bizModule: string): string {
+    return bizModuleLabelMap[bizModule] || bizModule
+  }
+
+  // 获取业务模块标签类型（用于 el-tag 的 type 属性）
+  function getBizModuleTagType(bizModule: string): string {
+    const typeMap: Record<string, string> = {
+      ASSET_LIB: 'primary',
+      KB_NOTE: 'success',
+      TASK: 'warning',
+      FINANCE: 'danger',
+      AI_KNOWLEDGE: 'info',
+      OTHER: '',
+    }
+    return typeMap[bizModule] || ''
+  }
   
   // ========== 监听 ==========
   
@@ -280,6 +355,7 @@ import {
         pageSize: pageSize.value,
         fileType: query.fileType || undefined,
         keyword: query.keyword?.trim() || undefined,
+        bizModule: query.bizModule || undefined, // 传递业务模块过滤参数
         startTime: query.startTime,
         endTime: query.endTime,
       })
@@ -302,6 +378,7 @@ import {
   function handleReset() {
     query.fileType = undefined
     query.keyword = ''
+    query.bizModule = undefined // 重置为全部模块（不限制）
     query.startTime = undefined
     query.endTime = undefined
     dateRange.value = null
@@ -340,6 +417,16 @@ import {
       return item.thumbnailUrl
     }
     return getAssetThumbnailUrl(item.id)
+  }
+
+  // 缩略图加载失败时回退到原图
+  function handleThumbError(event: Event, item: AssetFileItem) {
+    const target = event.target as HTMLImageElement | null
+    if (!target) return
+    const fallback = getAccessSrc(item)
+    if (target.src !== fallback) {
+      target.src = fallback
+    }
   }
   
   // 获取原图/预览地址
@@ -518,19 +605,23 @@ import {
     text-overflow: ellipsis;
   }
   
-  .file-meta {
-    margin-top: 4px;
-    font-size: 12px;
-    color: #909399;
-  }
-  
-  .file-size {
-    font-weight: 500;
-  }
-  
-  .dot {
-    margin: 0 4px;
-  }
+.file-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.file-size {
+  font-weight: 500;
+}
+
+.dot {
+  margin: 0 4px;
+}
+
+.file-biz-module {
+  margin-top: 6px;
+}
   
   .asset-actions {
     display: flex;

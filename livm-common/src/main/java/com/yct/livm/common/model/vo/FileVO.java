@@ -17,4 +17,13 @@ public class FileVO {
     private String mimeType;
     private String fileType;
     private String createTime;
+    /**
+     * 业务模块
+     */
+    private String bizModule;
+
+    /**
+     * 关联业务ID
+     */
+    private Long bizId;
 }

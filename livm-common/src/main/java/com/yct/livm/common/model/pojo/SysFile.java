@@ -31,6 +31,19 @@ public class SysFile extends BaseEntity {
     @TableField("file_type")
     private String fileType;
 
+    /**
+     * 业务模块标识
+     */
+    @TableField("biz_module")
+    private String bizModule;
+
+    /**
+     * 关联业务ID（如任务ID、笔记ID等）
+     * 知识库文件ID通常为 null
+     */
+    @TableField("biz_id")
+    private Long bizId;
+
     @TableField("thumbnail_path")
     private String thumbnailPath;
 

@@ -12,6 +12,8 @@ export interface AssetFileItem {
   fileSize: number
   mimeType: string
   fileType: string
+  bizModule?: string      // 业务模块
+  bizId?: number          // 关联业务ID
   createTime: string
 }
 
@@ -26,6 +28,8 @@ export interface AssetUploadResult {
   fileSize: number
   mimeType: string
   fileType: string
+  bizModule?: string      // 业务模块
+  bizId?: number          // 关联业务ID
 }
 
 /**
@@ -37,6 +41,8 @@ export interface AssetListQuery {
   pageSize?: number
   fileType?: string
   keyword?: string
+  bizModule?: string      // 业务模块过滤
+  bizId?: number         // 关联业务ID过滤
   startTime?: string // yyyy-MM-dd HH:mm:ss
   endTime?: string   // yyyy-MM-dd HH:mm:ss
 }
@@ -71,7 +77,7 @@ export const listAssetFiles = (
 }
 
 /**
- * 上传文件到个人资产库
+ * 上传文件到个人资产库（默认）
  *
  * 注意：需要使用 multipart/form-data
  */
@@ -80,6 +86,22 @@ export const uploadAssetFile = (file: File): Promise<AssetUploadResult> => {
   formData.append('file', file)
 
   return request.post('/api/front/files/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+}
+
+/**
+ * 上传文件到知识库（大模型学习用）
+ *
+ * 注意：需要使用 multipart/form-data
+ */
+export const uploadKnowledgeFile = (file: File): Promise<AssetUploadResult> => {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return request.post('/api/front/files/upload/knowledge', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
@@ -114,4 +136,20 @@ export const getAssetAccessUrl = (id: number): string => {
  */
 export const getAssetThumbnailUrl = (id: number): string => {
   return `/api/front/files/thumbnails/${id}`
+}
+
+/**
+ * 查询知识库文件列表（只返回 AI_KNOWLEDGE 模块的文件）
+ */
+export const listKnowledgeFiles = (
+  params: Omit<AssetListQuery, 'bizModule'>,
+): Promise<PageResult<AssetFileItem>> => {
+  const { pageNum = 1, pageSize = 20, ...rest } = params
+  return request.get('/api/front/files/knowledge/list', {
+    params: {
+      pageNum,
+      pageSize,
+      ...rest,
+    },
+  })
 }

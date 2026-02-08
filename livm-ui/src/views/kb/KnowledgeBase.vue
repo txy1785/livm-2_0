@@ -178,7 +178,7 @@ import {
   downloadNote,
 } from '@/api/kb/note'
 import { getChildren } from '@/api/kb/folder'
-import { uploadFile } from '@/api/file'
+import { uploadFileWithModule } from '@/api/file'
 import { Loading, Upload } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -399,8 +399,12 @@ async function handleFileChange(file: any) {
   
   uploading.value = true
   try {
-    // 上传文件
-    const res = await uploadFile(rawFile)
+    // 上传文件，指定业务模块为 KB_NOTE，关联笔记ID
+    const res = await uploadFileWithModule(
+      rawFile,
+      'KB_NOTE',
+      form.value.id || undefined,
+    )
     
     // 插入图片到编辑器（Markdown格式）
     const imageMarkdown = `![${res.originalFilename}](${res.url})\n`
@@ -437,8 +441,12 @@ async function handleUploadImage(_event: any, insertImage: any, files: File[]) {
       }
       
       try {
-        // 上传文件
-        const res = await uploadFile(file)
+        // 上传文件，指定业务模块为 KB_NOTE，关联笔记ID
+        const res = await uploadFileWithModule(
+          file,
+          'KB_NOTE',
+          form.value.id || undefined,
+        )
         
         // 插入图片到编辑器
         // res.url 是图片访问URL，可以直接用于Markdown

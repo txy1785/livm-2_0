@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
 /**
- * 文件上传
+ * 文件上传（默认业务模块为 ASSET_LIB）
  * @param file 文件对象
  * @returns 文件信息
  */
@@ -16,7 +16,46 @@ export const uploadFile = (file: File) => {
     fileSize: number
     mimeType: string
     fileType: string
+    bizModule?: string
+    bizId?: number
   }>('/api/front/files/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+}
+
+/**
+ * 文件上传（支持指定业务模块）
+ * @param file 文件对象
+ * @param bizModule 业务模块（可选，默认为 ASSET_LIB）
+ * @param bizId 关联业务ID（可选）
+ * @returns 文件信息
+ */
+export const uploadFileWithModule = (
+  file: File,
+  bizModule?: string,
+  bizId?: number,
+) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  if (bizModule) {
+    formData.append('bizModule', bizModule)
+  }
+  if (bizId !== undefined) {
+    formData.append('bizId', String(bizId))
+  }
+  return request.post<{
+    id: number
+    originalFilename: string
+    url: string
+    thumbnailUrl: string | null
+    fileSize: number
+    mimeType: string
+    fileType: string
+    bizModule?: string
+    bizId?: number
+  }>('/api/front/files/upload/with-module', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },

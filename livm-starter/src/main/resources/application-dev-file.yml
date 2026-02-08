@@ -7,7 +7,8 @@ file:
     # 图片配置
     image:
       # 缩略图目录
-      thumbnail-path: thumbnails/
+#      thumbnail-path: thumbnails/
+      thumbnail-path:
       # 缩略图尺寸
       thumbnail-max-width: 200
       thumbnail-max-height: 200

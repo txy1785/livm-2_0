@@ -5,7 +5,14 @@ export const financeRoutes: RouteRecordRaw[] = [
     path: '/finance',
     component: () => import('@/views/finance/FinanceHome.vue'),
     meta: { title: '财务管家', module: 'finance' },
+    redirect: '/finance/overview', // 默认重定向到概览页面
     children: [
+      {
+        path: 'overview',
+        name: 'FinanceOverview',
+        component: () => import('@/views/finance/FinanceOverview.vue'),
+        meta: { title: '财务概览', module: 'finance' },
+      },
       {
         path: 'accounts',
         name: 'FinanceAccount',

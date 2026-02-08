@@ -37,7 +37,7 @@
             <el-icon><Wallet /></el-icon>
             财务管家
           </template>
-          <el-menu-item index="/finance">财务概览</el-menu-item>
+          <el-menu-item index="/finance/overview">财务概览</el-menu-item>
           <el-menu-item index="/finance/accounts">账户管理</el-menu-item>
           <el-menu-item index="/finance/records">收支记录</el-menu-item>
           <el-menu-item index="/finance/budgets">预算管理</el-menu-item>
