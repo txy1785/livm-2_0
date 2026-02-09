@@ -3,7 +3,9 @@ package com.yct.livm.web.front.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.FinanceAccountCreateDTO;
 import com.yct.livm.common.model.dto.FinanceAccountUpDateDTO;
+import com.yct.livm.common.model.dto.TransferDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
+import com.yct.livm.web.front.controller.FinanceAccountController;
 
 import java.util.List;
 
@@ -56,4 +58,12 @@ public interface IFinanceAccountService extends IService<FinanceAccount> {
      * @return
      */
     FinanceAccount getAccountById(Long accountId, Long userId);
+
+    /**
+     * 账户转账
+     * @param dto 转账信息
+     * @param userId 用户ID
+     * @return 是否成功
+     */
+    boolean transfer(TransferDTO dto, Long userId);
 }

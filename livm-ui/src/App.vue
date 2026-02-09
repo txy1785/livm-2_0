@@ -54,6 +54,33 @@
           <el-menu-item index="/health/report">健康报告</el-menu-item>
         </el-sub-menu>
       </el-menu>
+      <div class="header-actions">
+        <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="notification-badge">
+          <el-button circle @click="goNotifications">
+            <el-icon><Bell /></el-icon>
+          </el-button>
+        </el-badge>
+        <el-dropdown @command="handleThemeChange">
+          <el-button circle>
+            <el-icon><Sunny v-if="themeStore.theme === 'light'" /><Moon v-else /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="light" :disabled="themeStore.theme === 'light'">
+                <el-icon><Sunny /></el-icon>
+                浅色模式
+              </el-dropdown-item>
+              <el-dropdown-item command="dark" :disabled="themeStore.theme === 'dark'">
+                <el-icon><Moon /></el-icon>
+                深色模式
+              </el-dropdown-item>
+              <el-dropdown-item command="auto" :disabled="themeStore.theme === 'auto'">
+                跟随系统
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
     </el-header>
     <el-main class="app-main">
       <router-view v-slot="{ Component, route }">
@@ -70,13 +97,49 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder } from '@element-plus/icons-vue'
+import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell } from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
+import { useThemeStore } from '@/stores/theme'
+import { getUnreadCount } from '@/api/notification'
 
 const route = useRoute()
 const router = useRouter()
+const themeStore = useThemeStore()
+const unreadCount = ref(0)
+let timer: number | null = null
+
+onMounted(() => {
+  // 初始化主题
+  themeStore.applyTheme(themeStore.theme)
+  // 加载未读通知数量
+  loadUnreadCount()
+  // 每30秒刷新一次未读数量
+  timer = window.setInterval(() => {
+    loadUnreadCount()
+  }, 30000)
+})
+
+onUnmounted(() => {
+  if (timer) {
+    clearInterval(timer)
+  }
+})
+
+async function loadUnreadCount() {
+  try {
+    const count = await getUnreadCount()
+    unreadCount.value = count || 0
+  } catch (error) {
+    // 静默失败，不影响主功能
+  }
+}
+
+function goNotifications() {
+  router.push('/notifications')
+}
 
 // 缓存的页面组件（按路由 name）
 const cachedViews = [
@@ -99,6 +162,10 @@ const cachedViews = [
 
 const goHome = () => {
   router.push('/home')
+}
+
+const handleThemeChange = (command: string) => {
+  themeStore.applyTheme(command as 'light' | 'dark' | 'auto')
 }
 </script>
 
@@ -132,5 +199,35 @@ const goHome = () => {
 .app-main {
   padding: 16px;
   background: #f5f7fa;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notification-badge {
+  margin-right: 8px;
+}
+
+/* 深色模式适配 */
+:root.dark {
+  --lm-color-bg: #1a1a1a;
+  --lm-color-text-main: #e5e5e5;
+  --lm-color-text-muted: #a0a0a0;
+}
+
+:root.dark .app-header {
+  background: rgba(26, 26, 26, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+:root.dark .app-main {
+  background: #1a1a1a;
+}
+
+:root.dark .logo {
+  color: #e5e5e5;
 }
 </style>

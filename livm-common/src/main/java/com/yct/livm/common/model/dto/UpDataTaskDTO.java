@@ -34,7 +34,25 @@ public class UpDataTaskDTO {
 
     private LocalDateTime endTime;
 
+    /**
+     * 重复类型：1-每日，2-每周，3-每月
+     */
+    private Integer repeatType;
 
+    /**
+     * 重复结束类型：1-永不结束，2-指定日期，3-重复次数
+     */
+    private Integer repeatEndType;
+
+    /**
+     * 重复结束日期
+     */
+    private LocalDateTime repeatEndDate;
+
+    /**
+     * 重复次数
+     */
+    private Integer repeatCount;
 
     // 注意：userId 通常从当前登录用户获取，不需要前端传递
 }

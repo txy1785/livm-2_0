@@ -16,10 +16,11 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
 
     @Override
     public void insertFill(MetaObject metaObject) {
-        this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
-        // // BaseEntity.updateTime 标记了 FieldFill.INSERT_UPDATE，插入时也需要填充，
-        // // 否则在数据库 update_time 为 NOT NULL 且插入语句显式包含该列时会触发约束异常。
-        // this.strictInsertFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, now);
+        // BaseEntity.updateTime 标记了 FieldFill.INSERT_UPDATE，插入时也需要填充，
+        // 否则在数据库 update_time 为 NOT NULL 且插入语句显式包含该列时会触发约束异常。
+        this.strictInsertFill(metaObject, "updateTime", LocalDateTime.class, now);
     }
 
     @Override

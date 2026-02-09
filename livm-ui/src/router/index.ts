@@ -43,10 +43,28 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: { title: '任务列表' },
   },
   {
+    path: '/schedules',
+    name: 'ScheduleList',
+    component: () => import('@/views/schedule/ScheduleList.vue'),
+    meta: { title: '日程管理' },
+  },
+  {
     path: '/assets',
     name: 'AssetLibrary',
     component: () => import('@/views/asset/AssetLibrary.vue'),
     meta: { title: '个人资产库' },
+  },
+  {
+    path: '/notifications',
+    name: 'NotificationCenter',
+    component: () => import('@/views/NotificationCenter.vue'),
+    meta: { title: '通知中心' },
+  },
+  {
+    path: '/operation-logs',
+    name: 'OperationLog',
+    component: () => import('@/views/OperationLog.vue'),
+    meta: { title: '操作日志' },
   },
 ]
 

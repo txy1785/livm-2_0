@@ -1,5 +1,55 @@
 <template>
     <div class="finance-record-page">
+      <!-- 预算使用情况卡片 -->
+      <el-card v-if="budgetStatus.length > 0" shadow="never" :class="['budget-status-card', { 'has-warning': hasBudgetWarning }]">
+        <template #header>
+          <div class="budget-status-header">
+            <el-icon><Tickets /></el-icon>
+            <span>{{ hasBudgetWarning ? '预算预警' : '当前预算使用情况' }}</span>
+            <el-tag v-if="hasBudgetWarning" type="warning" size="small" style="margin-left: 8px">
+              {{ warningCount }}个预警
+            </el-tag>
+          </div>
+        </template>
+        <div class="budget-status-list">
+          <div
+            v-for="status in budgetStatus"
+            :key="status.id"
+            class="budget-status-item"
+            :class="{ 'is-warning': status.percentage >= 80 }"
+          >
+            <div class="status-info">
+              <div class="status-title">
+                {{ status.categoryName || '总预算' }}
+                <el-tag
+                  v-if="status.percentage >= 80"
+                  :type="status.percentage >= 100 ? 'danger' : 'warning'"
+                  size="small"
+                  style="margin-left: 8px"
+                >
+                  {{ status.percentage >= 100 ? '超预算' : '接近预算' }}
+                </el-tag>
+              </div>
+              <div class="status-desc">
+                {{ status.budgetType === 1 ? '月度预算' : '年度预算' }}
+                {{ status.budgetYear }}{{ status.budgetMonth ? `年${status.budgetMonth}月` : '年' }}
+              </div>
+            </div>
+            <div class="status-progress">
+              <el-progress
+                :percentage="status.percentage"
+                :color="getProgressColor(status.percentage)"
+                :stroke-width="8"
+              />
+              <div class="progress-text">
+                已用：{{ formatAmount(status.actualAmount) }} / 预算：{{ formatAmount(status.budgetAmount) }}
+                ({{ status.percentage.toFixed(1) }}%)
+              </div>
+            </div>
+          </div>
+        </div>
+      </el-card>
+
       <el-card shadow="never">
         <template #header>
           <div class="page-header">
@@ -156,8 +206,8 @@
         >
           <el-form-item label="记录类型" prop="recordType">
             <el-radio-group v-model="form.recordType">
-              <el-radio :label="1">收入</el-radio>
-              <el-radio :label="2">支出</el-radio>
+              <el-radio :value="1">收入</el-radio>
+              <el-radio :value="2">支出</el-radio>
             </el-radio-group>
           </el-form-item>
           
@@ -238,7 +288,7 @@
   <script setup lang="ts">
   import { ref, reactive, computed, onMounted, watch } from 'vue'
   import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
-  import { Plus } from '@element-plus/icons-vue'
+  import { Plus, Tickets } from '@element-plus/icons-vue'
   import type { FinanceRecord, FinanceRecordDTO } from '@/api/finance/record'
   import type { FinanceAccount } from '@/api/finance/account'
   import type { FinanceCategory } from '@/api/finance/category'
@@ -250,6 +300,8 @@
   } from '@/api/finance/record'
   import { listAccounts } from '@/api/finance/account'
   import { listCategoriesByType } from '@/api/finance/category'
+  import { listBudgets } from '@/api/finance/budget'
+  import { sumAmountByCategory } from '@/api/finance/record'
   
   // ========== 响应式数据 ==========
   
@@ -261,6 +313,7 @@
   
   const accountList = ref<FinanceAccount[]>([])
   const categoryList = ref<FinanceCategory[]>([])
+  const budgetStatus = ref<any[]>([])
   
   const dialogVisible = ref(false)
   const dialogLoading = ref(false)
@@ -323,6 +376,14 @@
       (cat) => cat.categoryType === form.recordType
     )
   })
+
+  const hasBudgetWarning = computed(() => {
+    return budgetStatus.value.some((status) => status.percentage >= 80)
+  })
+
+  const warningCount = computed(() => {
+    return budgetStatus.value.filter((status) => status.percentage >= 80).length
+  })
   
   // ========== 方法 ==========
   
@@ -357,6 +418,64 @@
     }
   }
   
+  /**
+   * 加载预算使用情况
+   */
+  async function loadBudgetStatus() {
+    try {
+      const now = new Date()
+      const year = now.getFullYear()
+      const month = now.getMonth() + 1
+      
+      // 获取当前月份的预算
+      const budgets = await listBudgets(year, month)
+      if (!budgets || budgets.length === 0) {
+        budgetStatus.value = []
+        return
+      }
+      
+      // 计算日期范围
+      const startDate = `${year}-${String(month).padStart(2, '0')}-01`
+      const endDate = new Date(year, month, 0).toISOString().split('T')[0]
+      
+      // 获取支出统计
+      const expenseByCategory = await sumAmountByCategory(2, startDate, endDate)
+      
+      // 计算预算使用情况
+      const statusList: any[] = []
+      for (const budget of budgets) {
+        const actualAmount = budget.categoryId
+          ? (expenseByCategory[budget.categoryId] || 0)
+          : Object.values(expenseByCategory).reduce((sum: number, val: number) => sum + val, 0)
+        
+        const percentage = budget.budgetAmount > 0
+          ? (actualAmount / budget.budgetAmount) * 100
+          : 0
+        
+        statusList.push({
+          ...budget,
+          actualAmount,
+          percentage: Math.min(percentage, 100),
+          categoryName: budget.categoryName || '总预算',
+        })
+      }
+      
+      budgetStatus.value = statusList
+    } catch (error: any) {
+      console.error('加载预算使用情况失败', error)
+      budgetStatus.value = []
+    }
+  }
+
+  /**
+   * 获取进度条颜色
+   */
+  function getProgressColor(percentage: number): string {
+    if (percentage < 80) return '#67c23a'  // 绿色
+    if (percentage < 100) return '#e6a23c'  // 黄色
+    return '#f56c6c'  // 红色
+  }
+
   /**
    * 加载记录列表
    */
@@ -516,15 +635,19 @@
           ElMessage.success('创建成功')
         }
         
-        dialogVisible.value = false
-        loadRecords()
-      } catch (error: any) {
-        ElMessage.error(error.message || '保存失败')
-      } finally {
-        dialogLoading.value = false
+      dialogVisible.value = false
+      await loadRecords()
+      // 如果是支出记录，刷新预算状态
+      if (form.recordType === 2) {
+        await loadBudgetStatus()
       }
-    })
-  }
+    } catch (error: any) {
+      ElMessage.error(error.message || '保存失败')
+    } finally {
+      dialogLoading.value = false
+    }
+  })
+}
   
   /**
    * 删除记录
@@ -581,7 +704,14 @@
     // - 提高加载速度
     // - 账户和分类互不依赖
     await Promise.all([loadAccounts(), loadCategories()])
-    loadRecords()
+    await Promise.all([loadRecords(), loadBudgetStatus()])
+  })
+
+  // 监听记录变化，刷新预算状态
+  watch([() => tableData.value.length, () => query.recordType], () => {
+    if (query.recordType === 2 || query.recordType === undefined) {
+      loadBudgetStatus()
+    }
   })
   </script>
   
@@ -621,5 +751,75 @@
   .amount-expense {
     color: #f56c6c;
     font-weight: 600;
+  }
+
+  .budget-status-card {
+    margin-bottom: 16px;
+    border-left: 4px solid #409eff;
+    transition: all 0.3s;
+  }
+
+  .budget-status-card.has-warning {
+    border-left-color: #e6a23c;
+    box-shadow: 0 2px 12px rgba(230, 162, 60, 0.2);
+  }
+
+  .budget-status-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #409eff;
+  }
+
+  .budget-status-card.has-warning .budget-status-header {
+    color: #e6a23c;
+  }
+
+  .budget-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .budget-status-item {
+    padding: 12px;
+    background: #f0f9ff;
+    border-radius: 8px;
+    border: 1px solid #d1ecf1;
+    transition: all 0.3s;
+  }
+
+  .budget-status-item.is-warning {
+    background: #fef0e6;
+    border-color: #fde2cd;
+  }
+
+  .status-info {
+    margin-bottom: 12px;
+  }
+
+  .status-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #303133;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  .status-desc {
+    font-size: 13px;
+    color: #909399;
+  }
+
+  .status-progress {
+    margin-top: 8px;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: #606266;
+    margin-top: 4px;
   }
   </style>

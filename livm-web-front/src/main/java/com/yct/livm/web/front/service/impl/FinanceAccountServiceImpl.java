@@ -5,11 +5,17 @@ import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.FinanceAccountCreateDTO;
 import com.yct.livm.common.model.dto.FinanceAccountUpDateDTO;
+import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
+import com.yct.livm.common.model.dto.TransferDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
+import com.yct.livm.web.front.controller.FinanceAccountController;
 import com.yct.livm.web.front.mapper.FinanceAccountMapper;
 import com.yct.livm.web.front.service.IFinanceAccountService;
+import com.yct.livm.web.front.service.IFinanceRecordService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -21,6 +27,9 @@ import java.util.List;
 @Service
 public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper, FinanceAccount>
         implements IFinanceAccountService {
+
+    @Autowired
+    private IFinanceRecordService recordService;
 
     // 移除不必要的BeanNameUrlHandlerMapping依赖
 
@@ -105,5 +114,57 @@ public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper,
             throw new BusinessException(ResultCode.FINANCE_ACCOUNT_FORBIDDEN);
         }
         return account;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean transfer(TransferDTO dto, Long userId) {
+        // 1. 验证转出账户
+        FinanceAccount fromAccount = getAccountById(dto.getFromAccountId(), userId);
+        
+        // 2. 验证转入账户
+        FinanceAccount toAccount = getAccountById(dto.getToAccountId(), userId);
+        
+        // 3. 验证不能是同一个账户
+        if (fromAccount.getId().equals(toAccount.getId())) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "转出账户和转入账户不能相同");
+        }
+        
+        // 4. 验证余额是否充足
+        BigDecimal amount = BigDecimal.valueOf(dto.getAmount());
+        if (fromAccount.getBalance().compareTo(amount) < 0) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "转出账户余额不足");
+        }
+        
+        // 5. 更新账户余额
+        fromAccount.setBalance(fromAccount.getBalance().subtract(amount));
+        toAccount.setBalance(toAccount.getBalance().add(amount));
+        this.updateById(fromAccount);
+        this.updateById(toAccount);
+        
+        // 6. 创建转账记录（两条：一条支出，一条收入）
+        // 注意：转账记录不设置categoryId，使用null表示转账类型
+        
+        // 6.1 转出账户记录（支出）
+        FinanceRecordCreateDTO outRecord = new FinanceRecordCreateDTO();
+        outRecord.setAccountId(fromAccount.getId());
+        outRecord.setCategoryId(null); // 转账不设置分类
+        outRecord.setRecordType(2); // 支出
+        outRecord.setAmount(BigDecimal.valueOf(dto.getAmount()));
+        outRecord.setRecordDate(java.time.LocalDate.parse(dto.getTransferDate()));
+        outRecord.setRemark("转账至 " + toAccount.getAccountName() + (dto.getRemark() != null && !dto.getRemark().isEmpty() ? "：" + dto.getRemark() : ""));
+        recordService.createRecord(outRecord, userId);
+        
+        // 6.2 转入账户记录（收入）
+        FinanceRecordCreateDTO inRecord = new FinanceRecordCreateDTO();
+        inRecord.setAccountId(toAccount.getId());
+        inRecord.setCategoryId(null); // 转账不设置分类
+        inRecord.setRecordType(1); // 收入
+        inRecord.setAmount(BigDecimal.valueOf(dto.getAmount()));
+        inRecord.setRecordDate(java.time.LocalDate.parse(dto.getTransferDate()));
+        inRecord.setRemark("从 " + fromAccount.getAccountName() + " 转入" + (dto.getRemark() != null && !dto.getRemark().isEmpty() ? "：" + dto.getRemark() : ""));
+        recordService.createRecord(inRecord, userId);
+        
+        return true;
     }
 }

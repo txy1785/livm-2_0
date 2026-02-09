@@ -10,18 +10,29 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* 全局主题变量 */
+  /* 全局主题变量 - 浅色模式 */
   --lm-color-primary: #409eff;
   --lm-color-primary-soft: #66b1ff;
   --lm-color-bg: #f5f7fa;
   --lm-color-text-main: #303133;
   --lm-color-text-muted: #909399;
+  --lm-color-card-bg: #ffffff;
+  --lm-color-border: #e4e7ed;
 
   --lm-radius-card: 14px;
   --lm-radius-pill: 24px;
 
   --lm-spacing-page-x: 24px;
   --lm-spacing-page-y: 20px;
+}
+
+/* 深色模式变量 */
+:root.dark {
+  --lm-color-bg: #1a1a1a;
+  --lm-color-text-main: #e5e5e5;
+  --lm-color-text-muted: #a0a0a0;
+  --lm-color-card-bg: #2d2d2d;
+  --lm-color-border: #404040;
 }
 
 body {

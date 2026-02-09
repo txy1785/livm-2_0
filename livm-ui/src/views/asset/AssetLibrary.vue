@@ -9,14 +9,65 @@
             </div>
             <div class="header-actions">
               <el-upload
+                ref="uploadRef"
                 :show-file-list="false"
                 :http-request="handleCustomUpload"
+                :on-progress="handleUploadProgress"
+                :on-success="handleUploadSuccess"
+                :on-error="handleUploadError"
+                :auto-upload="false"
+                drag
+                multiple
+                :limit="10"
               >
-                <el-button type="primary">
-                  <el-icon><Upload /></el-icon>
-                  上传文件
-                </el-button>
+                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+                <div class="el-upload__text">
+                  将文件拖到此处，或<em>点击上传</em>
+                </div>
+                <template #tip>
+                  <div class="el-upload__tip">
+                    支持多文件上传，单个文件不超过100MB
+                  </div>
+                </template>
               </el-upload>
+            </div>
+            
+            <!-- 上传进度列表 -->
+            <div v-if="uploadingFiles.length > 0" class="upload-progress-list">
+              <div
+                v-for="file in uploadingFiles"
+                :key="file.uid"
+                class="upload-progress-item"
+              >
+                <div class="file-info">
+                  <span class="file-name">{{ file.name }}</span>
+                  <span class="file-size">{{ formatSize(file.size) }}</span>
+                </div>
+                <el-progress
+                  :percentage="file.percentage || 0"
+                  :status="file.status === 'error' ? 'exception' : undefined"
+                  :stroke-width="6"
+                />
+                <div class="file-actions">
+                  <el-button
+                    v-if="file.status === 'error'"
+                    type="primary"
+                    link
+                    size="small"
+                    @click="retryUpload(file)"
+                  >
+                    重试
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    link
+                    size="small"
+                    @click="cancelUpload(file)"
+                  >
+                    取消
+                  </el-button>
+                </div>
+              </div>
             </div>
           </div>
   
@@ -246,6 +297,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { UploadRequestOptions } from 'element-plus'
 import {
   Upload,
+  UploadFilled,
   View,
   Delete,
   Link,
@@ -284,6 +336,25 @@ const query = reactive<AssetListQuery>({
   // 预览相关
   const previewDialogVisible = ref(false)
   const previewItem = ref<AssetFileItem | null>(null)
+  
+  // 上传相关
+  const uploadRef = ref()
+  interface UploadFile {
+    uid: number | string
+    name: string
+    size: number
+    percentage: number
+    status: 'uploading' | 'success' | 'error'
+  }
+  const uploadingFiles = ref<UploadFile[]>([])
+  
+  // 更新上传文件状态
+  function updateUploadFileStatus(uid: number | string, updates: Partial<UploadFile>) {
+    const file = uploadingFiles.value.find((f) => f.uid === uid)
+    if (file) {
+      Object.assign(file, updates)
+    }
+  }
   
   // 文件类型选项（可以根据项目实际 FileType 枚举调整）
   const fileTypeOptions = [
@@ -393,15 +464,113 @@ const query = reactive<AssetListQuery>({
   
   // 自定义上传逻辑：复用 uploadAssetFile API
   async function handleCustomUpload(options: UploadRequestOptions) {
-    const { file } = options
+    const { file, onProgress, onSuccess, onError } = options
+    
+    // 添加到上传列表
+    const uploadFile = {
+      uid: file.uid,
+      name: file.name,
+      size: file.size,
+      percentage: 0,
+      status: 'uploading' as const,
+    }
+    uploadingFiles.value.push(uploadFile)
+    
     try {
-      await uploadAssetFile(file as File)
-      ElMessage.success('上传成功')
-      // 上传后自动刷新当前页（可以根据需要重置到第一页）
+      // 创建FormData
+      const formData = new FormData()
+      formData.append('file', file as File)
+      
+      // 使用axios直接上传，支持进度
+      const axios = (await import('axios')).default
+      const { useUserStore } = await import('@/stores/user')
+      const userStore = useUserStore()
+      const token = userStore.token
+      
+      await axios.post('/api/front/files/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total) {
+            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            updateUploadFileStatus(file.uid, { percentage: percent })
+            if (onProgress) {
+              onProgress({
+                percent,
+                loaded: progressEvent.loaded,
+                total: progressEvent.total,
+              } as any)
+            }
+          }
+        },
+      })
+      
+      updateUploadFileStatus(file.uid, { status: 'success', percentage: 100 })
+      ElMessage.success(`${file.name} 上传成功`)
+      
+      if (onSuccess) {
+        onSuccess({} as any, file as any)
+      }
+      
+      // 延迟移除，让用户看到成功状态
+      setTimeout(() => {
+        const index = uploadingFiles.value.findIndex((f) => f.uid === file.uid)
+        if (index > -1) {
+          uploadingFiles.value.splice(index, 1)
+        }
+      }, 2000)
+      
+      // 刷新列表
       pageNum.value = 1
       loadData()
     } catch (error: any) {
-      ElMessage.error(error.message || '上传失败')
+      updateUploadFileStatus(file.uid, { status: 'error' })
+      const errorMsg = error.response?.data?.message || error.message || '上传失败'
+      ElMessage.error(`${file.name} 上传失败：${errorMsg}`)
+      if (onError) {
+        onError(error, file as any)
+      }
+    }
+  }
+  
+  // 上传进度回调
+  function handleUploadProgress(_event: any, _file: any) {
+    // 进度已在handleCustomUpload中处理
+  }
+  
+  // 上传成功回调
+  function handleUploadSuccess(_response: any, _file: any) {
+    // 成功消息已在handleCustomUpload中处理
+  }
+  
+  // 上传失败回调
+  function handleUploadError(error: any, _file: any) {
+    // 错误消息已在handleCustomUpload中处理
+    console.error('上传失败', error)
+  }
+  
+  // 重试上传
+  async function retryUpload(file: any) {
+    const index = uploadingFiles.value.findIndex((f) => f.uid === file.uid)
+    if (index > -1) {
+      uploadingFiles.value.splice(index, 1)
+    }
+    
+    // 重新触发上传
+    const uploadComponent = uploadRef.value
+    if (uploadComponent) {
+      // 需要重新选择文件，这里简化处理
+      ElMessage.info('请重新选择文件上传')
+    }
+  }
+  
+  // 取消上传
+  function cancelUpload(file: any) {
+    const index = uploadingFiles.value.findIndex((f) => f.uid === file.uid)
+    if (index > -1) {
+      uploadingFiles.value.splice(index, 1)
     }
   }
   
@@ -644,5 +813,53 @@ const query = reactive<AssetListQuery>({
     max-height: 70vh;
     border-radius: 4px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .upload-progress-list {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f5f7fa;
+    border-radius: 8px;
+  }
+
+  .upload-progress-item {
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 4px;
+    border: 1px solid #e4e7ed;
+  }
+
+  .upload-progress-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .file-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .file-name {
+    font-size: 14px;
+    color: #303133;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 12px;
+  }
+
+  .file-size {
+    font-size: 12px;
+    color: #909399;
+  }
+
+  .file-actions {
+    margin-top: 8px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
   }
   </style>

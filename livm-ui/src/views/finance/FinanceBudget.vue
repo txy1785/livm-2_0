@@ -133,8 +133,8 @@
       >
         <el-form-item label="预算类型" prop="budgetType">
           <el-radio-group v-model="form.budgetType">
-            <el-radio :label="1">月度</el-radio>
-            <el-radio :label="2">年度</el-radio>
+            <el-radio :value="1">月度</el-radio>
+            <el-radio :value="2">年度</el-radio>
           </el-radio-group>
         </el-form-item>
         

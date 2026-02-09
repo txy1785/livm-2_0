@@ -52,8 +52,11 @@
             </template>
           </el-table-column>
           
-          <el-table-column label="操作" width="150" fixed="right">
+          <el-table-column label="操作" width="220" fixed="right">
             <template #default="{ row }">
+              <el-button type="success" link size="small" @click="openTransferDialog(row)">
+                转账
+              </el-button>
               <el-button type="primary" link size="small" @click="openEditDialog(row)">
                 编辑
               </el-button>
@@ -135,11 +138,87 @@
           </el-button>
         </template>
       </el-dialog>
+
+      <!-- 转账对话框 -->
+      <el-dialog
+        v-model="transferDialogVisible"
+        title="账户转账"
+        width="500px"
+      >
+        <el-form
+          :model="transferForm"
+          :rules="transferRules"
+          ref="transferFormRef"
+          label-width="100px"
+        >
+          <el-form-item label="转出账户">
+            <el-input
+              :value="transferForm.fromAccountName"
+              disabled
+            />
+          </el-form-item>
+          
+          <el-form-item label="转入账户" prop="toAccountId">
+            <el-select
+              v-model="transferForm.toAccountId"
+              placeholder="请选择转入账户"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="account in availableAccounts"
+                :key="account.id"
+                :label="account.accountName"
+                :value="account.id"
+              />
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="转账金额" prop="amount">
+            <el-input-number
+              v-model="transferForm.amount"
+              :precision="2"
+              :step="0.01"
+              :min="0.01"
+              style="width: 100%"
+              placeholder="请输入转账金额"
+            />
+          </el-form-item>
+          
+          <el-form-item label="转账日期" prop="transferDate">
+            <el-date-picker
+              v-model="transferForm.transferDate"
+              type="date"
+              placeholder="选择转账日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item label="备注">
+            <el-input
+              v-model="transferForm.remark"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入备注（可选）"
+              maxlength="200"
+              show-word-limit
+            />
+          </el-form-item>
+        </el-form>
+        
+        <template #footer>
+          <el-button @click="transferDialogVisible = false">取 消</el-button>
+          <el-button type="primary" :loading="transferLoading" @click="handleTransfer">
+            确 定
+          </el-button>
+        </template>
+      </el-dialog>
     </div>
   </template>
   
   <script setup lang="ts">
-  import { ref, reactive, onMounted } from 'vue'
+  import { ref, reactive, computed, onMounted } from 'vue'
   import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
   import { Plus } from '@element-plus/icons-vue'
   import type { FinanceAccount, FinanceAccountDTO } from '@/api/finance/account'
@@ -148,6 +227,7 @@
     createAccount,
     updateAccount,
     deleteAccount,
+    transferAccount,
   } from '@/api/finance/account'
   
   // ========== 响应式数据 ==========
@@ -163,6 +243,37 @@
   const dialogLoading = ref(false)
   const isEdit = ref(false)
   const formRef = ref<FormInstance>()
+  
+  // 转账相关
+  const transferDialogVisible = ref(false)
+  const transferLoading = ref(false)
+  const transferFormRef = ref<FormInstance>()
+  const transferForm = reactive({
+    fromAccountId: 0,
+    fromAccountName: '',
+    toAccountId: undefined as number | undefined,
+    amount: 0,
+    transferDate: new Date().toISOString().split('T')[0],
+    remark: '',
+  })
+  
+  const transferRules: FormRules = {
+    toAccountId: [
+      { required: true, message: '请选择转入账户', trigger: 'change' },
+    ],
+    amount: [
+      { required: true, message: '请输入转账金额', trigger: 'blur' },
+      { type: 'number', min: 0.01, message: '转账金额必须大于0', trigger: 'blur' },
+    ],
+    transferDate: [
+      { required: true, message: '请选择转账日期', trigger: 'change' },
+    ],
+  }
+  
+  // 可选择的账户（排除当前转出账户）
+  const availableAccounts = computed(() => {
+    return accountList.value.filter((account) => account.id !== transferForm.fromAccountId)
+  })
   
   /**
    * 为什么使用 reactive？
@@ -309,6 +420,62 @@
     })
   }
   
+  /**
+   * 打开转账对话框
+   */
+  function openTransferDialog(row: FinanceAccount) {
+    transferForm.fromAccountId = row.id
+    transferForm.fromAccountName = row.accountName
+    transferForm.toAccountId = undefined
+    transferForm.amount = 0
+    transferForm.transferDate = new Date().toISOString().split('T')[0]
+    transferForm.remark = ''
+    transferFormRef.value?.clearValidate()
+    transferDialogVisible.value = true
+  }
+  
+  /**
+   * 执行转账
+   */
+  async function handleTransfer() {
+    if (!transferFormRef.value) return
+    
+    await transferFormRef.value.validate(async (valid) => {
+      if (!valid) return
+      
+      // 检查余额是否充足
+      const fromAccount = accountList.value.find((a) => a.id === transferForm.fromAccountId)
+      if (fromAccount && fromAccount.balance < transferForm.amount) {
+        ElMessage.error('转出账户余额不足')
+        return
+      }
+      
+      // 检查是否选择了不同的账户
+      if (transferForm.fromAccountId === transferForm.toAccountId) {
+        ElMessage.error('转出账户和转入账户不能相同')
+        return
+      }
+      
+      transferLoading.value = true
+      try {
+        await transferAccount({
+          fromAccountId: transferForm.fromAccountId,
+          toAccountId: transferForm.toAccountId!,
+          amount: transferForm.amount,
+          transferDate: transferForm.transferDate,
+          remark: transferForm.remark,
+        })
+        ElMessage.success('转账成功')
+        transferDialogVisible.value = false
+        loadAccounts() // 刷新账户列表
+      } catch (error: any) {
+        ElMessage.error(error.message || '转账失败')
+      } finally {
+        transferLoading.value = false
+      }
+    })
+  }
+
   /**
    * 删除账户
    * 

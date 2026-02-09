@@ -48,10 +48,31 @@
           </el-row>
         </el-card>
 
+        <!-- 搜索框 -->
+        <el-card class="kb-card kb-search" shadow="never">
+          <el-input
+            v-model="searchKeyword"
+            placeholder="搜索笔记（支持标题和内容搜索）"
+            clearable
+            @input="handleSearch"
+            @clear="handleSearchClear"
+            @keyup.enter="handleSearch"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+            <template #append>
+              <el-button @click="handleSearch">搜索</el-button>
+            </template>
+          </el-input>
+        </el-card>
+
         <el-card class="kb-card kb-notes card-hover-zoom" shadow="never">
           <template #header>
             <div class="kb-card-header">
-              <span class="kb-title">笔记列表 ({{ noteList.length }})</span>
+              <span class="kb-title">
+                {{ isSearchMode ? `搜索结果 (${filteredNoteList.length})` : `笔记列表 (${noteList.length})` }}
+              </span>
               <el-button type="primary" size="small" @click="handleCreateNote">
                 新建笔记
               </el-button>
@@ -59,14 +80,23 @@
           </template>
 
           <el-table
-            :data="noteList"
+            :data="isSearchMode ? filteredNoteList : noteList"
             v-loading="noteLoading"
             @row-click="selectNote"
             highlight-current-row
             height="220"
           >
-            <el-table-column prop="title" label="标题" />
+            <el-table-column prop="title" label="标题">
+              <template #default="{ row }">
+                <span v-html="highlightText(row.title, searchKeyword)"></span>
+              </template>
+            </el-table-column>
             <el-table-column prop="updateTime" label="更新时间" width="180" />
+            <el-table-column v-if="isSearchMode" label="匹配内容" min-width="200">
+              <template #default="{ row }">
+                <div class="search-snippet" v-html="getSearchSnippet(row)"></div>
+              </template>
+            </el-table-column>
             <el-table-column label="操作" width="180">
               <template #default="{ row }">
                 <el-button
@@ -165,9 +195,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Loading, Upload } from '@element-plus/icons-vue'
 import FolderTree from './FolderTree.vue'
 import {
   listNotes,
@@ -176,20 +207,23 @@ import {
   updateNote,
   deleteNote,
   downloadNote,
+  searchNotes,
 } from '@/api/kb/note'
 import { getChildren } from '@/api/kb/folder'
 import { uploadFileWithModule } from '@/api/file'
-import { Loading, Upload } from '@element-plus/icons-vue'
 
 const route = useRoute()
 
 const currentFolderId = ref<number | null>(null)
 const noteList = ref<any[]>([])
+const allNotes = ref<any[]>([]) // 存储所有笔记用于搜索
 const noteLoading = ref(false)
 const currentNote = ref<any>(null)
 const saveLoading = ref(false)
 const editorVisible = ref(false)
 const childFolders = ref<any[]>([])
+const searchKeyword = ref('')
+const isSearchMode = ref(false)
 
 const form = ref({
   id: null as number | null,
@@ -230,6 +264,20 @@ async function loadChildFolders(folderId: number) {
   }
 }
 
+// 加载所有笔记用于搜索（可选，主要用于客户端搜索备用方案）
+async function loadAllNotesForSearch() {
+  try {
+    // 使用搜索 API 加载所有笔记（传入空关键字或使用特殊参数）
+    // 注意：这里只是预加载，实际搜索还是使用 searchNotes API
+    // 如果后端不支持加载所有笔记，可以跳过此步骤
+    // 客户端搜索会使用 noteList（当前文件夹的笔记）作为备用
+    allNotes.value = []
+  } catch (error: any) {
+    // 静默失败，不影响主功能
+    console.warn('预加载所有笔记失败，将使用后端搜索', error)
+  }
+}
+
 // 加载笔记列表
 async function loadNotes(folderId: number) {
   noteLoading.value = true
@@ -237,6 +285,8 @@ async function loadNotes(folderId: number) {
     const res = await listNotes(folderId, 1, 100)
     // 响应拦截器返回的是 res.data，分页数据在 res.records
     noteList.value = res?.records || []
+    // 加载所有笔记用于搜索（可选，主要用于客户端搜索备用方案）
+    await loadAllNotesForSearch()
     currentNote.value = null
     editorVisible.value = false
     form.value = { id: null, title: '', content: '', folderId }
@@ -245,6 +295,134 @@ async function loadNotes(folderId: number) {
   } finally {
     noteLoading.value = false
   }
+}
+
+// 搜索功能
+const filteredNoteList = ref<any[]>([])
+
+async function handleSearch() {
+  if (!searchKeyword.value.trim()) {
+    handleSearchClear()
+    return
+  }
+  
+  isSearchMode.value = true
+  noteLoading.value = true
+  
+  try {
+    // 使用后端搜索API
+    const res = await searchNotes(searchKeyword.value.trim(), 1, 100)
+    const notes = res?.records || []
+    
+    // 计算相关性分数并排序
+    const keyword = searchKeyword.value.trim().toLowerCase()
+    const results = notes.map((note: any) => {
+      const title = (note.title || '').toLowerCase()
+      const content = (note.content || '').toLowerCase()
+      
+      let score = 0
+      let matchedSnippet = ''
+      
+      // 标题完全匹配（权重最高）
+      if (title === keyword) {
+        score += 20
+      } else if (title.startsWith(keyword)) {
+        score += 15
+      } else if (title.includes(keyword)) {
+        score += 10
+      }
+      
+      // 内容匹配
+      if (content.includes(keyword)) {
+        score += 5
+        const index = content.indexOf(keyword)
+        const start = Math.max(0, index - 50)
+        const end = Math.min(content.length, index + keyword.length + 50)
+        matchedSnippet = note.content.substring(start, end)
+        if (start > 0) matchedSnippet = '...' + matchedSnippet
+        if (end < content.length) matchedSnippet = matchedSnippet + '...'
+      }
+      
+      return {
+        ...note,
+        searchScore: score,
+        matchedSnippet: matchedSnippet || note.title,
+      }
+    })
+    
+    // 按相关性排序
+    results.sort((a, b) => b.searchScore - a.searchScore)
+    filteredNoteList.value = results
+  } catch (error: any) {
+    // 如果后端搜索接口不存在，使用前端搜索
+    console.warn('后端搜索接口不可用，使用前端搜索', error)
+    await performClientSideSearch()
+  } finally {
+    noteLoading.value = false
+  }
+}
+
+// 客户端搜索（备用方案）
+async function performClientSideSearch() {
+  const keyword = searchKeyword.value.trim().toLowerCase()
+  const results: any[] = []
+  
+  // 搜索当前已加载的笔记
+  for (const note of noteList.value) {
+    // 需要加载笔记详情才能搜索内容
+    try {
+      const detail = await getNote(note.id)
+      const title = (detail.title || '').toLowerCase()
+      const content = (detail.content || '').toLowerCase()
+      
+      let score = 0
+      let matchedSnippet = ''
+      
+      if (title.includes(keyword)) {
+        score += 10
+        matchedSnippet = detail.title
+      }
+      
+      if (content.includes(keyword)) {
+        score += 5
+        const index = content.indexOf(keyword)
+        const start = Math.max(0, index - 50)
+        const end = Math.min(content.length, index + keyword.length + 50)
+        matchedSnippet = detail.content.substring(start, end)
+        if (start > 0) matchedSnippet = '...' + matchedSnippet
+        if (end < content.length) matchedSnippet = matchedSnippet + '...'
+      }
+      
+      if (score > 0) {
+        results.push({
+          ...detail,
+          searchScore: score,
+          matchedSnippet,
+        })
+      }
+    } catch (error: any) {
+      console.error('加载笔记详情失败', error)
+    }
+  }
+  
+  results.sort((a, b) => b.searchScore - a.searchScore)
+  filteredNoteList.value = results
+}
+
+function handleSearchClear() {
+  searchKeyword.value = ''
+  isSearchMode.value = false
+}
+
+function highlightText(text: string, keyword: string): string {
+  if (!keyword || !text) return text
+  const regex = new RegExp(`(${keyword})`, 'gi')
+  return text.replace(regex, '<mark>$1</mark>')
+}
+
+function getSearchSnippet(note: any): string {
+  if (!note.matchedSnippet) return ''
+  return highlightText(note.matchedSnippet, searchKeyword.value)
 }
 
 // 选择笔记
@@ -615,6 +793,23 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.kb-search {
+  margin-bottom: 0;
+}
+
+.search-snippet {
+  font-size: 12px;
+  color: #606266;
+  line-height: 1.6;
+}
+
+.search-snippet mark {
+  background: #fff3cd;
+  color: #856404;
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
 .kb-children {

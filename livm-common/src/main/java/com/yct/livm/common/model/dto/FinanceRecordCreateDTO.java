@@ -23,9 +23,8 @@ public class FinanceRecordCreateDTO {
     private Long accountId;
 
     /**
-     * 分类ID
+     * 分类ID（转账时可为空）
      */
-    @NotNull(message = "分类不能为空")
     private Long categoryId;
 
     /**

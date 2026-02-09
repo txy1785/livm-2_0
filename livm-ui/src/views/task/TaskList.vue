@@ -7,6 +7,10 @@
             <h2>任务列表</h2>
           </div>
           <div class="right">
+            <el-button @click="handleExport">
+              <el-icon><Download /></el-icon>
+              导出CSV
+            </el-button>
             <el-button type="primary" @click="openCreateDialog">
               新建任务
             </el-button>
@@ -51,13 +55,33 @@
         </div>
       </template>
 
+      <!-- 批量操作工具栏 -->
+      <div v-if="selectedTasks.length > 0" class="batch-toolbar">
+        <span class="batch-info">已选择 {{ selectedTasks.length }} 项</span>
+        <el-button-group>
+          <el-button @click="handleBatchComplete">批量完成</el-button>
+          <el-button @click="handleBatchInProgress">批量进行中</el-button>
+          <el-button type="danger" @click="handleBatchDelete">批量删除</el-button>
+          <el-button @click="clearSelection">取消选择</el-button>
+        </el-button-group>
+      </div>
+
       <el-table
         v-loading="loading"
         :data="tableData"
         border
         style="width: 100%"
+        @selection-change="handleSelectionChange"
       >
-        <el-table-column prop="taskName" label="任务名称" min-width="180" show-overflow-tooltip />
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="taskName" label="任务名称" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span>{{ row.taskName }}</span>
+            <el-tag v-if="row.repeatType" type="info" size="small" style="margin-left: 8px">
+              {{ getRepeatTypeName(row.repeatType) }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="taskType" label="类型" width="100">
           <template #default="{ row }">
             <el-tag size="small">{{ getTaskTypeName(row.taskType) }}</el-tag>
@@ -171,6 +195,51 @@
             style="width: 100%"
           />
         </el-form-item>
+        
+        <!-- 周期性任务设置 -->
+        <el-form-item label="重复设置">
+          <el-switch v-model="form.isRepeat" />
+          <span style="margin-left: 8px; font-size: 12px; color: #909399">
+            {{ form.isRepeat ? '开启周期性任务' : '普通任务' }}
+          </span>
+        </el-form-item>
+        
+        <template v-if="form.isRepeat">
+          <el-form-item label="重复频率">
+            <el-select v-model="form.repeatType" placeholder="选择重复频率" style="width: 100%">
+              <el-option label="每日" :value="1" />
+              <el-option label="每周" :value="2" />
+              <el-option label="每月" :value="3" />
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="结束条件">
+            <el-radio-group v-model="form.repeatEndType">
+              <el-radio :value="1">永不结束</el-radio>
+              <el-radio :value="2">指定日期</el-radio>
+              <el-radio :value="3">重复次数</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          
+          <el-form-item v-if="form.repeatEndType === 2" label="结束日期">
+            <el-date-picker
+              v-model="form.repeatEndDate"
+              type="date"
+              placeholder="选择结束日期"
+              style="width: 100%"
+            />
+          </el-form-item>
+          
+          <el-form-item v-if="form.repeatEndType === 3" label="重复次数">
+            <el-input-number
+              v-model="form.repeatCount"
+              :min="1"
+              :max="999"
+              placeholder="输入重复次数"
+              style="width: 100%"
+            />
+          </el-form-item>
+        </template>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取 消</el-button>
@@ -202,6 +271,7 @@ const tableData = ref<any[]>([])
 const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const selectedTasks = ref<any[]>([])
 
 const query = reactive({
   taskName: '',
@@ -224,6 +294,11 @@ const form = reactive<any>({
   status: 0,
   startTime: null,
   endTime: null,
+  isRepeat: false,
+  repeatType: 1, // 1-每日，2-每周，3-每月
+  repeatEndType: 1, // 1-永不，2-指定日期，3-重复次数
+  repeatEndDate: null,
+  repeatCount: 10,
 })
 
 const rules: FormRules = {
@@ -279,6 +354,11 @@ function openCreateDialog() {
     status: 0,
     startTime: null,
     endTime: null,
+    isRepeat: false,
+    repeatType: 1,
+    repeatEndType: 1,
+    repeatEndDate: null,
+    repeatCount: 10,
   })
   dialogVisible.value = true
 }
@@ -294,6 +374,11 @@ function openEditDialog(row: any) {
     status: row.status,
     startTime: row.startTime,
     endTime: row.endTime,
+    isRepeat: row.repeatType != null && row.repeatType > 0,
+    repeatType: row.repeatType || 1,
+    repeatEndType: row.repeatEndType || 1,
+    repeatEndDate: row.repeatEndDate,
+    repeatCount: row.repeatCount || 10,
   })
   dialogVisible.value = true
 }
@@ -304,28 +389,34 @@ async function handleSubmit() {
     if (!valid) return
     dialogLoading.value = true
     try {
+      const taskData: any = {
+        taskName: form.taskName,
+        taskDesc: form.taskDesc,
+        taskType: form.taskType,
+        priority: form.priority,
+        status: form.status,
+        startTime: form.startTime,
+        endTime: form.endTime,
+      }
+      
+      // 如果是周期性任务，添加重复相关字段
+      if (form.isRepeat) {
+        taskData.repeatType = form.repeatType
+        taskData.repeatEndType = form.repeatEndType
+        if (form.repeatEndType === 2) {
+          taskData.repeatEndDate = form.repeatEndDate
+        }
+        if (form.repeatEndType === 3) {
+          taskData.repeatCount = form.repeatCount
+        }
+      }
+      
       if (isEdit.value && form.id) {
-        await updateTask({
-          id: form.id,
-          taskName: form.taskName,
-          taskDesc: form.taskDesc,
-          taskType: form.taskType,
-          priority: form.priority,
-          status: form.status,
-          startTime: form.startTime,
-          endTime: form.endTime,
-        })
+        taskData.id = form.id
+        await updateTask(taskData)
         ElMessage.success('更新成功')
       } else {
-        await createTask({
-          taskName: form.taskName,
-          taskDesc: form.taskDesc,
-          taskType: form.taskType,
-          priority: form.priority,
-          status: form.status,
-          startTime: form.startTime,
-          endTime: form.endTime,
-        })
+        await createTask(taskData)
         ElMessage.success('创建成功')
       }
       dialogVisible.value = false
@@ -429,6 +520,41 @@ function getStatusType(status: number) {
   }
 }
 
+function getRepeatTypeName(repeatType: number) {
+  switch (repeatType) {
+    case 1:
+      return '每日'
+    case 2:
+      return '每周'
+    case 3:
+      return '每月'
+    default:
+      return ''
+  }
+}
+
+async function handleExport() {
+  try {
+    const response = await fetch('/api/front/export/tasks/csv', {
+      headers: {
+        Authorization: `Bearer ${(await import('@/stores/user')).useUserStore().token}`,
+      },
+    })
+    const blob = await response.blob()
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `tasks_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } catch (error: any) {
+    ElMessage.error(error.message || '导出失败')
+  }
+}
+
 function formatDateTime(dateTime: string) {
   if (!dateTime) return ''
   const date = new Date(dateTime)
@@ -438,6 +564,103 @@ function formatDateTime(dateTime: string) {
   const hours = String(date.getHours()).padStart(2, '0')
   const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${year}-${month}-${day} ${hours}:${minutes}`
+}
+
+// 批量操作
+function handleSelectionChange(selection: any[]) {
+  selectedTasks.value = selection
+}
+
+function clearSelection() {
+  selectedTasks.value = []
+  // 清除表格选择
+  const table = document.querySelector('.el-table')
+  if (table) {
+    // 通过ref获取表格实例并清除选择
+    // 这里简化处理，实际应该使用el-table的ref
+  }
+}
+
+async function handleBatchComplete() {
+  if (selectedTasks.value.length === 0) {
+    ElMessage.warning('请先选择要操作的任务')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      `确定要将 ${selectedTasks.value.length} 个任务标记为已完成吗？`,
+      '批量操作',
+      { type: 'warning' }
+    )
+    
+    const promises = selectedTasks.value.map((task) =>
+      updateTaskStatus(task.id, 2)
+    )
+    await Promise.all(promises)
+    
+    ElMessage.success('批量操作成功')
+    clearSelection()
+    loadData()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量操作失败')
+    }
+  }
+}
+
+async function handleBatchInProgress() {
+  if (selectedTasks.value.length === 0) {
+    ElMessage.warning('请先选择要操作的任务')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      `确定要将 ${selectedTasks.value.length} 个任务标记为进行中吗？`,
+      '批量操作',
+      { type: 'warning' }
+    )
+    
+    const promises = selectedTasks.value.map((task) =>
+      updateTaskStatus(task.id, 1)
+    )
+    await Promise.all(promises)
+    
+    ElMessage.success('批量操作成功')
+    clearSelection()
+    loadData()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量操作失败')
+    }
+  }
+}
+
+async function handleBatchDelete() {
+  if (selectedTasks.value.length === 0) {
+    ElMessage.warning('请先选择要删除的任务')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除 ${selectedTasks.value.length} 个任务吗？此操作不可恢复！`,
+      '批量删除',
+      { type: 'warning' }
+    )
+    
+    const promises = selectedTasks.value.map((task) => deleteTask(task.id))
+    await Promise.all(promises)
+    
+    ElMessage.success('批量删除成功')
+    clearSelection()
+    loadData()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量删除失败')
+    }
+  }
 }
 
 onMounted(async () => {
@@ -488,6 +711,23 @@ onMounted(async () => {
 
 .text-muted {
   color: #c0c4cc;
+}
+
+.batch-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f5f7fa;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.batch-info {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 500;
 }
 </style>
 

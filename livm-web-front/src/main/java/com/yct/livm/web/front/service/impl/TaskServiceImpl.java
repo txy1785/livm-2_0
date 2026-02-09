@@ -174,6 +174,15 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
     }
 
     @Override
+    public List<Task> listByUserId(Long userId) {
+        LambdaQueryWrapper<Task> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Task::getUserId, userId)
+                .eq(Task::getDelFlag, 0)
+                .orderByDesc(Task::getCreateTime);
+        return this.list(wrapper);
+    }
+
+    @Override
     public boolean updateTaskEndTime(Long id, LocalDateTime extendTime, Long userId) {
         Task oldTask = this.getTaskById(id, userId);
         Task task = new Task();

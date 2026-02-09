@@ -37,3 +37,9 @@ export const downloadNote = (id: number) => {
     responseType: 'blob', // 重要：指定响应类型为blob
   })
 }
+
+// 搜索笔记（全文搜索）
+export const searchNotes = (keyword: string, page = 1, size = 100) =>
+  request.get('/api/front/notes/search', {
+    params: { keyword, pageNum: page, pageSize: size },
+  })

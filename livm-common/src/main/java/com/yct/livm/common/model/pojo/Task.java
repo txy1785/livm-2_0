@@ -62,4 +62,40 @@ public class Task extends BaseEntity{
     @TableField("user_id")
     private Long userId;
 
+    /**
+     * 重复类型：1-每日，2-每周，3-每月，null或0-不重复
+     * 注意：如果数据库表中还没有此字段，请先执行数据库迁移脚本
+     * 临时使用 exist = false 避免查询错误，执行迁移脚本后改为 exist = true
+     */
+    @TableField(value = "repeat_type", exist = false)
+    private Integer repeatType;
+
+    /**
+     * 重复结束类型：1-永不结束，2-指定日期，3-重复次数
+     * 注意：如果数据库表中还没有此字段，请先执行数据库迁移脚本
+     */
+    @TableField(value = "repeat_end_type", exist = false)
+    private Integer repeatEndType;
+
+    /**
+     * 重复结束日期
+     * 注意：如果数据库表中还没有此字段，请先执行数据库迁移脚本
+     */
+    @TableField(value = "repeat_end_date", exist = false)
+    private LocalDateTime repeatEndDate;
+
+    /**
+     * 重复次数
+     * 注意：如果数据库表中还没有此字段，请先执行数据库迁移脚本
+     */
+    @TableField(value = "repeat_count", exist = false)
+    private Integer repeatCount;
+
+    /**
+     * 父任务ID（如果是周期性任务生成的实例，指向父任务）
+     * 注意：如果数据库表中还没有此字段，请先执行数据库迁移脚本
+     */
+    @TableField(value = "parent_task_id", exist = false)
+    private Long parentTaskId;
+
 }

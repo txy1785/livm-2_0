@@ -9,6 +9,13 @@ import { ElMessage } from 'element-plus'
 
 function handleError(event: ErrorEvent) {
   if (!event.message) return
+  
+  // 忽略 ResizeObserver 相关警告（这是浏览器的一个已知问题，不影响功能）
+  const resizeObserverLoopErrRe = /^[^(]*ResizeObserver loop/
+  if (resizeObserverLoopErrRe.test(event.message)) {
+    return
+  }
+  
   ElMessage.error(event.message || '发生未知错误，请稍后重试')
 }
 

@@ -31,12 +31,22 @@
       </el-col>
 
       <el-col :xs="24" :sm="12" :md="8">
+        <el-card shadow="hover" class="entry-card" @click="go('/health/weight')">
+          <div class="entry-icon weight">
+            <el-icon><Scale /></el-icon>
+          </div>
+          <div class="entry-title">体重记录</div>
+          <div class="entry-desc">记录每日体重变化，查看体重趋势图，设置体重目标并追踪进度。</div>
+        </el-card>
+      </el-col>
+
+      <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="entry-card" @click="go('/health/report')">
           <div class="entry-icon report">
             <el-icon><TrendCharts /></el-icon>
           </div>
           <div class="entry-title">健康报告</div>
-          <div class="entry-desc">按时间范围查看睡眠与运动的趋势和分布，一次性把握整体状态。</div>
+          <div class="entry-desc">按时间范围查看睡眠、运动和体重的趋势和分布，一次性把握整体状态。</div>
         </el-card>
       </el-col>
     </el-row>
@@ -45,7 +55,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { Moon, Bicycle, TrendCharts } from '@element-plus/icons-vue'
+import { Moon, Bicycle, TrendCharts, Scale } from '@element-plus/icons-vue'
 
 const router = useRouter()
 

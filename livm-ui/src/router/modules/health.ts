@@ -24,6 +24,12 @@ export const healthRoutes: RouteRecordRaw[] = [
         meta: { title: '运动记录', module: 'health' },
       },
       {
+        path: 'weight',
+        name: 'HealthWeight',
+        component: () => import('@/views/health/HealthWeight.vue'),
+        meta: { title: '体重记录', module: 'health' },
+      },
+      {
         path: 'report',
         name: 'HealthReport',
         component: () => import('@/views/health/HealthReport.vue'),

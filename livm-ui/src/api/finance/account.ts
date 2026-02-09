@@ -83,3 +83,18 @@ export interface FinanceAccount {
   export const deleteAccount = (id: number): Promise<boolean> => {
     return request.delete(`/api/front/finance/accounts/${id}`)
   }
+
+  /**
+   * 账户转账
+   */
+  export interface TransferDTO {
+    fromAccountId: number
+    toAccountId: number
+    amount: number
+    transferDate: string
+    remark?: string
+  }
+
+  export const transferAccount = (data: TransferDTO): Promise<boolean> => {
+    return request.post('/api/front/finance/accounts/transfer', data)
+  }
