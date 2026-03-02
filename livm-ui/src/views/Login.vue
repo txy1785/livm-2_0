@@ -76,7 +76,7 @@
           <el-form-item>
             <div class="form-options">
               <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-              <el-link type="primary" :underline="false" class="forgot-link">
+              <el-link type="primary" underline="never" class="forgot-link">
                 忘记密码？
               </el-link>
             </div>
@@ -114,13 +114,14 @@
 
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 import { User, Lock, Warning, WarningFilled } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 const formRef = ref<FormInstance>()
@@ -239,7 +240,8 @@ const handleLogin = () => {
       
       // 延迟跳转，让用户看到成功提示
       setTimeout(() => {
-        router.push('/home')
+        const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+        router.push(redirect || '/home')
       }, 500)
     } catch (error: any) {
       loginError.value = error.message || '登录失败，请检查用户名和密码'

@@ -5,7 +5,7 @@
         <div class="page-header">
           <div class="page-header-left">
             <h2>作息记录</h2>
-            <el-link type="primary" :underline="false" @click="goExercisePage">
+            <el-link type="primary" underline="never" @click="goExercisePage">
               去运动记录 &gt;
             </el-link>
           </div>

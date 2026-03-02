@@ -2,6 +2,9 @@ package com.yct.livm.service;
 
 import com.yct.livm.common.model.dto.LoginDTO;
 import com.yct.livm.common.model.vo.LoginVO;
+import com.yct.livm.common.model.vo.SessionVO;
+
+import java.util.List;
 
 /**
  * @Author: Gx
@@ -22,4 +25,14 @@ public interface IAuthService {
      * @param token Token
      */
     void logout(String token);
+
+    /**
+     * 获取当前用户会话列表
+     */
+    List<SessionVO> getSessions(Long userId, String currentToken);
+
+    /**
+     * 踢出指定会话
+     */
+    void kickoutSession(Long userId, String sessionId);
 }

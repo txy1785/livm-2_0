@@ -1,5 +1,6 @@
 package com.yct.livm.config;
 
+import com.yct.livm.common.service.TokenBlacklistService;
 import com.yct.livm.common.utils.JwtUtils;
 import com.yct.livm.common.utils.StringUtils;
 import com.yct.livm.service.impl.UserDetailsServiceImpl;
@@ -8,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * @Author: Gx
@@ -31,6 +34,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -42,7 +48,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 1.从请求头中获取Token
             String jwt = this.getJwtFromRequest(request);
 
-            // 2.如果Token存在且有效，则设置认证信息
+            // 2.如果Token存在，先检查黑名单（登出后立即失效）
+            if (StringUtils.hasText(jwt) && tokenBlacklistService.isBlacklisted(jwt)) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                response.getWriter().write("{\"code\":401,\"message\":\"Token已失效，请重新登录\",\"data\":null}");
+                return;
+            }
+
+            // 3.如果Token存在且有效，则设置认证信息
             if (StringUtils.hasText(jwt) && jwtUtils.validateToken(jwt)) {
                 // 3.从Token中获取用户名
                 String username = jwtUtils.getUsernameFromToken(jwt);

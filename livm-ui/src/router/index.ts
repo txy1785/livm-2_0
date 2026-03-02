@@ -66,6 +66,12 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/OperationLog.vue'),
     meta: { title: '操作日志' },
   },
+  {
+    path: '/sessions',
+    name: 'SessionManagement',
+    component: () => import('@/views/SessionManagement.vue'),
+    meta: { title: '登录设备管理' },
+  },
 ]
 
 const routes: RouteRecordRaw[] = [...baseRoutes, ...financeRoutes, ...healthRoutes]
@@ -84,7 +90,7 @@ router.beforeEach((to, _from, next) => {
     return next()
   }
   if (!token && to.path !== '/login') {
-    return next({ path: '/login' })
+    return next({ path: '/login', query: { redirect: to.fullPath } })
   }
   next()
 })

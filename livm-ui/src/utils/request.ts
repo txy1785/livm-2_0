@@ -82,7 +82,7 @@ service.interceptors.response.use(
           return Promise.reject(error)
         }
         
-        // 其他接口的401错误：提示后跳转登录
+        // 其他接口的401错误：提示后跳转登录（带 redirect）
         ElMessage.error({
           message: errorInfo.message,
           duration: 3000,
@@ -90,7 +90,9 @@ service.interceptors.response.use(
         })
         // 延迟跳转，让用户看到错误提示
         setTimeout(() => {
-          window.location.href = '/login'
+          const current = window.location.pathname + window.location.search + window.location.hash
+          const redirect = encodeURIComponent(current)
+          window.location.href = `/login?redirect=${redirect}`
         }, 1000)
         break
 

@@ -80,6 +80,8 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
+        <!-- 用户下拉菜单（登录后显示） -->
+        <UserDropdown v-if="userStore.isLoggedIn" />
       </div>
     </el-header>
     <el-main class="app-main">
@@ -102,6 +104,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell } from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
+import UserDropdown from '@/components/UserDropdown.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
 import { getUnreadCount } from '@/api/notification'
