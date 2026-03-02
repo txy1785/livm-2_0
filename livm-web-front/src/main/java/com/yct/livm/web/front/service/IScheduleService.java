@@ -51,6 +51,15 @@ public interface IScheduleService extends IService<Schedule> {
     List<Schedule> getSchedulesByDate(LocalDate scheduleDate, Long userId);
 
     /**
+     * 根据日期范围查询日程列表（批量查询，用于优化性能）
+     * @param startDate 开始日期（包含）
+     * @param endDate 结束日期（包含）
+     * @param userId 用户ID
+     * @return 日程列表
+     */
+    List<Schedule> getSchedulesByDateRange(LocalDate startDate, LocalDate endDate, Long userId);
+
+    /**
      * 根据ID查询日程（带权限验证）
      * @param scheduleId 日程ID
      * @param userId 用户ID

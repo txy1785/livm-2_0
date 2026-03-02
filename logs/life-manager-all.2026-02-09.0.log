@@ -1,0 +1,1254 @@
+2026-02-09 11:55:43.532 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 11:55:43.625 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 18888 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 11:55:43.626 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 11:55:43.627 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 11:55:52.189 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 11:55:52.191 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 11:55:52.247 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 11:55:52.261 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 11:55:52.265 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 11:55:52.266 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 11:55:52.390 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 11:55:52.391 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 8660 ms
+2026-02-09 11:55:53.345 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 11:55:56.972 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@5ae66c98, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1aaf46e6, org.springframework.security.web.context.SecurityContextHolderFilter@403f7aa2, org.springframework.security.web.header.HeaderWriterFilter@d949bc4, org.springframework.web.filter.CorsFilter@391d28ea, org.springframework.security.web.authentication.logout.LogoutFilter@5abbb273, com.yct.livm.config.JwtAuthenticationFilter@514377fc, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1029cf9, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1c0e4262, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@23df7fad, org.springframework.security.web.session.SessionManagementFilter@1de12397, org.springframework.security.web.access.ExceptionTranslationFilter@1dbff71c, org.springframework.security.web.access.intercept.AuthorizationFilter@1b444b5]
+2026-02-09 11:55:57.745 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 11:55:57.780 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 11:55:57.800 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 15.038 seconds (process running for 16.875)
+2026-02-09 11:58:55.402 [http-nio-8089-exec-1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 11:58:55.403 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 11:58:55.404 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-02-09 11:58:55.424 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 11:58:55.436 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:55.777 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:56.189 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:56.574 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:56.893 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:57.266 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:57.656 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:58.014 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:58.317 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:58.607 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:58.910 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:59.176 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:59.489 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:58:59.853 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:00.170 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:00.535 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:00.774 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:00.956 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.121 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.257 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.418 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.563 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.709 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.852 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:01.995 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.131 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.274 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.407 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.549 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.680 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.804 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:02.930 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.060 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.174 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.293 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.408 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.524 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.646 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.760 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.874 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:03.990 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.121 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.254 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.400 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.527 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.638 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.756 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:04.882 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.005 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.142 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.315 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.430 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.553 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.698 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.810 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:05.921 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.035 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.183 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.303 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.449 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.568 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.685 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.807 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:06.922 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.069 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.185 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.304 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.422 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.546 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.682 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.834 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:07.955 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:08.180 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:08.378 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:08.962 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:09.561 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:09.849 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:10.382 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:10.775 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.169 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.404 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.528 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.659 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.828 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:11.960 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.087 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.204 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.326 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.443 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.571 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.716 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.846 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:12.990 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.152 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.294 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.455 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.620 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.762 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:13.894 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.091 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.273 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.427 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.619 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.786 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:14.959 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:15.096 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:15.305 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:15.490 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:16.384 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:16.819 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:18.716 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:19.133 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:19.468 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:20.044 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:20.436 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:20.982 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:21.654 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:22.245 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:22.700 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:24.926 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:25.365 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:25.747 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:26.133 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:26.693 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:27.203 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:27.605 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:28.154 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:28.501 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:28.877 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:29.300 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:29.744 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:30.237 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:30.647 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:31.094 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:31.483 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:32.057 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:34.660 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:35.341 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:36.684 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:37.074 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:37.522 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:38.050 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:38.529 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:39.001 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:39.396 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:39.814 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:40.164 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:40.479 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:40.826 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:41.135 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:41.474 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:41.791 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:42.078 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:42.437 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:42.909 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:43.209 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:43.559 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 11:59:43.901 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:12.632 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:12.788 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:12.952 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.105 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.216 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.323 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.441 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.559 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.680 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.800 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:13.916 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.017 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.134 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.241 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.348 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.467 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.594 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.707 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.820 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:14.933 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.042 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.164 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.279 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.397 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.511 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.633 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.749 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.870 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:15.985 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.133 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.248 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.355 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.470 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.579 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.703 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.838 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:16.957 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.105 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.229 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.340 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.460 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.574 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.691 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:17.851 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.002 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.174 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.322 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.474 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.613 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.737 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:18.878 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.006 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.125 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.277 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.426 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.572 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.696 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.819 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:19.962 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.081 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.205 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.365 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.493 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.632 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.752 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:20.886 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:21.014 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:21.140 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:21.267 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:03:33.743 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 12:03:33.771 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 20920 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 12:03:33.772 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 12:03:33.773 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 12:03:38.492 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 12:03:38.492 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 12:03:38.494 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 12:03:38.502 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 12:03:38.504 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 12:03:38.504 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 12:03:38.551 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 12:03:38.551 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4735 ms
+2026-02-09 12:03:38.973 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 12:03:40.088 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@391d28ea, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@23df7fad, org.springframework.security.web.context.SecurityContextHolderFilter@1029cf9, org.springframework.security.web.header.HeaderWriterFilter@121cf6f4, org.springframework.web.filter.CorsFilter@4ab455e2, org.springframework.security.web.authentication.logout.LogoutFilter@445058e8, com.yct.livm.config.JwtAuthenticationFilter@5a4464c5, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@27dfd12b, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@4348fa35, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@2acca224, org.springframework.security.web.session.SessionManagementFilter@4aeaff64, org.springframework.security.web.access.ExceptionTranslationFilter@d949bc4, org.springframework.security.web.access.intercept.AuthorizationFilter@5ae66c98]
+2026-02-09 12:03:40.350 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 12:03:40.363 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 12:03:40.371 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 7.062 seconds (process running for 12.826)
+2026-02-09 12:04:38.985 [http-nio-8089-exec-1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 12:04:38.987 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 12:04:38.988 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-02-09 12:04:39.006 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 12:04:39.018 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.197 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.380 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.496 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.619 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.728 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.841 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:39.956 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.081 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.193 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.318 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.430 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.545 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.659 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.831 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:40.944 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.056 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.173 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.284 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.393 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.500 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.616 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.728 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:41.856 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.006 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.116 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.227 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.341 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.448 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.560 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.666 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.780 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:42.888 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.008 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.131 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.249 [http-nio-8089-exec-7] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.360 [http-nio-8089-exec-6] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.512 [http-nio-8089-exec-8] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.623 [http-nio-8089-exec-10] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.746 [http-nio-8089-exec-9] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.867 [http-nio-8089-exec-1] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:43.985 [http-nio-8089-exec-2] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:44.111 [http-nio-8089-exec-3] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:44.247 [http-nio-8089-exec-4] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:04:44.368 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-02-09 12:07:26.943 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 12:07:27.245 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@31941e5c
+2026-02-09 12:07:27.250 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 12:27:49.907 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m52s251ms781µs500ns).
+2026-02-09 12:27:52.825 [http-nio-8089-exec-2] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 开始检查逾期任务...
+2026-02-09 12:27:52.870 [http-nio-8089-exec-2] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 检查完成，共创建 2 条逾期任务提醒
+2026-02-09 12:29:09.440 [http-nio-8089-exec-9] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png
+2026-02-09 12:29:09.440 [http-nio-8089-exec-1] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png
+2026-02-09 12:29:09.450 [http-nio-8089-exec-10] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png
+2026-02-09 12:45:04.377 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m12s172ms375µs700ns).
+2026-02-09 12:48:42.814 [http-nio-8089-exec-7] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png
+2026-02-09 12:48:42.814 [http-nio-8089-exec-1] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png
+2026-02-09 12:48:42.814 [http-nio-8089-exec-5] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png
+2026-02-09 12:48:49.789 [http-nio-8089-exec-2] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png
+2026-02-09 12:48:49.789 [http-nio-8089-exec-6] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png
+2026-02-09 12:48:49.789 [http-nio-8089-exec-8] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png
+2026-02-09 12:49:27.280 [http-nio-8089-exec-10] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png
+2026-02-09 12:49:27.280 [http-nio-8089-exec-9] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png
+2026-02-09 12:49:27.280 [http-nio-8089-exec-4] WARN  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png
+2026-02-09 13:34:19.494 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=33m44s860ms468µs200ns).
+2026-02-09 13:34:41.255 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 13:34:41.259 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 13:34:44.734 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 13:34:44.778 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 3332 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 13:34:44.778 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 13:34:44.780 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 13:34:46.336 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 13:34:46.342 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 13:34:46.349 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 13:34:46.359 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:34:46.361 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 13:34:46.361 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 13:34:46.458 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 13:34:46.459 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1630 ms
+2026-02-09 13:34:47.579 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 13:34:51.157 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7eefaca0, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@7d5ef1c3, org.springframework.security.web.context.SecurityContextHolderFilter@6e017950, org.springframework.security.web.header.HeaderWriterFilter@6f655dbd, org.springframework.web.filter.CorsFilter@33eab2e8, org.springframework.security.web.authentication.logout.LogoutFilter@ace2408, com.yct.livm.config.JwtAuthenticationFilter@d1c5cf2, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@727956bb, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@6ffbf0ac, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@34bf66af, org.springframework.security.web.session.SessionManagementFilter@5034681f, org.springframework.security.web.access.ExceptionTranslationFilter@5d0e703a, org.springframework.security.web.access.intercept.AuthorizationFilter@36cf16a6]
+2026-02-09 13:34:52.196 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:34:52.213 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 13:34:52.222 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 8.071 seconds (process running for 8.75)
+2026-02-09 13:34:57.676 [http-nio-8089-exec-9] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 13:34:57.678 [http-nio-8089-exec-9] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 13:34:57.679 [http-nio-8089-exec-9] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-02-09 13:34:58.008 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 13:34:58.306 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@328d0361
+2026-02-09 13:34:58.310 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 13:34:58.458 [http-nio-8089-exec-3] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/schedule/date' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 13:35:17.586 [http-nio-8089-exec-5] ERROR c.yct.livm.common.exception.GlobalExceptionHandler - 系统异常
+org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:406)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.read(AbstractJackson2HttpMessageConverter.java:354)
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodArgumentResolver.readWithMessageConverters(AbstractMessageConverterMethodArgumentResolver.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.readWithMessageConverters(RequestResponseBodyMethodProcessor.java:159)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.resolveArgument(RequestResponseBodyMethodProcessor.java:134)
+	at org.springframework.web.method.support.HandlerMethodArgumentResolverComposite.resolveArgument(HandlerMethodArgumentResolverComposite.java:122)
+	at org.springframework.web.method.support.InvocableHandlerMethod.getMethodArgumentValues(InvocableHandlerMethod.java:218)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:171)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPut(FrameworkServlet.java:925)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:593)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: com.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+ at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 107] (through reference chain: com.yct.livm.common.model.dto.UpDataScheduleDTO["startTime"])
+	at com.fasterxml.jackson.databind.exc.InvalidFormatException.from(InvalidFormatException.java:67)
+	at com.fasterxml.jackson.databind.DeserializationContext.weirdStringException(DeserializationContext.java:2002)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleWeirdStringValue(DeserializationContext.java:1230)
+	at com.fasterxml.jackson.datatype.jsr310.deser.JSR310DeserializerBase._handleDateTimeException(JSR310DeserializerBase.java:176)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:157)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:75)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:35)
+	at com.fasterxml.jackson.databind.deser.impl.MethodProperty.deserializeAndSet(MethodProperty.java:129)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserializeFromObject(BeanDeserializer.java:392)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:185)
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:323)
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2105)
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1481)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:395)
+	... 98 common frames omitted
+Caused by: java.time.format.DateTimeParseException: Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)
+	at java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)
+	at java.base/java.time.LocalTime.parse(LocalTime.java:473)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:152)
+	... 107 common frames omitted
+2026-02-09 13:46:08.284 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=5m39s797ms647µs600ns).
+2026-02-09 13:47:01.165 [http-nio-8089-exec-10] ERROR c.yct.livm.common.exception.GlobalExceptionHandler - 系统异常
+org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:406)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.read(AbstractJackson2HttpMessageConverter.java:354)
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodArgumentResolver.readWithMessageConverters(AbstractMessageConverterMethodArgumentResolver.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.readWithMessageConverters(RequestResponseBodyMethodProcessor.java:159)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.resolveArgument(RequestResponseBodyMethodProcessor.java:134)
+	at org.springframework.web.method.support.HandlerMethodArgumentResolverComposite.resolveArgument(HandlerMethodArgumentResolverComposite.java:122)
+	at org.springframework.web.method.support.InvocableHandlerMethod.getMethodArgumentValues(InvocableHandlerMethod.java:218)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:171)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPut(FrameworkServlet.java:925)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:593)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: com.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+ at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 107] (through reference chain: com.yct.livm.common.model.dto.UpDataScheduleDTO["startTime"])
+	at com.fasterxml.jackson.databind.exc.InvalidFormatException.from(InvalidFormatException.java:67)
+	at com.fasterxml.jackson.databind.DeserializationContext.weirdStringException(DeserializationContext.java:2002)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleWeirdStringValue(DeserializationContext.java:1230)
+	at com.fasterxml.jackson.datatype.jsr310.deser.JSR310DeserializerBase._handleDateTimeException(JSR310DeserializerBase.java:176)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:157)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:75)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:35)
+	at com.fasterxml.jackson.databind.deser.impl.MethodProperty.deserializeAndSet(MethodProperty.java:129)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserializeFromObject(BeanDeserializer.java:392)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:185)
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:323)
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2105)
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1481)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:395)
+	... 98 common frames omitted
+Caused by: java.time.format.DateTimeParseException: Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)
+	at java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)
+	at java.base/java.time.LocalTime.parse(LocalTime.java:473)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:152)
+	... 107 common frames omitted
+2026-02-09 13:48:43.721 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 13:48:43.727 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 13:48:46.210 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 13:48:46.265 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 22504 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 13:48:46.265 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 13:48:46.267 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 13:48:47.738 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 13:48:47.739 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 13:48:47.743 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 13:48:47.749 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:48:47.750 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 13:48:47.750 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 13:48:47.793 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 13:48:47.793 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1466 ms
+2026-02-09 13:48:48.179 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 13:48:49.412 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@6a902015, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@55d99dc3, org.springframework.security.web.context.SecurityContextHolderFilter@1c8f71a7, org.springframework.security.web.header.HeaderWriterFilter@6697f3d, org.springframework.web.filter.CorsFilter@521a506c, org.springframework.security.web.authentication.logout.LogoutFilter@3c7d8a4, com.yct.livm.config.JwtAuthenticationFilter@177ede17, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@67a6a2d0, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@49e0b123, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3c64339f, org.springframework.security.web.session.SessionManagementFilter@e36bc01, org.springframework.security.web.access.ExceptionTranslationFilter@51743cc0, org.springframework.security.web.access.intercept.AuthorizationFilter@669c2b07]
+2026-02-09 13:48:49.726 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:48:49.741 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 13:48:49.749 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 4.039 seconds (process running for 4.73)
+2026-02-09 13:48:57.463 [http-nio-8089-exec-8] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 13:48:57.463 [http-nio-8089-exec-8] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 13:48:57.466 [http-nio-8089-exec-8] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-02-09 13:48:57.802 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 13:48:58.035 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1310ec30
+2026-02-09 13:48:58.040 [http-nio-8089-exec-7] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 13:48:58.175 [http-nio-8089-exec-7] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/schedule/date' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 13:49:01.228 [http-nio-8089-exec-6] ERROR c.yct.livm.common.exception.GlobalExceptionHandler - 系统异常
+org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:406)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.read(AbstractJackson2HttpMessageConverter.java:354)
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodArgumentResolver.readWithMessageConverters(AbstractMessageConverterMethodArgumentResolver.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.readWithMessageConverters(RequestResponseBodyMethodProcessor.java:159)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.resolveArgument(RequestResponseBodyMethodProcessor.java:134)
+	at org.springframework.web.method.support.HandlerMethodArgumentResolverComposite.resolveArgument(HandlerMethodArgumentResolverComposite.java:122)
+	at org.springframework.web.method.support.InvocableHandlerMethod.getMethodArgumentValues(InvocableHandlerMethod.java:218)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:171)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPut(FrameworkServlet.java:925)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:593)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: com.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+ at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 107] (through reference chain: com.yct.livm.common.model.dto.UpDataScheduleDTO["startTime"])
+	at com.fasterxml.jackson.databind.exc.InvalidFormatException.from(InvalidFormatException.java:67)
+	at com.fasterxml.jackson.databind.DeserializationContext.weirdStringException(DeserializationContext.java:2002)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleWeirdStringValue(DeserializationContext.java:1230)
+	at com.fasterxml.jackson.datatype.jsr310.deser.JSR310DeserializerBase._handleDateTimeException(JSR310DeserializerBase.java:176)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:157)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:75)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:35)
+	at com.fasterxml.jackson.databind.deser.impl.MethodProperty.deserializeAndSet(MethodProperty.java:129)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserializeFromObject(BeanDeserializer.java:392)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:185)
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:323)
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2105)
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1481)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:395)
+	... 98 common frames omitted
+Caused by: java.time.format.DateTimeParseException: Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)
+	at java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)
+	at java.base/java.time.LocalTime.parse(LocalTime.java:473)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:152)
+	... 107 common frames omitted
+2026-02-09 13:49:49.662 [http-nio-8089-exec-7] ERROR c.yct.livm.common.exception.GlobalExceptionHandler - 系统异常
+org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:406)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.read(AbstractJackson2HttpMessageConverter.java:354)
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodArgumentResolver.readWithMessageConverters(AbstractMessageConverterMethodArgumentResolver.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.readWithMessageConverters(RequestResponseBodyMethodProcessor.java:159)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.resolveArgument(RequestResponseBodyMethodProcessor.java:134)
+	at org.springframework.web.method.support.HandlerMethodArgumentResolverComposite.resolveArgument(HandlerMethodArgumentResolverComposite.java:122)
+	at org.springframework.web.method.support.InvocableHandlerMethod.getMethodArgumentValues(InvocableHandlerMethod.java:218)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:171)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPut(FrameworkServlet.java:925)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:593)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: com.fasterxml.jackson.databind.exc.InvalidFormatException: Cannot deserialize value of type `java.time.LocalTime` from String "2026-01-26T19:04:00.000Z": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+ at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 107] (through reference chain: com.yct.livm.common.model.dto.UpDataScheduleDTO["startTime"])
+	at com.fasterxml.jackson.databind.exc.InvalidFormatException.from(InvalidFormatException.java:67)
+	at com.fasterxml.jackson.databind.DeserializationContext.weirdStringException(DeserializationContext.java:2002)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleWeirdStringValue(DeserializationContext.java:1230)
+	at com.fasterxml.jackson.datatype.jsr310.deser.JSR310DeserializerBase._handleDateTimeException(JSR310DeserializerBase.java:176)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:157)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:75)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer.deserialize(LocalTimeDeserializer.java:35)
+	at com.fasterxml.jackson.databind.deser.impl.MethodProperty.deserializeAndSet(MethodProperty.java:129)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserializeFromObject(BeanDeserializer.java:392)
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:185)
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:323)
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2105)
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1481)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.readJavaType(AbstractJackson2HttpMessageConverter.java:395)
+	... 98 common frames omitted
+Caused by: java.time.format.DateTimeParseException: Text '2026-01-26T19:04:00.000Z' could not be parsed, unparsed text found at index 23
+	at java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)
+	at java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)
+	at java.base/java.time.LocalTime.parse(LocalTime.java:473)
+	at com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer._fromString(LocalTimeDeserializer.java:152)
+	... 107 common frames omitted
+2026-02-09 13:52:50.416 [http-nio-8089-exec-1] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:53:00.477 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 13:53:00.485 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 13:53:02.835 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 13:53:02.871 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 15604 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 13:53:02.872 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 13:53:02.874 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 13:53:04.176 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 13:53:04.178 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 13:53:04.182 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 13:53:04.188 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:53:04.190 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 13:53:04.190 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 13:53:04.230 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 13:53:04.230 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1308 ms
+2026-02-09 13:53:04.614 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 13:53:05.822 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@37364634, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@3dec79f8, org.springframework.security.web.context.SecurityContextHolderFilter@ad5cffa, org.springframework.security.web.header.HeaderWriterFilter@7fb82f73, org.springframework.web.filter.CorsFilter@5bf7f15f, org.springframework.security.web.authentication.logout.LogoutFilter@5178345d, com.yct.livm.config.JwtAuthenticationFilter@1377b1a0, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1b8ee69d, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2b400bd0, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@14b26e90, org.springframework.security.web.session.SessionManagementFilter@1d06801f, org.springframework.security.web.access.ExceptionTranslationFilter@7ac1b6c0, org.springframework.security.web.access.intercept.AuthorizationFilter@33eab2e8]
+2026-02-09 13:53:06.143 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:53:06.159 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 13:53:06.168 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 3.779 seconds (process running for 4.473)
+2026-02-09 13:53:13.229 [http-nio-8089-exec-1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 13:53:13.229 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 13:53:13.233 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 4 ms
+2026-02-09 13:53:13.692 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 13:53:14.052 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3d1a0fc8
+2026-02-09 13:53:14.055 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 13:53:14.198 [http-nio-8089-exec-7] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/schedule' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 13:53:14.414 [http-nio-8089-exec-7] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:53:15.412 [http-nio-8089-exec-4] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:53:45.574 [http-nio-8089-exec-2] INFO  org.apache.tomcat.util.http.parser.Cookie - A cookie header was received [Hm_lvt_a1ff8825baa73c3a78eb96aa40325abc=1752039189,1752479598,1752566143,1752643861] that contained an invalid cookie. That cookie will be ignored.
+ Note: further occurrences of this error will be logged at DEBUG level.
+2026-02-09 13:53:56.109 [http-nio-8089-exec-9] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:54:42.032 [http-nio-8089-exec-2] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:54:57.916 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 13:54:57.923 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 13:55:01.867 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 13:55:01.917 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 3360 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 13:55:01.917 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 13:55:01.918 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 13:55:03.442 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 13:55:03.444 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 13:55:03.447 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 13:55:03.453 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:55:03.455 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 13:55:03.455 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 13:55:03.496 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 13:55:03.496 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1509 ms
+2026-02-09 13:55:03.914 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 13:55:05.259 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@40aad17d, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@44e79e9e, org.springframework.security.web.context.SecurityContextHolderFilter@ec3944, org.springframework.security.web.header.HeaderWriterFilter@14499b52, org.springframework.web.filter.CorsFilter@5bc14211, org.springframework.security.web.authentication.logout.LogoutFilter@5ebe903a, com.yct.livm.config.JwtAuthenticationFilter@4df0d9f8, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@62dc1203, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@35d0749, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@4b99648a, org.springframework.security.web.session.SessionManagementFilter@404dc999, org.springframework.security.web.access.ExceptionTranslationFilter@3ef089ce, org.springframework.security.web.access.intercept.AuthorizationFilter@b529d7e]
+2026-02-09 13:55:05.622 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:55:05.640 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 13:55:05.650 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 4.318 seconds (process running for 5.713)
+2026-02-09 13:55:13.415 [http-nio-8089-exec-2] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 13:55:13.415 [http-nio-8089-exec-2] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 13:55:13.416 [http-nio-8089-exec-2] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-02-09 13:55:13.588 [http-nio-8089-exec-2] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 13:55:13.735 [http-nio-8089-exec-2] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3717970e
+2026-02-09 13:55:13.738 [http-nio-8089-exec-2] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 13:55:13.810 [http-nio-8089-exec-2] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 13:55:16.327 [http-nio-8089-exec-1] INFO  org.apache.tomcat.util.http.parser.Cookie - A cookie header was received [Hm_lvt_a1ff8825baa73c3a78eb96aa40325abc=1752039189,1752479598,1752566143,1752643861] that contained an invalid cookie. That cookie will be ignored.
+ Note: further occurrences of this error will be logged at DEBUG level.
+2026-02-09 13:58:33.219 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m8s297ms662µs100ns).
+2026-02-09 13:58:33.283 [http-nio-8089-exec-3] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 无权访问该日程
+2026-02-09 13:58:33.283 [http-nio-8089-exec-7] ERROR c.yct.livm.common.exception.GlobalExceptionHandler - 系统异常
+org.apache.catalina.connector.ClientAbortException: java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:305)
+	at org.apache.catalina.connector.OutputBuffer.flush(OutputBuffer.java:267)
+	at org.apache.catalina.connector.CoyoteOutputStream.flush(CoyoteOutputStream.java:120)
+	at org.springframework.security.web.util.OnCommittedResponseWrapper$SaveContextServletOutputStream.flush(OnCommittedResponseWrapper.java:524)
+	at java.base/java.io.FilterOutputStream.flush(FilterOutputStream.java:155)
+	at com.fasterxml.jackson.core.json.UTF8JsonGenerator.flush(UTF8JsonGenerator.java:1200)
+	at com.fasterxml.jackson.databind.ObjectWriter.writeValue(ObjectWriter.java:1063)
+	at org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter.writeInternal(AbstractJackson2HttpMessageConverter.java:483)
+	at org.springframework.http.converter.AbstractGenericHttpMessageConverter.write(AbstractGenericHttpMessageConverter.java:114)
+	at org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodProcessor.writeWithMessageConverters(AbstractMessageConverterMethodProcessor.java:297)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor.handleReturnValue(RequestResponseBodyMethodProcessor.java:190)
+	at org.springframework.web.method.support.HandlerMethodReturnValueHandlerComposite.handleReturnValue(HandlerMethodReturnValueHandlerComposite.java:78)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:136)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.SocketDispatcher.write0(Native Method)
+	at java.base/sun.nio.ch.SocketDispatcher.write(SocketDispatcher.java:54)
+	at java.base/sun.nio.ch.IOUtil.writeFromNativeBuffer(IOUtil.java:137)
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:102)
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:58)
+	at java.base/sun.nio.ch.SocketChannelImpl.implWrite(SocketChannelImpl.java:566)
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:618)
+	at org.apache.tomcat.util.net.NioChannel.write(NioChannel.java:118)
+	at org.apache.tomcat.util.net.NioEndpoint$NioSocketWrapper.doWrite(NioEndpoint.java:1381)
+	at org.apache.tomcat.util.net.SocketWrapperBase.doWrite(SocketWrapperBase.java:764)
+	at org.apache.tomcat.util.net.SocketWrapperBase.flushBlocking(SocketWrapperBase.java:728)
+	at org.apache.tomcat.util.net.SocketWrapperBase.flush(SocketWrapperBase.java:712)
+	at org.apache.coyote.http11.Http11OutputBuffer$SocketOutputBuffer.flush(Http11OutputBuffer.java:566)
+	at org.apache.coyote.http11.filters.ChunkedOutputFilter.flush(ChunkedOutputFilter.java:157)
+	at org.apache.coyote.http11.Http11OutputBuffer.flush(Http11OutputBuffer.java:220)
+	at org.apache.coyote.http11.Http11Processor.flush(Http11Processor.java:1245)
+	at org.apache.coyote.AbstractProcessor.action(AbstractProcessor.java:400)
+	at org.apache.coyote.Response.action(Response.java:208)
+	at org.apache.catalina.connector.OutputBuffer.doFlush(OutputBuffer.java:301)
+	... 102 common frames omitted
+2026-02-09 13:58:33.286 [http-nio-8089-exec-3] ERROR o.a.c.c.C.[.[localhost].[/api].[dispatcherServlet] - Servlet.service() for servlet [dispatcherServlet] in context with path [/api] threw exception [Request processing failed: com.yct.livm.common.exception.BusinessException: 无权访问该日程] with root cause
+com.yct.livm.common.exception.BusinessException: 无权访问该日程
+	at com.yct.livm.web.front.service.impl.ScheduleServiceImpl.getScheduleById(ScheduleServiceImpl.java:122)
+	at com.yct.livm.web.front.service.impl.ScheduleServiceImpl.updateSchedule(ScheduleServiceImpl.java:65)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:352)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:713)
+	at com.yct.livm.web.front.service.impl.ScheduleServiceImpl$$SpringCGLIB$$0.updateSchedule(<generated>)
+	at com.yct.livm.web.front.controller.ScheduleController.update(ScheduleController.java:108)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:352)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:765)
+	at org.springframework.aop.aspectj.MethodInvocationProceedingJoinPoint.proceed(MethodInvocationProceedingJoinPoint.java:89)
+	at com.yct.livm.web.front.config.OperationLogAspect.around(OperationLogAspect.java:83)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethodWithGivenArgs(AbstractAspectJAdvice.java:637)
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethod(AbstractAspectJAdvice.java:627)
+	at org.springframework.aop.aspectj.AspectJAroundAdvice.invoke(AspectJAroundAdvice.java:71)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:765)
+	at org.springframework.aop.interceptor.ExposeInvocationInterceptor.invoke(ExposeInvocationInterceptor.java:97)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:765)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:717)
+	at com.yct.livm.web.front.controller.ScheduleController$$SpringCGLIB$$0.update(<generated>)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:254)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:182)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:917)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:829)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPut(FrameworkServlet.java:925)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:593)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:365)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at com.yct.livm.config.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:340)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1744)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+2026-02-09 13:58:33.300 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 13:58:33.308 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 13:58:39.003 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 13:58:39.041 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 8792 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 13:58:39.042 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 13:58:39.042 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 13:58:40.584 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 13:58:40.585 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 13:58:40.589 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 13:58:40.594 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:58:40.595 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 13:58:40.595 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 13:58:40.643 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 13:58:40.643 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1533 ms
+2026-02-09 13:58:41.069 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 13:58:42.430 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@57eed461, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@3c62f69a, org.springframework.security.web.context.SecurityContextHolderFilter@2ba9f743, org.springframework.security.web.header.HeaderWriterFilter@740ad32e, org.springframework.web.filter.CorsFilter@f08f8a9, org.springframework.security.web.authentication.logout.LogoutFilter@2586e878, com.yct.livm.config.JwtAuthenticationFilter@252c6cdb, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@75f65d54, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@3f3a6091, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5ebf776c, org.springframework.security.web.session.SessionManagementFilter@464d5365, org.springframework.security.web.access.ExceptionTranslationFilter@24955144, org.springframework.security.web.access.intercept.AuthorizationFilter@621a387f]
+2026-02-09 13:58:42.771 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 13:58:42.789 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 13:58:42.799 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 4.338 seconds (process running for 5.085)
+2026-02-09 13:58:43.429 [http-nio-8089-exec-1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 13:58:43.429 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 13:58:43.430 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-02-09 13:58:43.628 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 13:58:43.767 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@9541664
+2026-02-09 13:58:43.769 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 13:58:43.834 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 13:58:58.539 [http-nio-8089-exec-2] INFO  org.apache.tomcat.util.http.parser.Cookie - A cookie header was received [Hm_lvt_a1ff8825baa73c3a78eb96aa40325abc=1752039189,1752479598,1752566143,1752643861] that contained an invalid cookie. That cookie will be ignored.
+ Note: further occurrences of this error will be logged at DEBUG level.
+2026-02-09 13:59:29.129 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=45s244ms828µs200ns).
+2026-02-09 14:12:45.488 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 14:12:45.494 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-02-09 14:17:08.310 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-02-09 14:17:08.345 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 23.0.2 with PID 23196 (E:\Desktop\毕设\livm\livm-starter\target\classes started by 37482 in E:\Desktop\毕设\livm)
+2026-02-09 14:17:08.346 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-02-09 14:17:08.346 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-02-09 14:17:09.577 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-02-09 14:17:09.579 [main] INFO  org.apache.catalina.core.AprLifecycleListener - Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+2026-02-09 14:17:09.582 [main] INFO  org.apache.catalina.core.AprLifecycleListener - OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+2026-02-09 14:17:09.586 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-02-09 14:17:09.587 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-02-09 14:17:09.589 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-02-09 14:17:09.622 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-02-09 14:17:09.623 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1232 ms
+2026-02-09 14:17:09.980 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-02-09 14:17:11.144 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@793d09e, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@68821f6, org.springframework.security.web.context.SecurityContextHolderFilter@1b444b5, org.springframework.security.web.header.HeaderWriterFilter@4489f60f, org.springframework.web.filter.CorsFilter@3ba46845, org.springframework.security.web.authentication.logout.LogoutFilter@44ddb518, com.yct.livm.config.JwtAuthenticationFilter@781dbe44, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5ae66c98, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1aaf46e6, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@40a28bda, org.springframework.security.web.session.SessionManagementFilter@70d687b8, org.springframework.security.web.access.ExceptionTranslationFilter@6630dd28, org.springframework.security.web.access.intercept.AuthorizationFilter@195498aa]
+2026-02-09 14:17:11.473 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-02-09 14:17:11.489 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-02-09 14:17:11.499 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 3.598 seconds (process running for 4.053)
+2026-02-09 14:18:11.363 [http-nio-8089-exec-1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-09 14:18:11.363 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-02-09 14:18:11.365 [http-nio-8089-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-02-09 14:18:11.475 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-02-09 14:18:11.578 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3785bba3
+2026-02-09 14:18:11.579 [http-nio-8089-exec-1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-02-09 14:18:11.636 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-02-09 14:32:00.160 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-02-09 14:32:00.167 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

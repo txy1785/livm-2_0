@@ -75,6 +75,21 @@ public class ScheduleController {
     }
 
     /**
+     * 根据日期范围批量查询日程列表（优化性能，减少请求次数）
+     */
+    @Operation(summary = "根据日期范围批量查询日程", description = "获取指定日期范围内的所有日程，用于日历视图优化")
+    @GetMapping("/range")
+    public Result<List<Schedule>> getByDateRange(
+            @Parameter(description = "开始日期，格式：yyyy-MM-dd", example = "2026-01-01")
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+            @Parameter(description = "结束日期，格式：yyyy-MM-dd", example = "2026-01-31")
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        List<Schedule> schedules = scheduleService.getSchedulesByDateRange(startDate, endDate, userId);
+        return Result.success(schedules);
+    }
+
+    /**
      * 根据ID查询日程
      */
     @Operation(summary = "获取日程详情", description = "根据ID获取日程详细信息")

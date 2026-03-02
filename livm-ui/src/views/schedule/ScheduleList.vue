@@ -127,8 +127,15 @@
                 v-for="(day, index) in monthDays"
                 :key="index"
                 class="calendar-day"
-                :class="{ 'other-month': !day.isCurrentMonth, 'today': day.isToday }"
+                :class="{ 
+                  'other-month': !day.isCurrentMonth, 
+                  'today': day.isToday,
+                  'drag-over': dragOverDay && isSameDay(day.date, dragOverDay)
+                }"
                 @click="handleDayClick(day.date)"
+                @dragover.prevent="viewType === 'month' && handleMonthDragOver($event, day.date)"
+                @drop="viewType === 'month' && handleMonthDrop($event, day.date)"
+                @dragleave="viewType === 'month' && handleMonthDragLeave"
               >
                 <div class="day-number">{{ day.day }}</div>
                 <div class="day-events">
@@ -136,7 +143,10 @@
                     v-for="event in day.events"
                     :key="event.id"
                     class="event-item"
-                    :class="getEventClass(event)"
+                    :class="[getEventClass(event), { 'dragging': draggingEventId === event.id }]"
+                    :draggable="viewType === 'month'"
+                    @dragstart="viewType === 'month' && handleDragStart($event, event)"
+                    @dragend="viewType === 'month' && handleDragEnd"
                     @click.stop="openEditDialog(event)"
                     :title="event.title"
                   >
@@ -175,14 +185,21 @@
                   v-for="hour in hours"
                   :key="hour"
                   class="time-cell"
+                  :class="{ 'drag-over': dragOverTime?.date === day.date && dragOverTime?.hour === hour }"
                   @click="handleTimeClick(day.date, hour)"
+                  @dragover.prevent="handleDragOver($event, day.date, hour)"
+                  @drop="handleDrop($event, day.date, hour)"
+                  @dragleave="handleDragLeave"
                 >
                   <div
                     v-for="event in getEventsForTime(day.date, hour)"
                     :key="event.id"
                     class="week-event"
-                    :class="getEventClass(event)"
+                    :class="[getEventClass(event), { 'dragging': draggingEventId === event.id }]"
                     :style="getEventStyle(event)"
+                    :draggable="true"
+                    @dragstart="handleDragStart($event, event)"
+                    @dragend="handleDragEnd"
                     @click.stop="openEditDialog(event)"
                     :title="event.title"
                   >
@@ -211,14 +228,21 @@
                   v-for="hour in hours"
                   :key="hour"
                   class="time-cell"
+                  :class="{ 'drag-over': dragOverTime?.date === currentDay.date && dragOverTime?.hour === hour }"
                   @click="handleTimeClick(currentDay.date, hour)"
+                  @dragover.prevent="handleDragOver($event, currentDay.date, hour)"
+                  @drop="handleDrop($event, currentDay.date, hour)"
+                  @dragleave="handleDragLeave"
                 >
                   <div
                     v-for="event in getEventsForTime(currentDay.date, hour)"
                     :key="event.id"
                     class="day-event"
-                    :class="getEventClass(event)"
+                    :class="[getEventClass(event), { 'dragging': draggingEventId === event.id }]"
                     :style="getEventStyle(event)"
+                    :draggable="true"
+                    @dragstart="handleDragStart($event, event)"
+                    @dragend="handleDragEnd"
                     @click.stop="openEditDialog(event)"
                     :title="event.title"
                   >
@@ -297,6 +321,7 @@ import {
   updateSchedule,
   deleteSchedule,
   getSchedulesByDate,
+  getSchedulesByDateRange,
 } from '@/api/schedule'
 
 const route = useRoute()
@@ -311,6 +336,12 @@ const total = ref(0)
 
 const viewType = ref<'list' | 'month' | 'week' | 'day'>('list')
 const currentDate = ref(new Date())
+
+// 拖拽相关状态
+const draggingEventId = ref<number | null>(null)
+const dragOverTime = ref<{ date: Date; hour: number } | null>(null)
+const dragOverDay = ref<Date | null>(null) // 月视图拖拽目标日期
+const draggingEvent = ref<any | null>(null)
 
 const query = reactive({
   title: '',
@@ -586,9 +617,25 @@ function handleTimeClick(date: Date, hour: number) {
   form.endTime = new Date(dateTime.getTime() + 60 * 60 * 1000) // 默认1小时
 }
 
+// 防抖的日历数据加载
+let loadCalendarDataTimer: ReturnType<typeof setTimeout> | null = null
+
 async function loadCalendarData() {
   if (viewType.value === 'list') return
   
+  // 清除之前的定时器
+  if (loadCalendarDataTimer) {
+    clearTimeout(loadCalendarDataTimer)
+    loadCalendarDataTimer = null
+  }
+  
+  // 防抖处理：300ms内只执行一次
+  loadCalendarDataTimer = setTimeout(async () => {
+    await doLoadCalendarData()
+  }, 300)
+}
+
+async function doLoadCalendarData() {
   calendarLoading.value = true
   try {
     const date = currentDate.value
@@ -607,19 +654,14 @@ async function loadCalendarData() {
       endDate = new Date(date)
     }
     
-    // 加载该时间段的所有日程
-    const promises: Promise<any>[] = []
-    const current = new Date(startDate)
-    while (current <= endDate) {
-      promises.push(getSchedulesByDate(formatDate(current)))
-      current.setDate(current.getDate() + 1)
-    }
+    // 使用批量查询接口，一次性获取所有日程（优化性能，减少请求次数）
+    const startDateStr = formatDate(startDate)
+    const endDateStr = formatDate(endDate)
+    const schedules = await getSchedulesByDateRange(startDateStr, endDateStr)
     
-    const results = await Promise.all(promises)
-    // 合并所有日程并去重（使用ID作为唯一标识）
-    const allSchedules = results.flat()
+    // 去重（使用ID作为唯一标识）
     const uniqueSchedules = new Map<number, any>()
-    for (const schedule of allSchedules) {
+    for (const schedule of schedules) {
       if (schedule && schedule.id) {
         uniqueSchedules.set(schedule.id, schedule)
       }
@@ -703,21 +745,65 @@ function openEditDialog(row: any) {
   dialogVisible.value = true
 }
 
-// 格式化日期时间为 ISO 字符串
+// 格式化日期时间为后端期望的格式
+// 创建时：后端期望 LocalDateTime 格式：yyyy-MM-ddTHH:mm:ss（不带时区）
+// 更新时：后端期望 scheduleDate（yyyy-MM-dd）+ startTime/endTime（HH:mm:ss）
 function formatDateTimeForApi(date: Date | string | null): string | null {
   if (!date) return null
+  
+  let dateObj: Date
   if (typeof date === 'string') {
-    // 如果已经是字符串，检查格式
-    if (date.includes('T')) {
-      return date
-    }
-    // 如果不是ISO格式，尝试转换
-    return new Date(date).toISOString()
+    dateObj = new Date(date)
+  } else if (date instanceof Date) {
+    dateObj = date
+  } else {
+    return null
   }
-  if (date instanceof Date) {
-    return date.toISOString()
+  
+  if (isNaN(dateObj.getTime())) {
+    console.error('无效的日期:', date)
+    return null
   }
-  return null
+  
+  // 格式化为 yyyy-MM-ddTHH:mm:ss（不带时区，后端期望的 LocalDateTime 格式）
+  const year = dateObj.getFullYear()
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+  const day = String(dateObj.getDate()).padStart(2, '0')
+  const hours = String(dateObj.getHours()).padStart(2, '0')
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0')
+  const seconds = String(dateObj.getSeconds()).padStart(2, '0')
+  
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`
+}
+
+// 将日期时间拆分为日期和时间（用于更新操作）
+function splitDateTime(dateTime: Date | string | null): { date: string | null; time: string | null } {
+  if (!dateTime) return { date: null, time: null }
+  
+  let dateObj: Date
+  if (typeof dateTime === 'string') {
+    dateObj = new Date(dateTime)
+  } else if (dateTime instanceof Date) {
+    dateObj = dateTime
+  } else {
+    return { date: null, time: null }
+  }
+  
+  if (isNaN(dateObj.getTime())) {
+    return { date: null, time: null }
+  }
+  
+  const year = dateObj.getFullYear()
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+  const day = String(dateObj.getDate()).padStart(2, '0')
+  const hours = String(dateObj.getHours()).padStart(2, '0')
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0')
+  const seconds = String(dateObj.getSeconds()).padStart(2, '0')
+  
+  return {
+    date: `${year}-${month}-${day}`,
+    time: `${hours}:${minutes}:${seconds}`
+  }
 }
 
 async function handleSubmit() {
@@ -821,6 +907,245 @@ function formatDateTime(dateTime: string) {
   const hours = String(date.getHours()).padStart(2, '0')
   const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${year}-${month}-${day} ${hours}:${minutes}`
+}
+
+// 拖拽处理函数
+function handleDragStart(event: DragEvent, schedule: any) {
+  if (!event.dataTransfer) return
+  draggingEventId.value = schedule.id
+  draggingEvent.value = schedule
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', String(schedule.id))
+  // 添加拖拽时的视觉反馈
+  if (event.target instanceof HTMLElement) {
+    event.target.style.opacity = '0.5'
+  }
+}
+
+function handleDragEnd(event: DragEvent) {
+  draggingEventId.value = null
+  draggingEvent.value = null
+  dragOverTime.value = null
+  // 恢复视觉反馈
+  if (event.target instanceof HTMLElement) {
+    event.target.style.opacity = '1'
+  }
+}
+
+function handleDragOver(event: DragEvent, date: Date, hour: number) {
+  if (!draggingEvent.value) return
+  dragOverTime.value = { date, hour }
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move'
+  }
+}
+
+function handleDragLeave() {
+  // 延迟清除，避免快速移动时闪烁
+  setTimeout(() => {
+    if (!document.querySelector('.time-cell:hover')) {
+      dragOverTime.value = null
+    }
+  }, 100)
+}
+
+async function handleDrop(event: DragEvent, targetDate: Date, targetHour: number) {
+  event.preventDefault()
+  if (!draggingEvent.value) return
+
+  const schedule = draggingEvent.value
+  
+  // 验证 schedule 数据
+  if (!schedule.id || !schedule.startTime || !schedule.endTime) {
+    ElMessage.error('日程数据不完整，无法更新')
+    draggingEventId.value = null
+    draggingEvent.value = null
+    dragOverTime.value = null
+    return
+  }
+
+  try {
+    const oldStartTime = new Date(schedule.startTime)
+    const oldEndTime = new Date(schedule.endTime)
+    
+    // 验证时间有效性
+    if (isNaN(oldStartTime.getTime()) || isNaN(oldEndTime.getTime())) {
+      ElMessage.error('原始时间格式错误')
+      return
+    }
+    
+    const duration = oldEndTime.getTime() - oldStartTime.getTime()
+    if (duration <= 0) {
+      ElMessage.error('日程时长无效')
+      return
+    }
+
+    // 计算新的开始时间
+    const newStartTime = new Date(targetDate)
+    newStartTime.setHours(targetHour, 0, 0, 0)
+
+    // 计算新的结束时间（保持原有时长）
+    const newEndTime = new Date(newStartTime.getTime() + duration)
+
+    // 验证新时间有效性
+    if (isNaN(newStartTime.getTime()) || isNaN(newEndTime.getTime())) {
+      ElMessage.error('新时间格式错误')
+      return
+    }
+
+    // 将日期时间拆分为日期和时间（后端更新DTO需要分开的格式）
+    const startDateTime = splitDateTime(newStartTime)
+    const endDateTime = splitDateTime(newEndTime)
+
+    // 准备更新数据，后端期望 scheduleDate + startTime/endTime（LocalTime格式）
+    const updateData: any = {
+      id: schedule.id,
+      title: schedule.title || '',
+      content: schedule.content || '',
+      location: schedule.location || '',
+      scheduleDate: startDateTime.date, // 日期部分
+      startTime: startDateTime.time, // 时间部分（HH:mm:ss）
+      endTime: endDateTime.time, // 时间部分（HH:mm:ss）
+      reminder: (schedule.reminder === 1 || schedule.reminder === true) ? 1 : 0, // 确保转换为 Integer
+    }
+
+    // 检查必需字段
+    if (!updateData.scheduleDate || !updateData.startTime || !updateData.endTime) {
+      ElMessage.error('时间格式错误，无法更新')
+      return
+    }
+
+    // 调试日志（开发环境）
+    if (import.meta.env.DEV) {
+      console.log('拖拽更新数据:', updateData)
+    }
+
+    // 更新日程
+    await updateSchedule(updateData)
+
+    ElMessage.success('日程时间已更新')
+    
+    // 延迟刷新日历数据，避免立即触发多次请求
+    setTimeout(() => {
+      loadCalendarData()
+    }, 200)
+  } catch (error: any) {
+    console.error('拖拽更新失败:', error)
+    // 显示更详细的错误信息
+    const errorMsg = error.response?.data?.message || error.message || '更新失败'
+    ElMessage.error(`更新失败：${errorMsg}`)
+  } finally {
+    draggingEventId.value = null
+    draggingEvent.value = null
+    dragOverTime.value = null
+  }
+}
+
+// 月视图拖拽处理
+function handleMonthDragOver(event: DragEvent, date: Date) {
+  if (!draggingEvent.value) return
+  dragOverDay.value = date
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move'
+  }
+}
+
+function handleMonthDragLeave() {
+  setTimeout(() => {
+    if (!document.querySelector('.calendar-day:hover')) {
+      dragOverDay.value = null
+    }
+  }, 100)
+}
+
+async function handleMonthDrop(event: DragEvent, targetDate: Date) {
+  event.preventDefault()
+  if (!draggingEvent.value) return
+
+  const schedule = draggingEvent.value
+  
+  // 验证 schedule 数据
+  if (!schedule.id || !schedule.startTime || !schedule.endTime) {
+    ElMessage.error('日程数据不完整，无法更新')
+    draggingEventId.value = null
+    draggingEvent.value = null
+    dragOverDay.value = null
+    return
+  }
+
+  try {
+    const oldStartTime = new Date(schedule.startTime)
+    const oldEndTime = new Date(schedule.endTime)
+    
+    // 验证时间有效性
+    if (isNaN(oldStartTime.getTime()) || isNaN(oldEndTime.getTime())) {
+      ElMessage.error('原始时间格式错误')
+      return
+    }
+    
+    const duration = oldEndTime.getTime() - oldStartTime.getTime()
+    if (duration <= 0) {
+      ElMessage.error('日程时长无效')
+      return
+    }
+
+    // 保持原有时段，只改变日期
+    const newStartTime = new Date(targetDate)
+    newStartTime.setHours(oldStartTime.getHours(), oldStartTime.getMinutes(), 0, 0)
+
+    const newEndTime = new Date(newStartTime.getTime() + duration)
+
+    // 验证新时间有效性
+    if (isNaN(newStartTime.getTime()) || isNaN(newEndTime.getTime())) {
+      ElMessage.error('新时间格式错误')
+      return
+    }
+
+    // 将日期时间拆分为日期和时间（后端更新DTO需要分开的格式）
+    const startDateTime = splitDateTime(newStartTime)
+    const endDateTime = splitDateTime(newEndTime)
+
+    // 准备更新数据，后端期望 scheduleDate + startTime/endTime（LocalTime格式）
+    const updateData: any = {
+      id: schedule.id,
+      title: schedule.title || '',
+      content: schedule.content || '',
+      location: schedule.location || '',
+      scheduleDate: startDateTime.date, // 日期部分
+      startTime: startDateTime.time, // 时间部分（HH:mm:ss）
+      endTime: endDateTime.time, // 时间部分（HH:mm:ss）
+      reminder: (schedule.reminder === 1 || schedule.reminder === true) ? 1 : 0, // 确保转换为 Integer
+    }
+
+    // 检查必需字段
+    if (!updateData.scheduleDate || !updateData.startTime || !updateData.endTime) {
+      ElMessage.error('时间格式错误，无法更新')
+      return
+    }
+
+    // 调试日志（开发环境）
+    if (import.meta.env.DEV) {
+      console.log('拖拽更新数据:', updateData)
+    }
+
+    await updateSchedule(updateData)
+
+    ElMessage.success('日程日期已更新')
+    
+    // 延迟刷新日历数据，避免立即触发多次请求
+    setTimeout(() => {
+      loadCalendarData()
+    }, 200)
+  } catch (error: any) {
+    console.error('拖拽更新失败:', error)
+    // 显示更详细的错误信息
+    const errorMsg = error.response?.data?.message || error.message || '更新失败'
+    ElMessage.error(`更新失败：${errorMsg}`)
+  } finally {
+    draggingEventId.value = null
+    draggingEvent.value = null
+    dragOverDay.value = null
+  }
 }
 
 onMounted(async () => {
@@ -976,6 +1301,21 @@ onMounted(async () => {
   background: #f56c6c;
 }
 
+.event-item.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.event-item[draggable="true"] {
+  cursor: grab;
+  user-select: none;
+}
+
+.calendar-day.drag-over {
+  background: #ecf5ff;
+  border: 2px dashed #409eff;
+}
+
 /* 周视图和日视图 */
 .week-view,
 .day-view {
@@ -1081,6 +1421,28 @@ onMounted(async () => {
 .week-event.event-conflict,
 .day-event.event-conflict {
   background: #f56c6c;
+}
+
+.week-event.dragging,
+.day-event.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.week-event,
+.day-event {
+  cursor: grab;
+  user-select: none;
+}
+
+.week-event:active,
+.day-event:active {
+  cursor: grabbing;
+}
+
+.time-cell.drag-over {
+  background: #ecf5ff;
+  border: 2px dashed #409eff;
 }
 
 .week-day-column {

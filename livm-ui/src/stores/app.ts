@@ -7,6 +7,7 @@ interface AppState {
   theme: AppTheme
   sidebarCollapsed: boolean
   globalLoading: boolean
+  loadingMessage: string // 加载提示信息
 }
 
 const THEME_KEY = 'app_theme'
@@ -20,6 +21,7 @@ function loadInitialState(): AppState {
     theme: storedTheme,
     sidebarCollapsed,
     globalLoading: false,
+    loadingMessage: '加载中，请稍候...',
   }
 }
 
@@ -42,8 +44,14 @@ export const useAppStore = defineStore('app', {
       setStorage(SIDEBAR_KEY, this.sidebarCollapsed)
     },
 
-    setGlobalLoading(loading: boolean) {
+    setGlobalLoading(loading: boolean, message?: string) {
       this.globalLoading = loading
+      if (message !== undefined) {
+        this.loadingMessage = message
+      } else if (!loading) {
+        // 关闭加载时恢复默认消息
+        this.loadingMessage = '加载中，请稍候...'
+      }
     },
   },
 })

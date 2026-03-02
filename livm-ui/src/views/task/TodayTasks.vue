@@ -13,9 +13,10 @@
 
       <div v-loading="loading" class="tasks-container">
         <template v-if="!loading">
-          <el-empty
+          <EmptyState
             v-if="todayTasks.length === 0 && overdueTasks.length === 0"
-            description="今日暂无任务"
+            type="task"
+            @action="handleCreateTask"
           />
 
           <template v-else>
@@ -139,7 +140,11 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { Refresh, Warning } from '@element-plus/icons-vue'
 import TaskCard from '@/components/TaskCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import { extendTask, getTaskById, getTodayTasks, updateTask } from '@/api/task'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 type Task = any
 
@@ -212,6 +217,10 @@ async function loadTodayTasks() {
 
 function handleRefresh() {
   loadTodayTasks()
+}
+
+function handleCreateTask() {
+  router.push('/tasks')
 }
 
 async function handleTaskClick(task: any) {

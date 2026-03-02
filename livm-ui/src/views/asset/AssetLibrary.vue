@@ -109,11 +109,15 @@
               <el-form-item label="关键字">
                 <el-input
                   v-model="query.keyword"
-                  placeholder="文件名关键字"
+                  placeholder="文件名关键字（输入后自动搜索）"
                   clearable
                   style="width: 200px"
                   @keyup.enter.native="handleSearch"
-                />
+                >
+                  <template #prefix>
+                    <el-icon v-if="searching" class="is-loading"><Loading /></el-icon>
+                  </template>
+                </el-input>
               </el-form-item>
 
               <el-form-item label="上传时间">
@@ -219,9 +223,10 @@
             </div>
           </template>
   
-          <el-empty
+          <EmptyState
             v-else
-            description="暂无文件，可以点击右上角“上传文件”"
+            type="asset"
+            @action="handleUploadClick"
           />
         </div>
   
@@ -304,6 +309,7 @@ import {
   Document,
   VideoCamera,
   Files,
+  Loading,
 } from '@element-plus/icons-vue'
   import type { AssetFileItem, AssetListQuery } from '@/api/asset'
   import {
@@ -313,10 +319,13 @@ import {
     getAssetAccessUrl,
     getAssetThumbnailUrl,
   } from '@/api/asset'
+  import { debounce } from '@/utils/debounce'
+  import EmptyState from '@/components/EmptyState.vue'
   
   // ========== 状态 ==========
   
   const loading = ref(false)
+  const searching = ref(false) // 搜索状态
   const items = ref<AssetFileItem[]>([])
   const pageNum = ref(1)
   const pageSize = ref(20)
@@ -339,6 +348,18 @@ const query = reactive<AssetListQuery>({
   
   // 上传相关
   const uploadRef = ref()
+
+  // 触发上传
+  function handleUploadClick() {
+    const uploadComponent = uploadRef.value
+    if (uploadComponent) {
+      // 触发文件选择
+      const input = uploadComponent.$el?.querySelector('input[type="file"]')
+      if (input) {
+        input.click()
+      }
+    }
+  }
   interface UploadFile {
     uid: number | string
     name: string
@@ -415,11 +436,34 @@ const query = reactive<AssetListQuery>({
       query.endTime = undefined
     }
   })
+
+  // 搜索防抖处理
+  const debouncedSearch = debounce(() => {
+    handleSearch()
+  }, 400)
+
+  // 监听关键字变化，自动搜索（防抖）
+  watch(
+    () => query.keyword,
+    (newVal, oldVal) => {
+      // 如果关键字被清空，立即搜索
+      if (!newVal && oldVal) {
+        handleSearch()
+        return
+      }
+      // 如果关键字有值，使用防抖搜索
+      if (newVal && newVal.trim()) {
+        searching.value = true
+        debouncedSearch()
+      }
+    }
+  )
   
   // ========== 方法 ==========
   
   async function loadData() {
     loading.value = true
+    searching.value = false
     try {
       const res = await listAssetFiles({
         pageNum: pageNum.value,
@@ -438,6 +482,7 @@ const query = reactive<AssetListQuery>({
       total.value = 0
     } finally {
       loading.value = false
+      searching.value = false
     }
   }
   

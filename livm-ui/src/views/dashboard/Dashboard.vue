@@ -16,6 +16,10 @@
             <el-button type="primary" @click="go('/tasks/today')">安排今天</el-button>
             <el-button type="success" plain @click="go('/schedules')">看看日程</el-button>
             <el-button type="warning" plain @click="go('/finance/records')">记一笔收支</el-button>
+            <el-button link @click="go('/home')">
+              <el-icon><House /></el-icon>
+              返回首页
+            </el-button>
           </div>
         </div>
         <div class="hero-right">
@@ -27,40 +31,58 @@
         </div>
       </el-card>
 
-      <!-- 统计卡片 -->
+      <!-- 核心统计卡片（突出显示） -->
       <el-row :gutter="20" class="stats-row">
-        <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <el-col :xs="12" :sm="12" :md="8" :lg="8">
           <StatCard
             type="pending"
             :value="summary.pendingTaskCount || 0"
             label="待办任务"
+            class="stat-card-primary"
           />
         </el-col>
-        <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <el-col :xs="12" :sm="12" :md="8" :lg="8">
           <StatCard
             type="overdue"
             :value="summary.overdueTaskCount || 0"
             label="逾期任务"
+            class="stat-card-primary"
           />
         </el-col>
-        <el-col :xs="12" :sm="12" :md="6" :lg="6">
+        <el-col :xs="12" :sm="12" :md="8" :lg="8">
           <StatCard
             type="schedule"
             :value="summary.todayScheduleCount || 0"
             label="今日日程"
-          />
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="6" :lg="6">
-          <StatCard
-            type="note"
-            :value="summary.noteCount || 0"
-            label="笔记总数"
+            class="stat-card-primary"
           />
         </el-col>
       </el-row>
 
-      <!-- 预算使用情况卡片（始终显示，有预警时高亮） -->
-      <el-card v-if="budgetStatus.length > 0" shadow="never" :class="['budget-status-card', { 'has-warning': budgetWarnings.length > 0 }]">
+      <!-- 次要统计（可折叠） -->
+      <el-collapse v-model="collapseActiveNames" class="secondary-stats-collapse">
+        <el-collapse-item name="more" :title="`更多统计（笔记总数：${summary.noteCount || 0}）`">
+          <el-row :gutter="20">
+            <el-col :xs="12" :sm="12" :md="6" :lg="6">
+              <StatCard
+                type="note"
+                :value="summary.noteCount || 0"
+                label="笔记总数"
+              />
+            </el-col>
+          </el-row>
+        </el-collapse-item>
+      </el-collapse>
+
+      <!-- 预算使用情况卡片（可折叠，有预警时自动展开） -->
+      <el-collapse v-model="budgetCollapseActiveNames" class="budget-collapse">
+        <el-collapse-item
+          v-if="budgetStatus.length > 0"
+          name="budget"
+          :title="budgetWarnings.length > 0 ? `预算预警（${budgetWarnings.length}个）` : '预算使用情况'"
+          :class="{ 'has-warning': budgetWarnings.length > 0 }"
+        >
+          <el-card shadow="never" :class="['budget-status-card', { 'has-warning': budgetWarnings.length > 0 }]">
         <template #header>
           <div class="budget-status-header">
             <el-icon class="status-icon"><Tickets /></el-icon>
@@ -108,7 +130,9 @@
           </div>
         </div>
       </el-card>
-  
+        </el-collapse-item>
+      </el-collapse>
+
       <!-- 主要内容区域 -->
       <el-row :gutter="20" class="content-row">
         <!-- 左侧：今日日程时间轴 -->
@@ -122,15 +146,18 @@
         </el-col>
       </el-row>
   
-      <!-- 最近笔记 -->
-      <el-card shadow="never" class="recent-notes-card">
-        <template #header>
-          <span>最近笔记</span>
-        </template>
+      <!-- 最近笔记（可折叠） -->
+      <el-collapse v-model="notesCollapseActiveNames" class="notes-collapse">
+        <el-collapse-item name="notes" title="最近笔记">
+          <el-card shadow="never" class="recent-notes-card">
+            <template #header>
+              <span>最近笔记</span>
+            </template>
         <div v-loading="loading">
-          <el-empty 
-            v-if="!loading && summary.recentNotes.length === 0" 
-            description="暂无笔记"
+          <EmptyState 
+            v-if="!loading && summary.recentNotes.length === 0"
+            type="note"
+            @action="go('/kb')"
           />
           <div v-else class="notes-list">
             <div
@@ -147,7 +174,9 @@
             </div>
           </div>
         </div>
-      </el-card>
+          </el-card>
+        </el-collapse-item>
+      </el-collapse>
     </div>
   </template>
   
@@ -155,10 +184,11 @@
   import { computed, ref, onMounted } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { Warning, Tickets } from '@element-plus/icons-vue'
+  import { Warning, Tickets, House } from '@element-plus/icons-vue'
   import StatCard from '@/components/StatCard.vue'
   import ScheduleTimeline from '@/components/ScheduleTimeline.vue'
   import TodayTaskList from '@/components/TodayTaskList.vue'
+  import EmptyState from '@/components/EmptyState.vue'
   import { getDashboardSummary } from '@/api/dashboard'
   import { listBudgets } from '@/api/finance/budget'
   import { sumAmountByCategory } from '@/api/finance/record'
@@ -189,6 +219,9 @@
   })
 
   const loading = ref(false)
+  const collapseActiveNames = ref<string[]>([]) // 默认折叠次要统计
+  const budgetCollapseActiveNames = ref<string[]>([]) // 预算折叠状态
+  const notesCollapseActiveNames = ref<string[]>([]) // 笔记折叠状态
   const summary = ref<any>({
     pendingTaskCount: 0,
     overdueTaskCount: 0,
@@ -262,6 +295,10 @@
       }
       
       budgetStatus.value = statusList
+      // 如果有预警，自动展开预算卡片
+      if (statusList.some((s) => s.percentage >= 80)) {
+        budgetCollapseActiveNames.value = ['budget']
+      }
     } catch (error: any) {
       console.error('加载预算使用情况失败', error)
       budgetStatus.value = []
@@ -403,6 +440,44 @@
   
   .stats-row {
     margin-bottom: 16px;
+  }
+
+  .stat-card-primary {
+    transform: scale(1);
+    transition: transform 0.2s ease;
+  }
+
+  .stat-card-primary:hover {
+    transform: scale(1.02);
+  }
+
+  .secondary-stats-collapse,
+  .budget-collapse,
+  .notes-collapse {
+    margin-bottom: 16px;
+    border: none;
+    background: transparent;
+  }
+
+  .secondary-stats-collapse :deep(.el-collapse-item__header),
+  .budget-collapse :deep(.el-collapse-item__header),
+  .notes-collapse :deep(.el-collapse-item__header) {
+    background: #f5f7fa;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: 500;
+    color: #606266;
+  }
+
+  .budget-collapse .has-warning :deep(.el-collapse-item__header) {
+    background: #fef0e6;
+    color: #e6a23c;
+  }
+
+  .secondary-stats-collapse :deep(.el-collapse-item__content),
+  .budget-collapse :deep(.el-collapse-item__content),
+  .notes-collapse :deep(.el-collapse-item__content) {
+    padding: 16px 0;
   }
   
   .content-row {

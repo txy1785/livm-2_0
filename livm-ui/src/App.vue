@@ -97,43 +97,98 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted } from 'vue'
+import { onMounted, ref, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell } from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
 import { useThemeStore } from '@/stores/theme'
+import { useUserStore } from '@/stores/user'
 import { getUnreadCount } from '@/api/notification'
 
 const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
+const userStore = useUserStore()
 const unreadCount = ref(0)
 let timer: number | null = null
 
 onMounted(() => {
   // 初始化主题
   themeStore.applyTheme(themeStore.theme)
-  // 加载未读通知数量
-  loadUnreadCount()
-  // 每30秒刷新一次未读数量
-  timer = window.setInterval(() => {
+  // 只有在已登录时才加载未读通知数量
+  if (userStore.isLoggedIn) {
     loadUnreadCount()
-  }, 30000)
-})
-
-onUnmounted(() => {
-  if (timer) {
-    clearInterval(timer)
+    startPolling()
   }
 })
 
+onUnmounted(() => {
+  stopPolling()
+})
+
+// 监听登录状态变化，登录后启动定时器，登出后停止定时器
+watch(() => userStore.isLoggedIn, (isLoggedIn) => {
+  if (isLoggedIn) {
+    // 登录后加载未读数量并启动定时器
+    loadUnreadCount()
+    startPolling()
+  } else {
+    // 登出后停止定时器并清空未读数量
+    stopPolling()
+    unreadCount.value = 0
+  }
+})
+
+// 启动轮询
+function startPolling() {
+  // 如果已经有定时器在运行，先停止
+  stopPolling()
+  // 只有在已登录时才启动定时器
+  if (userStore.isLoggedIn && !timer) {
+    timer = window.setInterval(() => {
+      // 每次轮询前都检查登录状态
+      if (userStore.isLoggedIn) {
+        loadUnreadCount()
+      } else {
+        // 如果未登录，停止轮询
+        stopPolling()
+        unreadCount.value = 0
+      }
+    }, 30000)
+  }
+}
+
+// 停止轮询
+function stopPolling() {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+
 async function loadUnreadCount() {
+  // 如果未登录，直接返回，避免发送请求
+  if (!userStore.isLoggedIn) {
+    stopPolling()
+    unreadCount.value = 0
+    return
+  }
+  
   try {
     const count = await getUnreadCount()
     unreadCount.value = count || 0
-  } catch (error) {
-    // 静默失败，不影响主功能
+  } catch (error: any) {
+    // 如果是401错误（未认证），停止定时器并清空未读数量
+    if (error?.response?.status === 401 || error?.code === 401) {
+      stopPolling()
+      unreadCount.value = 0
+      // 更新用户状态为未登录
+      if (userStore.isLoggedIn) {
+        userStore.logout()
+      }
+    }
+    // 其他错误静默失败，不影响主功能
   }
 }
 

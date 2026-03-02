@@ -17,6 +17,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -104,9 +105,30 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
 
     @Override
     public List<Schedule> getSchedulesByDate(LocalDate scheduleDate, Long userId) {
+        // 计算当天的开始和结束时间
+        LocalDateTime startOfDay = scheduleDate.atStartOfDay();
+        LocalDateTime endOfDay = scheduleDate.atTime(23, 59, 59);
+        
         return lambdaQuery()
                 .eq(Schedule::getUserId, userId)
                 .eq(Schedule::getDelFlag, 0)
+                .ge(Schedule::getStartTime, startOfDay)
+                .le(Schedule::getStartTime, endOfDay)
+                .orderByAsc(Schedule::getStartTime)
+                .list();
+    }
+
+    @Override
+    public List<Schedule> getSchedulesByDateRange(LocalDate startDate, LocalDate endDate, Long userId) {
+        // 计算开始日期的开始时间和结束日期的结束时间
+        LocalDateTime startOfStartDay = startDate.atStartOfDay();
+        LocalDateTime endOfEndDay = endDate.atTime(23, 59, 59);
+        
+        return lambdaQuery()
+                .eq(Schedule::getUserId, userId)
+                .eq(Schedule::getDelFlag, 0)
+                .ge(Schedule::getStartTime, startOfStartDay)
+                .le(Schedule::getStartTime, endOfEndDay)
                 .orderByAsc(Schedule::getStartTime)
                 .list();
     }
@@ -117,10 +139,10 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
         if (exitsSchedule == null || exitsSchedule.getDelFlag() == 1) {
             throw new BusinessException(ResultCode.SCHEDULE_NOT_FOUND);
         }
-
-        if (exitsSchedule.getUserId().equals(userId)) {
+        if (!exitsSchedule.getUserId().equals(userId)) {
             throw new BusinessException(ResultCode.FORBIDDEN, ExceptionMessage.FORBIDDEN_GET_SCHEDULE);
         }
+
 
         return exitsSchedule;
     }

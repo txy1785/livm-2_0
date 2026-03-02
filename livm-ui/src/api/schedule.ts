@@ -11,6 +11,17 @@ export const getSchedulesByDate = (scheduleDate: string) => {
 }
 
 /**
+ * 根据日期范围批量获取日程列表（优化性能）
+ * @param startDate 开始日期，格式为 YYYY-MM-DD
+ * @param endDate 结束日期，格式为 YYYY-MM-DD
+ */
+export const getSchedulesByDateRange = (startDate: string, endDate: string) => {
+  return request.get('/api/front/schedule/range', {
+    params: { startDate, endDate },
+  })
+}
+
+/**
  * 分页查询日程列表
  * @param params pageNum/pageSize
  * @param query 查询条件（title、scheduleDate 等）

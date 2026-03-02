@@ -59,12 +59,92 @@
       <div v-if="selectedTasks.length > 0" class="batch-toolbar">
         <span class="batch-info">已选择 {{ selectedTasks.length }} 项</span>
         <el-button-group>
-          <el-button @click="handleBatchComplete">批量完成</el-button>
-          <el-button @click="handleBatchInProgress">批量进行中</el-button>
-          <el-button type="danger" @click="handleBatchDelete">批量删除</el-button>
-          <el-button @click="clearSelection">取消选择</el-button>
+          <el-button @click="handleBatchComplete" :disabled="batchProcessing">批量完成</el-button>
+          <el-button @click="handleBatchInProgress" :disabled="batchProcessing">批量进行中</el-button>
+          <el-button type="danger" @click="handleBatchDelete" :disabled="batchProcessing">批量删除</el-button>
+          <el-button @click="clearSelection" :disabled="batchProcessing">取消选择</el-button>
         </el-button-group>
       </div>
+
+      <!-- 批量操作进度对话框 -->
+      <el-dialog
+        v-model="batchProgressVisible"
+        title="批量操作进度"
+        :close-on-click-modal="false"
+        :close-on-press-escape="false"
+        :show-close="!batchProcessing"
+        width="500px"
+      >
+        <div class="batch-progress-content">
+          <div class="progress-info">
+            <p class="progress-title">{{ batchOperationTitle }}</p>
+            <p v-if="batchProgress.currentItem" class="current-item">
+              正在处理：{{ batchProgress.currentItem }}
+            </p>
+          </div>
+          
+          <el-progress
+            :percentage="batchProgressPercentage"
+            :status="batchProgress.failed > 0 ? 'exception' : undefined"
+            :stroke-width="8"
+          />
+          
+          <div class="progress-stats">
+            <div class="stat-item">
+              <span class="stat-label">总数：</span>
+              <span class="stat-value">{{ batchProgress.total }}</span>
+            </div>
+            <div class="stat-item success">
+              <span class="stat-label">成功：</span>
+              <span class="stat-value">{{ batchProgress.success }}</span>
+            </div>
+            <div class="stat-item error" v-if="batchProgress.failed > 0">
+              <span class="stat-label">失败：</span>
+              <span class="stat-value">{{ batchProgress.failed }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">已完成：</span>
+              <span class="stat-value">{{ batchProgress.completed }}/{{ batchProgress.total }}</span>
+            </div>
+          </div>
+
+          <!-- 失败列表 -->
+          <div v-if="batchErrors.length > 0" class="error-list">
+            <el-alert
+              type="error"
+              :title="`${batchErrors.length} 个操作失败`"
+              :closable="false"
+              show-icon
+            >
+              <template #default>
+                <ul class="error-items">
+                  <li v-for="(error, index) in batchErrors" :key="index">
+                    {{ error.itemName }}: {{ error.error }}
+                  </li>
+                </ul>
+              </template>
+            </el-alert>
+          </div>
+        </div>
+        
+        <template #footer>
+          <el-button
+            v-if="batchProcessing"
+            type="danger"
+            @click="handleCancelBatch"
+            :loading="cancelling"
+          >
+            取消操作
+          </el-button>
+          <el-button
+            v-else
+            type="primary"
+            @click="batchProgressVisible = false"
+          >
+            确定
+          </el-button>
+        </template>
+      </el-dialog>
 
       <el-table
         v-loading="loading"
@@ -252,7 +332,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
 import {
@@ -263,6 +343,11 @@ import {
   updateTaskStatus,
   deleteTask,
 } from '@/api/task'
+import {
+  executeBatchOperation,
+  calculateProgress,
+  type BatchOperationProgress,
+} from '@/utils/batchOperation'
 
 const route = useRoute()
 
@@ -272,6 +357,22 @@ const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const selectedTasks = ref<any[]>([])
+
+// 批量操作相关状态
+const batchProcessing = ref(false)
+const batchProgressVisible = ref(false)
+const batchOperationTitle = ref('')
+const batchProgress = ref<BatchOperationProgress>({
+  total: 0,
+  completed: 0,
+  success: 0,
+  failed: 0,
+})
+const batchErrors = ref<Array<{ itemName: string; error: string }>>([])
+const cancelling = ref(false)
+const batchCancelController = ref<{ cancel: boolean }>({ cancel: false })
+
+const batchProgressPercentage = computed(() => calculateProgress(batchProgress.value))
 
 const query = reactive({
   taskName: '',
@@ -594,17 +695,55 @@ async function handleBatchComplete() {
       { type: 'warning' }
     )
     
-    const promises = selectedTasks.value.map((task) =>
-      updateTaskStatus(task.id, 2)
-    )
-    await Promise.all(promises)
+    batchOperationTitle.value = '批量标记为已完成'
+    batchProgressVisible.value = true
+    batchProcessing.value = true
+    batchErrors.value = []
+    batchCancelController.value.cancel = false
     
-    ElMessage.success('批量操作成功')
-    clearSelection()
-    loadData()
+    const result = await executeBatchOperation({
+      items: selectedTasks.value,
+      operation: async (task) => {
+        if (batchCancelController.value.cancel) {
+          throw new Error('操作已取消')
+        }
+        await updateTaskStatus(task.id, 2)
+      },
+      getItemId: (task) => task.id,
+      getItemName: (task) => task.taskName,
+      onProgress: (progress) => {
+        batchProgress.value = progress
+      },
+      onItemComplete: (task, success, error) => {
+        if (!success && error) {
+          batchErrors.value.push({
+            itemName: task.taskName,
+            error: error.message || String(error),
+          })
+        }
+      },
+    })
+    
+    batchProcessing.value = false
+    
+    if (result.failed === 0) {
+      ElMessage.success(`批量操作成功，共完成 ${result.success} 个任务`)
+      clearSelection()
+      loadData()
+      setTimeout(() => {
+        batchProgressVisible.value = false
+      }, 1500)
+    } else {
+      ElMessage.warning(`批量操作完成，成功 ${result.success} 个，失败 ${result.failed} 个`)
+      loadData()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(error.message || '批量操作失败')
+      batchProcessing.value = false
+      if (!batchCancelController.value.cancel) {
+        ElMessage.error(error.message || '批量操作失败')
+        batchProgressVisible.value = false
+      }
     }
   }
 }
@@ -622,17 +761,55 @@ async function handleBatchInProgress() {
       { type: 'warning' }
     )
     
-    const promises = selectedTasks.value.map((task) =>
-      updateTaskStatus(task.id, 1)
-    )
-    await Promise.all(promises)
+    batchOperationTitle.value = '批量标记为进行中'
+    batchProgressVisible.value = true
+    batchProcessing.value = true
+    batchErrors.value = []
+    batchCancelController.value.cancel = false
     
-    ElMessage.success('批量操作成功')
-    clearSelection()
-    loadData()
+    const result = await executeBatchOperation({
+      items: selectedTasks.value,
+      operation: async (task) => {
+        if (batchCancelController.value.cancel) {
+          throw new Error('操作已取消')
+        }
+        await updateTaskStatus(task.id, 1)
+      },
+      getItemId: (task) => task.id,
+      getItemName: (task) => task.taskName,
+      onProgress: (progress) => {
+        batchProgress.value = progress
+      },
+      onItemComplete: (task, success, error) => {
+        if (!success && error) {
+          batchErrors.value.push({
+            itemName: task.taskName,
+            error: error.message || String(error),
+          })
+        }
+      },
+    })
+    
+    batchProcessing.value = false
+    
+    if (result.failed === 0) {
+      ElMessage.success(`批量操作成功，共完成 ${result.success} 个任务`)
+      clearSelection()
+      loadData()
+      setTimeout(() => {
+        batchProgressVisible.value = false
+      }, 1500)
+    } else {
+      ElMessage.warning(`批量操作完成，成功 ${result.success} 个，失败 ${result.failed} 个`)
+      loadData()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(error.message || '批量操作失败')
+      batchProcessing.value = false
+      if (!batchCancelController.value.cancel) {
+        ElMessage.error(error.message || '批量操作失败')
+        batchProgressVisible.value = false
+      }
     }
   }
 }
@@ -650,17 +827,69 @@ async function handleBatchDelete() {
       { type: 'warning' }
     )
     
-    const promises = selectedTasks.value.map((task) => deleteTask(task.id))
-    await Promise.all(promises)
+    batchOperationTitle.value = '批量删除任务'
+    batchProgressVisible.value = true
+    batchProcessing.value = true
+    batchErrors.value = []
+    batchCancelController.value.cancel = false
     
-    ElMessage.success('批量删除成功')
-    clearSelection()
-    loadData()
+    const result = await executeBatchOperation({
+      items: selectedTasks.value,
+      operation: async (task) => {
+        if (batchCancelController.value.cancel) {
+          throw new Error('操作已取消')
+        }
+        await deleteTask(task.id)
+      },
+      getItemId: (task) => task.id,
+      getItemName: (task) => task.taskName,
+      onProgress: (progress) => {
+        batchProgress.value = progress
+      },
+      onItemComplete: (task, success, error) => {
+        if (!success && error) {
+          batchErrors.value.push({
+            itemName: task.taskName,
+            error: error.message || String(error),
+          })
+        }
+      },
+    })
+    
+    batchProcessing.value = false
+    
+    if (result.failed === 0) {
+      ElMessage.success(`批量删除成功，共删除 ${result.success} 个任务`)
+      clearSelection()
+      loadData()
+      setTimeout(() => {
+        batchProgressVisible.value = false
+      }, 1500)
+    } else {
+      ElMessage.warning(`批量删除完成，成功 ${result.success} 个，失败 ${result.failed} 个`)
+      loadData()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(error.message || '批量删除失败')
+      batchProcessing.value = false
+      if (!batchCancelController.value.cancel) {
+        ElMessage.error(error.message || '批量删除失败')
+        batchProgressVisible.value = false
+      }
     }
   }
+}
+
+function handleCancelBatch() {
+  cancelling.value = true
+  batchCancelController.value.cancel = true
+  ElMessage.info('正在取消操作...')
+  setTimeout(() => {
+    batchProcessing.value = false
+    batchProgressVisible.value = false
+    cancelling.value = false
+    ElMessage.warning('操作已取消')
+  }, 500)
 }
 
 onMounted(async () => {
@@ -728,6 +957,77 @@ onMounted(async () => {
   font-size: 14px;
   color: #606266;
   font-weight: 500;
+}
+
+.batch-progress-content {
+  padding: 8px 0;
+}
+
+.progress-info {
+  margin-bottom: 20px;
+}
+
+.progress-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin: 0 0 8px 0;
+}
+
+.current-item {
+  font-size: 14px;
+  color: #909399;
+  margin: 0;
+}
+
+.progress-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.stat-item.success .stat-value {
+  color: #67c23a;
+}
+
+.stat-item.error .stat-value {
+  color: #f56c6c;
+}
+
+.error-list {
+  margin-top: 20px;
+}
+
+.error-items {
+  margin: 8px 0 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: #f56c6c;
+}
+
+.error-items li {
+  margin: 4px 0;
 }
 </style>
 

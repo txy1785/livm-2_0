@@ -19,6 +19,10 @@
             <el-icon><Wallet /></el-icon>
             看一眼钱包
           </el-button>
+          <el-button link @click="goDashboard">
+            <el-icon><DataLine /></el-icon>
+            查看仪表盘
+          </el-button>
         </div>
       </div>
       <div class="hero-right">
@@ -113,7 +117,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Calendar, Wallet, Notebook, List, TrendCharts, Folder } from '@element-plus/icons-vue'
+import { Calendar, Wallet, Notebook, List, TrendCharts, Folder, DataLine } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -162,6 +166,11 @@ const goHealthSleep = () => {
 // 个人资产库入口
 const goAssets = () => {
   router.push('/assets')
+}
+
+// 仪表盘入口
+const goDashboard = () => {
+  router.push('/dashboard')
 }
 </script>
 

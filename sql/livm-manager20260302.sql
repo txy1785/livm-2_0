@@ -1,0 +1,2060 @@
+/*
+ Navicat MySQL Data Transfer
+
+ Source Server         : localhost_3306
+ Source Server Type    : MySQL
+ Source Server Version : 80042 (8.0.42)
+ Source Host           : localhost:3306
+ Source Schema         : livm-manager
+
+ Target Server Type    : MySQL
+ Target Server Version : 80042 (8.0.42)
+ File Encoding         : 65001
+
+ Date: 02/03/2026 13:31:20
+*/
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for finance_account
+-- ----------------------------
+DROP TABLE IF EXISTS `finance_account`;
+CREATE TABLE `finance_account`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '账户ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `account_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '账户名称（如：招商银行储蓄卡、支付宝余额、支付宝花呗）',
+  `account_type` tinyint(1) NOT NULL COMMENT '账户类型：1-银行卡，2-支付宝，3-微信，4-现金，5-其他',
+  `balance` decimal(10, 2) NOT NULL DEFAULT 0.00 COMMENT '账户余额',
+  `remark` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '财务账户表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of finance_account
+-- ----------------------------
+INSERT INTO `finance_account` VALUES (1, 1, '招商银行储蓄卡', 1, 0.00, '工资卡', 0, '2026-01-26 16:31:57', NULL, 0);
+INSERT INTO `finance_account` VALUES (2, 1, '微信', 3, 0.00, '微信钱包', 0, '2026-01-26 16:33:21', NULL, 0);
+INSERT INTO `finance_account` VALUES (3, 1, '花呗', 2, 2800.00, '支付宝花呗', 0, '2026-01-26 16:36:15', '2026-02-08 19:28:32', 0);
+INSERT INTO `finance_account` VALUES (4, 1, '花呗', 2, 0.00, '支付宝花呗', 0, '2026-01-26 16:43:37', '2026-01-26 16:58:49', 1);
+INSERT INTO `finance_account` VALUES (5, 1, '零钱通', 3, 0.00, '支付宝花呗', 0, '2026-01-26 16:44:17', '2026-01-26 16:49:26', 1);
+INSERT INTO `finance_account` VALUES (6, 1, '花呗', 2, 0.00, '支付宝花呗', 0, '2026-01-26 18:01:32', '2026-02-08 19:28:24', 1);
+INSERT INTO `finance_account` VALUES (7, 1, '京东白条', 4, 100.00, '', 0, '2026-01-27 09:49:53', '2026-01-27 10:01:53', 1);
+INSERT INTO `finance_account` VALUES (8, 1, '花呗', 2, 0.00, '支付宝花呗', 0, '2026-02-03 15:44:44', '2026-02-08 19:28:22', 1);
+
+-- ----------------------------
+-- Table structure for finance_budget
+-- ----------------------------
+DROP TABLE IF EXISTS `finance_budget`;
+CREATE TABLE `finance_budget`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '预算ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `category_id` bigint NULL DEFAULT NULL COMMENT '分类ID（NULL表示总预算）',
+  `budget_type` tinyint(1) NOT NULL COMMENT '预算类型：1-月度，2-年度',
+  `budget_amount` decimal(10, 2) NOT NULL COMMENT '预算金额',
+  `budget_year` int NOT NULL COMMENT '预算年份',
+  `budget_month` int NULL DEFAULT NULL COMMENT '预算月份（年度预算时为NULL）',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_year_month`(`user_id` ASC, `budget_year` ASC, `budget_month` ASC) USING BTREE,
+  INDEX `idx_category_id`(`category_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '财务预算表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of finance_budget
+-- ----------------------------
+INSERT INTO `finance_budget` VALUES (1, 1, NULL, 2, 20000.00, 2026, NULL, '2026-01-27 13:46:16', NULL, 0);
+INSERT INTO `finance_budget` VALUES (2, 1, NULL, 1, 20000.00, 2026, 12, '2026-01-27 13:46:48', '2026-01-27 14:13:37', 0);
+INSERT INTO `finance_budget` VALUES (3, 1, NULL, 1, 20000.00, 2026, 3, '2026-01-27 13:46:59', '2026-01-27 13:51:54', 0);
+
+-- ----------------------------
+-- Table structure for finance_category
+-- ----------------------------
+DROP TABLE IF EXISTS `finance_category`;
+CREATE TABLE `finance_category`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `category_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分类名称',
+  `category_type` tinyint(1) NOT NULL COMMENT '分类类型：1-收入，2-支出',
+  `icon` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '图标（可选，用于前端展示）',
+  `color` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '颜色（可选，用于前端展示）',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_type`(`user_id` ASC, `category_type` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '财务分类表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of finance_category
+-- ----------------------------
+INSERT INTO `finance_category` VALUES (1, 1, '吃饭', 2, NULL, NULL, 0, '2026-01-27 10:16:52', '2026-01-27 11:25:47', 1);
+INSERT INTO `finance_category` VALUES (2, 1, '工资', 1, NULL, NULL, 0, '2026-01-27 10:21:19', NULL, 0);
+
+-- ----------------------------
+-- Table structure for finance_record
+-- ----------------------------
+DROP TABLE IF EXISTS `finance_record`;
+CREATE TABLE `finance_record`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `account_id` bigint NOT NULL COMMENT '账户ID',
+  `category_id` bigint NOT NULL COMMENT '分类ID',
+  `record_type` tinyint(1) NOT NULL COMMENT '记录类型：1-收入，2-支出',
+  `amount` decimal(10, 2) NOT NULL COMMENT '金额（正数）',
+  `record_date` date NOT NULL COMMENT '记录日期（用于按日期查询和统计）',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_date`(`user_id` ASC, `record_date` ASC) USING BTREE,
+  INDEX `idx_user_type`(`user_id` ASC, `record_type` ASC) USING BTREE,
+  INDEX `idx_account_id`(`account_id` ASC) USING BTREE,
+  INDEX `idx_category_id`(`category_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '财务记录表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of finance_record
+-- ----------------------------
+INSERT INTO `finance_record` VALUES (1, 1, 1, 1, 1, 2800.00, '2026-07-22', '工资', '2026-01-27 11:46:34', '2026-01-27 11:53:47', 0);
+INSERT INTO `finance_record` VALUES (2, 1, 1, 1, 2, 280.00, '2026-07-22', '生活琐碎', '2026-01-27 11:47:16', NULL, 0);
+INSERT INTO `finance_record` VALUES (3, 1, 1, 1, 2, 411.00, '2026-07-22', '伙食费', '2026-01-27 11:55:17', NULL, 0);
+
+-- ----------------------------
+-- Table structure for health_exercise
+-- ----------------------------
+DROP TABLE IF EXISTS `health_exercise`;
+CREATE TABLE `health_exercise`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '运动记录ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `exercise_type_id` bigint NOT NULL COMMENT '运动类型ID',
+  `exercise_date` date NOT NULL COMMENT '运动日期',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '开始时间（可选）',
+  `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间（可选）',
+  `duration` int NULL DEFAULT NULL COMMENT '运动时长（分钟）',
+  `distance` decimal(10, 2) NULL DEFAULT NULL COMMENT '运动距离（公里，可选）',
+  `calories` int NULL DEFAULT NULL COMMENT '消耗卡路里（可选）',
+  `heart_rate_avg` int NULL DEFAULT NULL COMMENT '平均心率（可选）',
+  `heart_rate_max` int NULL DEFAULT NULL COMMENT '最大心率（可选）',
+  `route_data` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '运动轨迹（JSON格式，可选）',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_date`(`user_id` ASC, `exercise_date` ASC) USING BTREE,
+  INDEX `idx_exercise_type`(`exercise_type_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '运动记录表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of health_exercise
+-- ----------------------------
+INSERT INTO `health_exercise` VALUES (1, 1, 1, '2026-02-04', '2026-02-04 18:30:00', '2026-02-04 19:30:00', 60, 6.20, 420, 135, 158, '[{\"lng\":116.403874,\"lat\":39.914885},{\"lng\":116.405215,\"lat\":39.915678},{\"lng\":116.406892,\"lat\":39.914236}]', '傍晚户外慢跑，配速约9分45秒，途中有轻微上坡，整体节奏平稳，无不适', '2026-02-04 16:20:32', NULL, 0);
+INSERT INTO `health_exercise` VALUES (2, 1, 2, '2026-02-04', '2026-02-04 20:00:00', '2026-02-04 20:30:00', 30, 0.00, 310, 128, 152, '[]', '室内无绳跳绳，间歇跳模式（跳1分钟休30秒），出汗较多，腿部轻微酸胀，好难受啊啊啊啊啊', '2026-02-04 16:25:40', '2026-02-04 17:31:02', 1);
+INSERT INTO `health_exercise` VALUES (3, 1, 3, '2026-02-03', '2026-02-03 09:00:00', '2026-02-03 09:45:00', 45, 0.80, 380, 115, 138, '[{\"poolLap\":1,\"start\":0,\"end\":50},{\"poolLap\":2,\"start\":50,\"end\":0},{\"poolLap\":3,\"start\":0,\"end\":50}]', '游泳馆自由泳，共游16个50米来回，中途休息2次，呼吸节奏保持较好', '2026-02-04 16:26:01', NULL, 0);
+INSERT INTO `health_exercise` VALUES (4, 1, 4, '2026-02-03', '2026-02-03 14:00:00', '2026-02-03 16:30:00', 150, 32.50, 650, 122, 145, '[{\"lng\":116.392761,\"lat\":39.921563},{\"lng\":116.418925,\"lat\":39.908742},{\"lng\":116.432158,\"lat\":39.916897}]', '近郊公路骑行，全程平路为主，逆风路段约5公里，平均时速13公里，全程无休息', '2026-02-04 16:26:10', NULL, 0);
+INSERT INTO `health_exercise` VALUES (5, 1, 5, '2026-02-02', '2026-02-02 19:00:00', '2026-02-02 21:00:00', 120, 0.00, 580, 130, 155, '[]', '室内羽毛球双打，打三局休一局，跑动较多，手臂和肩部有轻微疲劳感', '2026-02-04 16:26:20', NULL, 0);
+INSERT INTO `health_exercise` VALUES (6, 1, 6, '2026-02-02', NULL, NULL, 40, 3.00, 150, 95, 110, '[{\"lng\":116.401235,\"lat\":39.918762},{\"lng\":116.407891,\"lat\":39.919874}]', '饭后公园健走，步速约4.5公里/小时，慢走为主，主要为了消食，身体无负担', '2026-02-04 16:26:28', NULL, 0);
+INSERT INTO `health_exercise` VALUES (7, 1, 7, '2026-02-01', '2026-02-01 20:30:00', '2026-02-01 21:15:00', 45, 0.00, 400, 132, 150, '[]', '健身房动感单车，跟课训练，阻力中等，全程无划水，结束后心率恢复较快', '2026-02-04 16:26:35', NULL, 0);
+INSERT INTO `health_exercise` VALUES (8, 1, 8, '2026-02-01', '2026-02-01 16:00:00', '2026-02-01 17:30:00', 90, 0.00, 620, 140, 165, '[]', '室外半场篮球，三对三，攻防节奏快，抢篮板较多，赛后喝了运动饮料补充电解质', '2026-02-04 16:26:43', NULL, 0);
+INSERT INTO `health_exercise` VALUES (9, 1, 9, '2026-02-05', NULL, NULL, 60, 0.00, 180, 85, 98, '[]', '居家阴瑜伽练习，主要拉伸腰腹和腿部，配合腹式呼吸，练完身体舒展，缓解久坐腰酸', '2026-02-04 16:26:50', NULL, 0);
+INSERT INTO `health_exercise` VALUES (10, 1, 10, '2026-02-05', '2026-02-05 15:00:00', '2026-02-05 16:20:00', 80, 0.00, 320, 105, 125, '[]', '室内乒乓球单打，和球友对打，多台内挑打和拉球，手腕稍有酸痛，整体趣味性较强', '2026-02-04 16:26:58', NULL, 0);
+
+-- ----------------------------
+-- Table structure for health_exercise_type
+-- ----------------------------
+DROP TABLE IF EXISTS `health_exercise_type`;
+CREATE TABLE `health_exercise_type`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '运动类型ID',
+  `type_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '运动类型名称（如：跑步、游泳）',
+  `unit` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '单位（如：公里、米、分钟）',
+  `icon` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '图标（用于前端展示）',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_sort`(`sort` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '运动类型表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of health_exercise_type
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for health_sleep
+-- ----------------------------
+DROP TABLE IF EXISTS `health_sleep`;
+CREATE TABLE `health_sleep`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '睡眠记录ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `sleep_date` date NOT NULL COMMENT '睡眠日期（记录的是哪一天的睡眠）',
+  `bedtime` datetime NOT NULL COMMENT '入睡时间',
+  `wake_time` datetime NOT NULL COMMENT '起床时间',
+  `sleep_duration` int NOT NULL COMMENT '睡眠时长（分钟）',
+  `quality_score` tinyint NULL DEFAULT NULL COMMENT '睡眠质量评分：1-5分（可选）',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_date`(`user_id` ASC, `sleep_date` ASC) USING BTREE,
+  INDEX `idx_bedtime`(`bedtime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '睡眠记录表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of health_sleep
+-- ----------------------------
+INSERT INTO `health_sleep` VALUES (1, 1, '2026-02-01', '2026-02-03 22:50:00', '2026-02-04 06:30:00', 460, 1, '除了窗外有短暂噪音被吵醒1分钟，其余时间睡眠都很安稳', '2026-02-04 15:38:16', '2026-02-04 15:46:51', 1);
+INSERT INTO `health_sleep` VALUES (2, 1, '2026-02-01', '2026-02-01 22:45:00', '2026-02-02 06:15:00', 450, 3, '半夜两点醒了一次，翻身后半小时再次入睡，整体睡眠一般', '2026-02-04 15:38:41', NULL, 0);
+INSERT INTO `health_sleep` VALUES (3, 1, '2026-02-02', '2026-02-02 00:10:00', '2026-02-02 07:00:00', 410, 2, '熬夜了，入睡困难，躺了近一小时才睡着，睡眠较浅', '2026-02-04 15:38:53', NULL, 0);
+INSERT INTO `health_sleep` VALUES (4, 1, '2026-02-02', '2026-02-02 21:50:00', '2026-02-03 08:20:00', 630, 5, '早睡且深度睡眠，无梦，起床后无疲惫感，睡眠质量极佳', '2026-02-04 15:39:08', NULL, 0);
+INSERT INTO `health_sleep` VALUES (5, 1, '2026-02-03', '2026-02-03 23:20:00', '2026-02-04 06:40:00', 440, 3, '有点鼻塞，呼吸略不顺畅，中途醒了两次，晨起有点头晕', '2026-02-04 15:39:57', NULL, 0);
+INSERT INTO `health_sleep` VALUES (6, 1, '2026-02-03', '2026-02-03 22:10:00', '2026-02-04 07:10:00', 540, 4, '睡前喝了温牛奶，入睡快，仅醒了一次看时间，其余时间睡眠安稳', '2026-02-04 15:40:12', NULL, 0);
+INSERT INTO `health_sleep` VALUES (7, 1, '2026-02-04', '2026-02-04 23:50:00', '2026-02-05 07:00:00', 430, 1, '加班后精神亢奋，凌晨两点才勉强入睡，四点又醒了，几乎没睡好', '2026-02-04 15:40:26', NULL, 0);
+INSERT INTO `health_sleep` VALUES (8, 1, '2026-02-04', '2026-02-04 21:30:00', '2026-02-05 08:00:00', 630, 5, '周末早睡，睡眠时长充足，深度睡眠占比高，状态拉满', '2026-02-04 15:40:42', NULL, 0);
+INSERT INTO `health_sleep` VALUES (9, 1, '2026-02-01', '2026-02-01 23:40:00', '2026-02-02 05:50:00', 370, 2, '睡眠时长不足6小时，且多次翻身，浅睡眠为主，上午容易犯困', '2026-02-04 15:40:55', NULL, 0);
+INSERT INTO `health_sleep` VALUES (10, 1, '2026-02-03', '2026-02-03 22:50:00', '2026-02-04 06:30:00', 460, 4, '除了窗外有短暂噪音被吵醒1分钟，其余时间睡眠都很安稳，整体不错', '2026-02-04 15:41:02', NULL, 0);
+
+-- ----------------------------
+-- Table structure for notification
+-- ----------------------------
+DROP TABLE IF EXISTS `notification`;
+CREATE TABLE `notification`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `notification_type` int NOT NULL COMMENT '通知类型：1-任务提醒，2-日程提醒，3-系统消息',
+  `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '通知标题',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '通知内容',
+  `biz_id` bigint NULL DEFAULT NULL COMMENT '关联业务ID（如任务ID、日程ID等）',
+  `is_read` int NOT NULL DEFAULT 0 COMMENT '是否已读：0-未读，1-已读',
+  `read_time` datetime NULL DEFAULT NULL COMMENT '阅读时间',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` int NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_is_read`(`is_read` ASC) USING BTREE,
+  INDEX `idx_notification_type`(`notification_type` ASC) USING BTREE,
+  INDEX `idx_create_time`(`create_time` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '通知表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of notification
+-- ----------------------------
+INSERT INTO `notification` VALUES (1, 0, 1, '任务逾期提醒', '任务「做作业」已逾期，截止时间：2026-01-30T14:35:52', 1, 0, NULL, '2026-02-08 22:07:47', '2026-02-08 22:07:47', 0);
+INSERT INTO `notification` VALUES (2, 1, 1, '任务逾期提醒', '任务「测试通知」已逾期，截止时间：2026-02-08T13:59:25', 7, 1, '2026-02-08 22:08:03', '2026-02-08 22:07:47', '2026-02-08 22:07:47', 0);
+INSERT INTO `notification` VALUES (3, 0, 1, '任务逾期提醒', '任务「做作业」已逾期，截止时间：2026-01-30T14:35:52', 1, 0, NULL, '2026-02-09 12:27:53', '2026-02-09 12:27:53', 0);
+INSERT INTO `notification` VALUES (4, 1, 1, '任务逾期提醒', '任务「测试通知」已逾期，截止时间：2026-02-08T13:59:25', 7, 0, NULL, '2026-02-09 12:27:53', '2026-02-09 12:27:53', 0);
+
+-- ----------------------------
+-- Table structure for operation_log
+-- ----------------------------
+DROP TABLE IF EXISTS `operation_log`;
+CREATE TABLE `operation_log`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '用户名',
+  `operation_type` int NOT NULL COMMENT '操作类型：1-登录，2-登出，3-新增，4-修改，5-删除，6-查询',
+  `operation_module` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '操作模块：如任务管理、财务管理等',
+  `operation_content` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '操作内容',
+  `request_method` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '请求方法：GET、POST、PUT、DELETE等',
+  `request_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '请求URL',
+  `request_params` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '请求参数',
+  `client_ip` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '客户端IP',
+  `operation_result` int NOT NULL DEFAULT 1 COMMENT '操作结果：1-成功，0-失败',
+  `error_message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '错误信息（操作失败时）',
+  `duration` bigint NULL DEFAULT NULL COMMENT '操作耗时（毫秒）',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` int NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_operation_type`(`operation_type` ASC) USING BTREE,
+  INDEX `idx_operation_module`(`operation_module` ASC) USING BTREE,
+  INDEX `idx_create_time`(`create_time` ASC) USING BTREE,
+  INDEX `idx_operation_result`(`operation_result` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1472 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '操作日志表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of operation_log
+-- ----------------------------
+INSERT INTO `operation_log` VALUES (1, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 10, '2026-02-08 21:42:39', '2026-02-08 21:42:39', 0);
+INSERT INTO `operation_log` VALUES (2, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:42:39', '2026-02-08 21:42:39', 0);
+INSERT INTO `operation_log` VALUES (3, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 89, '2026-02-08 21:42:39', '2026-02-08 21:42:39', 0);
+INSERT INTO `operation_log` VALUES (4, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 89, '2026-02-08 21:42:39', '2026-02-08 21:42:39', 0);
+INSERT INTO `operation_log` VALUES (5, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 37, '2026-02-08 21:42:43', '2026-02-08 21:42:43', 0);
+INSERT INTO `operation_log` VALUES (6, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 28, '2026-02-08 21:42:43', '2026-02-08 21:42:43', 0);
+INSERT INTO `operation_log` VALUES (7, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 92, '2026-02-08 21:42:43', '2026-02-08 21:42:43', 0);
+INSERT INTO `operation_log` VALUES (8, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:42:43', '2026-02-08 21:42:43', 0);
+INSERT INTO `operation_log` VALUES (9, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 157, '2026-02-08 21:42:52', '2026-02-08 21:42:52', 0);
+INSERT INTO `operation_log` VALUES (10, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:43:09', '2026-02-08 21:43:09', 0);
+INSERT INTO `operation_log` VALUES (11, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:43:39', '2026-02-08 21:43:39', 0);
+INSERT INTO `operation_log` VALUES (12, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:44:09', '2026-02-08 21:44:09', 0);
+INSERT INTO `operation_log` VALUES (13, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:44:23', '2026-02-08 21:44:23', 0);
+INSERT INTO `operation_log` VALUES (14, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 13, '2026-02-08 21:44:23', '2026-02-08 21:44:23', 0);
+INSERT INTO `operation_log` VALUES (15, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 21:44:24', '2026-02-08 21:44:24', 0);
+INSERT INTO `operation_log` VALUES (16, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:26', '2026-02-08 21:44:26', 0);
+INSERT INTO `operation_log` VALUES (17, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:26', '2026-02-08 21:44:26', 0);
+INSERT INTO `operation_log` VALUES (18, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:44:28', '2026-02-08 21:44:28', 0);
+INSERT INTO `operation_log` VALUES (19, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:28', '2026-02-08 21:44:28', 0);
+INSERT INTO `operation_log` VALUES (20, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:28', '2026-02-08 21:44:28', 0);
+INSERT INTO `operation_log` VALUES (21, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-08 21:44:29', '2026-02-08 21:44:29', 0);
+INSERT INTO `operation_log` VALUES (22, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:44:29', '2026-02-08 21:44:29', 0);
+INSERT INTO `operation_log` VALUES (23, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:44:29', '2026-02-08 21:44:29', 0);
+INSERT INTO `operation_log` VALUES (24, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (25, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (26, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (27, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (28, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[9, 1, 100]', '192.168.2.11', 1, NULL, 27, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (29, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:44:30', '2026-02-08 21:44:30', 0);
+INSERT INTO `operation_log` VALUES (30, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:45:00', '2026-02-08 21:45:00', 0);
+INSERT INTO `operation_log` VALUES (31, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:45:30', '2026-02-08 21:45:30', 0);
+INSERT INTO `operation_log` VALUES (32, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:45:41', '2026-02-08 21:45:41', 0);
+INSERT INTO `operation_log` VALUES (33, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:45:41', '2026-02-08 21:45:41', 0);
+INSERT INTO `operation_log` VALUES (34, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:46:00', '2026-02-08 21:46:00', 0);
+INSERT INTO `operation_log` VALUES (35, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[8]', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (36, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[8, 1, 100]', '192.168.2.11', 1, NULL, 8, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (37, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[8]', '192.168.2.11', 1, NULL, 1, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (38, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (39, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[7, 1, 100]', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (40, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:03', '2026-02-08 21:46:03', 0);
+INSERT INTO `operation_log` VALUES (41, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[6]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:04', '2026-02-08 21:46:04', 0);
+INSERT INTO `operation_log` VALUES (42, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[6, 1, 100]', '192.168.2.11', 1, NULL, 12, '2026-02-08 21:46:04', '2026-02-08 21:46:04', 0);
+INSERT INTO `operation_log` VALUES (43, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[6]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:04', '2026-02-08 21:46:04', 0);
+INSERT INTO `operation_log` VALUES (44, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:05', '2026-02-08 21:46:05', 0);
+INSERT INTO `operation_log` VALUES (45, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[7, 1, 100]', '192.168.2.11', 1, NULL, 10, '2026-02-08 21:46:05', '2026-02-08 21:46:05', 0);
+INSERT INTO `operation_log` VALUES (46, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[8]', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:46:05', '2026-02-08 21:46:05', 0);
+INSERT INTO `operation_log` VALUES (47, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[8, 1, 100]', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:46:05', '2026-02-08 21:46:05', 0);
+INSERT INTO `operation_log` VALUES (48, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:46:06', '2026-02-08 21:46:06', 0);
+INSERT INTO `operation_log` VALUES (49, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[9, 1, 100]', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:46:06', '2026-02-08 21:46:06', 0);
+INSERT INTO `operation_log` VALUES (50, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:46:06', '2026-02-08 21:46:06', 0);
+INSERT INTO `operation_log` VALUES (51, 1, NULL, 6, '知识库', '知识库操作', 'GET', '/api/front/notes/9', '[9]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:46:07', '2026-02-08 21:46:07', 0);
+INSERT INTO `operation_log` VALUES (52, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 10, '2026-02-08 21:46:13', '2026-02-08 21:46:13', 0);
+INSERT INTO `operation_log` VALUES (53, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:46:14', '2026-02-08 21:46:14', 0);
+INSERT INTO `operation_log` VALUES (54, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:46:30', '2026-02-08 21:46:30', 0);
+INSERT INTO `operation_log` VALUES (55, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:47:00', '2026-02-08 21:47:00', 0);
+INSERT INTO `operation_log` VALUES (56, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 17, '2026-02-08 21:47:25', '2026-02-08 21:47:25', 0);
+INSERT INTO `operation_log` VALUES (57, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:47:25', '2026-02-08 21:47:25', 0);
+INSERT INTO `operation_log` VALUES (58, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:47:27', '2026-02-08 21:47:27', 0);
+INSERT INTO `operation_log` VALUES (59, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:47:27', '2026-02-08 21:47:27', 0);
+INSERT INTO `operation_log` VALUES (60, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:47:27', '2026-02-08 21:47:27', 0);
+INSERT INTO `operation_log` VALUES (61, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:47:27', '2026-02-08 21:47:27', 0);
+INSERT INTO `operation_log` VALUES (62, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:47:28', '2026-02-08 21:47:28', 0);
+INSERT INTO `operation_log` VALUES (63, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:47:28', '2026-02-08 21:47:28', 0);
+INSERT INTO `operation_log` VALUES (64, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:47:30', '2026-02-08 21:47:30', 0);
+INSERT INTO `operation_log` VALUES (65, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-08 21:48:00', '2026-02-08 21:48:00', 0);
+INSERT INTO `operation_log` VALUES (66, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:48:30', '2026-02-08 21:48:30', 0);
+INSERT INTO `operation_log` VALUES (67, 1, NULL, 3, '任务管理', '任务管理新增', 'POST', '/api/front/task', '[TaskDTO(id=null, taskName=测试通知, taskDesc=, taskType=1, priority=1, status=1, startTime=2026-02-08T13:50:15, endTime=2026-02-08T13:59:25, repeatType=null, repeatEndType=null, repeatEndDate=null, repeatCount=null)]', '192.168.2.11', 1, NULL, 22, '2026-02-08 21:48:32', '2026-02-08 21:48:32', 0);
+INSERT INTO `operation_log` VALUES (68, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 16, '2026-02-08 21:48:32', '2026-02-08 21:48:32', 0);
+INSERT INTO `operation_log` VALUES (69, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 11, '2026-02-08 21:48:35', '2026-02-08 21:48:35', 0);
+INSERT INTO `operation_log` VALUES (70, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 14, '2026-02-08 21:48:35', '2026-02-08 21:48:35', 0);
+INSERT INTO `operation_log` VALUES (71, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:48:37', '2026-02-08 21:48:37', 0);
+INSERT INTO `operation_log` VALUES (72, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:48:37', '2026-02-08 21:48:37', 0);
+INSERT INTO `operation_log` VALUES (73, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:48:37', '2026-02-08 21:48:37', 0);
+INSERT INTO `operation_log` VALUES (74, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:48:37', '2026-02-08 21:48:37', 0);
+INSERT INTO `operation_log` VALUES (75, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:49:00', '2026-02-08 21:49:00', 0);
+INSERT INTO `operation_log` VALUES (76, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:49:30', '2026-02-08 21:49:30', 0);
+INSERT INTO `operation_log` VALUES (77, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 21:50:00', '2026-02-08 21:50:00', 0);
+INSERT INTO `operation_log` VALUES (78, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:50:30', '2026-02-08 21:50:30', 0);
+INSERT INTO `operation_log` VALUES (79, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 21:51:00', '2026-02-08 21:51:00', 0);
+INSERT INTO `operation_log` VALUES (80, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 21:51:30', '2026-02-08 21:51:30', 0);
+INSERT INTO `operation_log` VALUES (81, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 21:52:00', '2026-02-08 21:52:00', 0);
+INSERT INTO `operation_log` VALUES (82, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:52:30', '2026-02-08 21:52:30', 0);
+INSERT INTO `operation_log` VALUES (83, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 21:53:00', '2026-02-08 21:53:00', 0);
+INSERT INTO `operation_log` VALUES (84, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 21:53:30', '2026-02-08 21:53:30', 0);
+INSERT INTO `operation_log` VALUES (85, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 42, '2026-02-08 22:01:54', '2026-02-08 22:01:54', 0);
+INSERT INTO `operation_log` VALUES (86, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:01:55', '2026-02-08 22:01:55', 0);
+INSERT INTO `operation_log` VALUES (87, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 19, '2026-02-08 22:01:55', '2026-02-08 22:01:55', 0);
+INSERT INTO `operation_log` VALUES (88, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:01:58', '2026-02-08 22:01:58', 0);
+INSERT INTO `operation_log` VALUES (89, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:01:58', '2026-02-08 22:01:58', 0);
+INSERT INTO `operation_log` VALUES (90, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:02:00', '2026-02-08 22:02:00', 0);
+INSERT INTO `operation_log` VALUES (91, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:02:00', '2026-02-08 22:02:00', 0);
+INSERT INTO `operation_log` VALUES (92, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:02:03', '2026-02-08 22:02:03', 0);
+INSERT INTO `operation_log` VALUES (93, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:02:03', '2026-02-08 22:02:03', 0);
+INSERT INTO `operation_log` VALUES (94, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:02:03', '2026-02-08 22:02:03', 0);
+INSERT INTO `operation_log` VALUES (95, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:02:33', '2026-02-08 22:02:33', 0);
+INSERT INTO `operation_log` VALUES (96, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:03:03', '2026-02-08 22:03:03', 0);
+INSERT INTO `operation_log` VALUES (97, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:03:33', '2026-02-08 22:03:33', 0);
+INSERT INTO `operation_log` VALUES (98, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:04:03', '2026-02-08 22:04:03', 0);
+INSERT INTO `operation_log` VALUES (99, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:04:33', '2026-02-08 22:04:33', 0);
+INSERT INTO `operation_log` VALUES (100, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:05:03', '2026-02-08 22:05:03', 0);
+INSERT INTO `operation_log` VALUES (101, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:33', '2026-02-08 22:05:33', 0);
+INSERT INTO `operation_log` VALUES (102, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 9, '2026-02-08 22:05:33', '2026-02-08 22:05:33', 0);
+INSERT INTO `operation_log` VALUES (103, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:33', '2026-02-08 22:05:33', 0);
+INSERT INTO `operation_log` VALUES (104, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:34', '2026-02-08 22:05:34', 0);
+INSERT INTO `operation_log` VALUES (105, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:05:34', '2026-02-08 22:05:34', 0);
+INSERT INTO `operation_log` VALUES (106, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-08 22:05:34', '2026-02-08 22:05:34', 0);
+INSERT INTO `operation_log` VALUES (107, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:35', '2026-02-08 22:05:35', 0);
+INSERT INTO `operation_log` VALUES (108, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:05:35', '2026-02-08 22:05:35', 0);
+INSERT INTO `operation_log` VALUES (109, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:35', '2026-02-08 22:05:35', 0);
+INSERT INTO `operation_log` VALUES (110, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (111, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (112, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (113, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (114, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (115, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (116, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:05:38', '2026-02-08 22:05:38', 0);
+INSERT INTO `operation_log` VALUES (117, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:06:08', '2026-02-08 22:06:08', 0);
+INSERT INTO `operation_log` VALUES (118, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:06:17', '2026-02-08 22:06:17', 0);
+INSERT INTO `operation_log` VALUES (119, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:06:17', '2026-02-08 22:06:17', 0);
+INSERT INTO `operation_log` VALUES (120, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:06:17', '2026-02-08 22:06:17', 0);
+INSERT INTO `operation_log` VALUES (121, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:06:17', '2026-02-08 22:06:17', 0);
+INSERT INTO `operation_log` VALUES (122, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:06:17', '2026-02-08 22:06:17', 0);
+INSERT INTO `operation_log` VALUES (123, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:06:23', '2026-02-08 22:06:23', 0);
+INSERT INTO `operation_log` VALUES (124, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-08 22:06:23', '2026-02-08 22:06:23', 0);
+INSERT INTO `operation_log` VALUES (125, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:06:26', '2026-02-08 22:06:26', 0);
+INSERT INTO `operation_log` VALUES (126, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:06:26', '2026-02-08 22:06:26', 0);
+INSERT INTO `operation_log` VALUES (127, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:06:35', '2026-02-08 22:06:35', 0);
+INSERT INTO `operation_log` VALUES (128, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:06:35', '2026-02-08 22:06:35', 0);
+INSERT INTO `operation_log` VALUES (129, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:06:35', '2026-02-08 22:06:35', 0);
+INSERT INTO `operation_log` VALUES (130, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:06:35', '2026-02-08 22:06:35', 0);
+INSERT INTO `operation_log` VALUES (131, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:06:35', '2026-02-08 22:06:35', 0);
+INSERT INTO `operation_log` VALUES (132, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:07:05', '2026-02-08 22:07:05', 0);
+INSERT INTO `operation_log` VALUES (133, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 14, '2026-02-08 22:07:36', '2026-02-08 22:07:36', 0);
+INSERT INTO `operation_log` VALUES (134, 1, NULL, 3, '系统', '系统操作', 'POST', '/api/front/notifications/check-overdue-tasks', '', '192.168.2.11', 1, NULL, 79, '2026-02-08 22:07:47', '2026-02-08 22:07:47', 0);
+INSERT INTO `operation_log` VALUES (135, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 108, '2026-02-08 22:07:47', '2026-02-08 22:07:47', 0);
+INSERT INTO `operation_log` VALUES (136, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:07:47', '2026-02-08 22:07:47', 0);
+INSERT INTO `operation_log` VALUES (137, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 13, '2026-02-08 22:07:55', '2026-02-08 22:07:55', 0);
+INSERT INTO `operation_log` VALUES (138, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:07:55', '2026-02-08 22:07:55', 0);
+INSERT INTO `operation_log` VALUES (139, 1, NULL, 3, '系统', '系统操作', 'POST', '/api/front/notifications/check-overdue-tasks', '', '192.168.2.11', 1, NULL, 11, '2026-02-08 22:07:59', '2026-02-08 22:07:59', 0);
+INSERT INTO `operation_log` VALUES (140, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 13, '2026-02-08 22:07:59', '2026-02-08 22:07:59', 0);
+INSERT INTO `operation_log` VALUES (141, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:07:59', '2026-02-08 22:07:59', 0);
+INSERT INTO `operation_log` VALUES (142, 1, NULL, 4, '系统', '系统操作', 'PUT', '/api/front/notifications/2/read', '[2]', '192.168.2.11', 1, NULL, 42, '2026-02-08 22:08:03', '2026-02-08 22:08:03', 0);
+INSERT INTO `operation_log` VALUES (143, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:08:03', '2026-02-08 22:08:03', 0);
+INSERT INTO `operation_log` VALUES (144, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:08:05', '2026-02-08 22:08:05', 0);
+INSERT INTO `operation_log` VALUES (145, 1, NULL, 3, '系统', '系统操作', 'POST', '/api/front/notifications/check-overdue-tasks', '', '192.168.2.11', 1, NULL, 14, '2026-02-08 22:08:07', '2026-02-08 22:08:07', 0);
+INSERT INTO `operation_log` VALUES (146, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 16, '2026-02-08 22:08:07', '2026-02-08 22:08:07', 0);
+INSERT INTO `operation_log` VALUES (147, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:08:07', '2026-02-08 22:08:07', 0);
+INSERT INTO `operation_log` VALUES (148, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 25, '2026-02-08 22:08:15', '2026-02-08 22:08:15', 0);
+INSERT INTO `operation_log` VALUES (149, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 31, '2026-02-08 22:08:15', '2026-02-08 22:08:15', 0);
+INSERT INTO `operation_log` VALUES (150, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 62, '2026-02-08 22:08:15', '2026-02-08 22:08:15', 0);
+INSERT INTO `operation_log` VALUES (151, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 14, '2026-02-08 22:08:15', '2026-02-08 22:08:15', 0);
+INSERT INTO `operation_log` VALUES (152, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:08:35', '2026-02-08 22:08:35', 0);
+INSERT INTO `operation_log` VALUES (153, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:09:05', '2026-02-08 22:09:05', 0);
+INSERT INTO `operation_log` VALUES (154, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:09:35', '2026-02-08 22:09:35', 0);
+INSERT INTO `operation_log` VALUES (155, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 21, '2026-02-08 22:09:44', '2026-02-08 22:09:44', 0);
+INSERT INTO `operation_log` VALUES (156, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:10:05', '2026-02-08 22:10:05', 0);
+INSERT INTO `operation_log` VALUES (157, 1, NULL, 6, '系统', '系统操作', 'GET', '/api/front/export/tasks/csv', '[org.springframework.security.web.header.HeaderWriterFilter$HeaderWriterResponse@6c337c67]', '192.168.2.11', 1, NULL, 10, '2026-02-08 22:10:12', '2026-02-08 22:10:12', 0);
+INSERT INTO `operation_log` VALUES (158, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:10:35', '2026-02-08 22:10:35', 0);
+INSERT INTO `operation_log` VALUES (159, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 22:11:05', '2026-02-08 22:11:05', 0);
+INSERT INTO `operation_log` VALUES (160, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:11:35', '2026-02-08 22:11:35', 0);
+INSERT INTO `operation_log` VALUES (161, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:12:05', '2026-02-08 22:12:05', 0);
+INSERT INTO `operation_log` VALUES (162, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:12:35', '2026-02-08 22:12:35', 0);
+INSERT INTO `operation_log` VALUES (163, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:13:05', '2026-02-08 22:13:05', 0);
+INSERT INTO `operation_log` VALUES (164, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:13:35', '2026-02-08 22:13:35', 0);
+INSERT INTO `operation_log` VALUES (165, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:14:05', '2026-02-08 22:14:05', 0);
+INSERT INTO `operation_log` VALUES (166, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:14:35', '2026-02-08 22:14:35', 0);
+INSERT INTO `operation_log` VALUES (167, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:15:05', '2026-02-08 22:15:05', 0);
+INSERT INTO `operation_log` VALUES (168, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 27, '2026-02-08 22:24:21', '2026-02-08 22:24:21', 0);
+INSERT INTO `operation_log` VALUES (169, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 30, '2026-02-08 22:24:21', '2026-02-08 22:24:21', 0);
+INSERT INTO `operation_log` VALUES (170, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 148, '2026-02-08 22:24:21', '2026-02-08 22:24:21', 0);
+INSERT INTO `operation_log` VALUES (171, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:24:28', '2026-02-08 22:24:28', 0);
+INSERT INTO `operation_log` VALUES (172, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 22:24:28', '2026-02-08 22:24:28', 0);
+INSERT INTO `operation_log` VALUES (173, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:24:37', '2026-02-08 22:24:37', 0);
+INSERT INTO `operation_log` VALUES (174, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 69, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (175, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 73, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (176, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (177, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 12, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (178, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 24, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (179, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:24:38', '2026-02-08 22:24:38', 0);
+INSERT INTO `operation_log` VALUES (180, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:24:51', '2026-02-08 22:24:51', 0);
+INSERT INTO `operation_log` VALUES (181, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:25:21', '2026-02-08 22:25:21', 0);
+INSERT INTO `operation_log` VALUES (182, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:25:51', '2026-02-08 22:25:51', 0);
+INSERT INTO `operation_log` VALUES (183, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:26:21', '2026-02-08 22:26:21', 0);
+INSERT INTO `operation_log` VALUES (184, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:26:51', '2026-02-08 22:26:51', 0);
+INSERT INTO `operation_log` VALUES (185, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:27:21', '2026-02-08 22:27:21', 0);
+INSERT INTO `operation_log` VALUES (186, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:27:51', '2026-02-08 22:27:51', 0);
+INSERT INTO `operation_log` VALUES (187, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 22:28:52', '2026-02-08 22:28:52', 0);
+INSERT INTO `operation_log` VALUES (188, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-08 22:29:53', '2026-02-08 22:29:53', 0);
+INSERT INTO `operation_log` VALUES (189, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:30:53', '2026-02-08 22:30:53', 0);
+INSERT INTO `operation_log` VALUES (190, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:31:53', '2026-02-08 22:31:53', 0);
+INSERT INTO `operation_log` VALUES (191, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:39:02', '2026-02-08 22:39:02', 0);
+INSERT INTO `operation_log` VALUES (192, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-08 22:39:02', '2026-02-08 22:39:02', 0);
+INSERT INTO `operation_log` VALUES (193, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:49:21', '2026-02-08 22:49:21', 0);
+INSERT INTO `operation_log` VALUES (194, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 22:49:21', '2026-02-08 22:49:21', 0);
+INSERT INTO `operation_log` VALUES (195, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:49:51', '2026-02-08 22:49:51', 0);
+INSERT INTO `operation_log` VALUES (196, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:50:21', '2026-02-08 22:50:21', 0);
+INSERT INTO `operation_log` VALUES (197, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:50:51', '2026-02-08 22:50:51', 0);
+INSERT INTO `operation_log` VALUES (198, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:51:21', '2026-02-08 22:51:21', 0);
+INSERT INTO `operation_log` VALUES (199, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:51:51', '2026-02-08 22:51:51', 0);
+INSERT INTO `operation_log` VALUES (200, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (201, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (202, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 16, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (203, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (204, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (205, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:52:07', '2026-02-08 22:52:07', 0);
+INSERT INTO `operation_log` VALUES (206, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 10, '2026-02-08 22:52:08', '2026-02-08 22:52:08', 0);
+INSERT INTO `operation_log` VALUES (207, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:52:21', '2026-02-08 22:52:21', 0);
+INSERT INTO `operation_log` VALUES (208, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:52:51', '2026-02-08 22:52:51', 0);
+INSERT INTO `operation_log` VALUES (209, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:53:21', '2026-02-08 22:53:21', 0);
+INSERT INTO `operation_log` VALUES (210, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:53:53', '2026-02-08 22:53:53', 0);
+INSERT INTO `operation_log` VALUES (211, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:54:21', '2026-02-08 22:54:21', 0);
+INSERT INTO `operation_log` VALUES (212, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-08 22:54:51', '2026-02-08 22:54:51', 0);
+INSERT INTO `operation_log` VALUES (213, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:55:52', '2026-02-08 22:55:52', 0);
+INSERT INTO `operation_log` VALUES (214, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 22:56:53', '2026-02-08 22:56:53', 0);
+INSERT INTO `operation_log` VALUES (215, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 22:57:53', '2026-02-08 22:57:53', 0);
+INSERT INTO `operation_log` VALUES (216, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 22:58:53', '2026-02-08 22:58:53', 0);
+INSERT INTO `operation_log` VALUES (217, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 22:59:53', '2026-02-08 22:59:53', 0);
+INSERT INTO `operation_log` VALUES (218, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-08 23:00:53', '2026-02-08 23:00:53', 0);
+INSERT INTO `operation_log` VALUES (219, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 23:01:53', '2026-02-08 23:01:53', 0);
+INSERT INTO `operation_log` VALUES (220, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 23:27:26', '2026-02-08 23:27:26', 0);
+INSERT INTO `operation_log` VALUES (221, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 23:27:27', '2026-02-08 23:27:27', 0);
+INSERT INTO `operation_log` VALUES (222, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 23:27:58', '2026-02-08 23:27:58', 0);
+INSERT INTO `operation_log` VALUES (223, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-08 23:28:28', '2026-02-08 23:28:28', 0);
+INSERT INTO `operation_log` VALUES (224, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 23:28:58', '2026-02-08 23:28:58', 0);
+INSERT INTO `operation_log` VALUES (225, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 23:29:28', '2026-02-08 23:29:28', 0);
+INSERT INTO `operation_log` VALUES (226, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-08 23:29:58', '2026-02-08 23:29:58', 0);
+INSERT INTO `operation_log` VALUES (227, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 23:30:28', '2026-02-08 23:30:28', 0);
+INSERT INTO `operation_log` VALUES (228, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-08 23:31:53', '2026-02-08 23:31:53', 0);
+INSERT INTO `operation_log` VALUES (229, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-08 23:32:53', '2026-02-08 23:32:53', 0);
+INSERT INTO `operation_log` VALUES (230, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-08 23:33:33', '2026-02-08 23:33:33', 0);
+INSERT INTO `operation_log` VALUES (231, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 14, '2026-02-09 12:07:28', '2026-02-09 12:07:28', 0);
+INSERT INTO `operation_log` VALUES (232, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:07:57', '2026-02-09 12:07:57', 0);
+INSERT INTO `operation_log` VALUES (233, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:08:27', '2026-02-09 12:08:27', 0);
+INSERT INTO `operation_log` VALUES (234, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:08:57', '2026-02-09 12:08:57', 0);
+INSERT INTO `operation_log` VALUES (235, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:09:27', '2026-02-09 12:09:27', 0);
+INSERT INTO `operation_log` VALUES (236, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:09:57', '2026-02-09 12:09:57', 0);
+INSERT INTO `operation_log` VALUES (237, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:10:27', '2026-02-09 12:10:27', 0);
+INSERT INTO `operation_log` VALUES (238, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:10:57', '2026-02-09 12:10:57', 0);
+INSERT INTO `operation_log` VALUES (239, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:11:58', '2026-02-09 12:11:58', 0);
+INSERT INTO `operation_log` VALUES (240, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:12:24', '2026-02-09 12:12:24', 0);
+INSERT INTO `operation_log` VALUES (241, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:12:24', '2026-02-09 12:12:24', 0);
+INSERT INTO `operation_log` VALUES (242, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:12:29', '2026-02-09 12:12:29', 0);
+INSERT INTO `operation_log` VALUES (243, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:12:31', '2026-02-09 12:12:31', 0);
+INSERT INTO `operation_log` VALUES (244, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:13:01', '2026-02-09 12:13:01', 0);
+INSERT INTO `operation_log` VALUES (245, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:13:31', '2026-02-09 12:13:31', 0);
+INSERT INTO `operation_log` VALUES (246, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:14:01', '2026-02-09 12:14:01', 0);
+INSERT INTO `operation_log` VALUES (247, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:14:31', '2026-02-09 12:14:31', 0);
+INSERT INTO `operation_log` VALUES (248, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:14:44', '2026-02-09 12:14:44', 0);
+INSERT INTO `operation_log` VALUES (249, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:14:45', '2026-02-09 12:14:45', 0);
+INSERT INTO `operation_log` VALUES (250, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:15:15', '2026-02-09 12:15:15', 0);
+INSERT INTO `operation_log` VALUES (251, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:15:45', '2026-02-09 12:15:45', 0);
+INSERT INTO `operation_log` VALUES (252, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:16:15', '2026-02-09 12:16:15', 0);
+INSERT INTO `operation_log` VALUES (253, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:16:45', '2026-02-09 12:16:45', 0);
+INSERT INTO `operation_log` VALUES (254, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 12, '2026-02-09 12:17:15', '2026-02-09 12:17:15', 0);
+INSERT INTO `operation_log` VALUES (255, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:17:45', '2026-02-09 12:17:45', 0);
+INSERT INTO `operation_log` VALUES (256, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:18:18', '2026-02-09 12:18:18', 0);
+INSERT INTO `operation_log` VALUES (257, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:19:18', '2026-02-09 12:19:18', 0);
+INSERT INTO `operation_log` VALUES (258, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:19:33', '2026-02-09 12:19:33', 0);
+INSERT INTO `operation_log` VALUES (259, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:19:34', '2026-02-09 12:19:34', 0);
+INSERT INTO `operation_log` VALUES (260, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:19:36', '2026-02-09 12:19:36', 0);
+INSERT INTO `operation_log` VALUES (261, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 25, '2026-02-09 12:19:50', '2026-02-09 12:19:50', 0);
+INSERT INTO `operation_log` VALUES (262, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 41, '2026-02-09 12:19:50', '2026-02-09 12:19:50', 0);
+INSERT INTO `operation_log` VALUES (263, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 65, '2026-02-09 12:19:50', '2026-02-09 12:19:50', 0);
+INSERT INTO `operation_log` VALUES (264, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 21, '2026-02-09 12:19:50', '2026-02-09 12:19:50', 0);
+INSERT INTO `operation_log` VALUES (265, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 23, '2026-02-09 12:19:51', '2026-02-09 12:19:51', 0);
+INSERT INTO `operation_log` VALUES (266, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 23, '2026-02-09 12:19:51', '2026-02-09 12:19:51', 0);
+INSERT INTO `operation_log` VALUES (267, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 185, '2026-02-09 12:19:52', '2026-02-09 12:19:52', 0);
+INSERT INTO `operation_log` VALUES (268, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:20:06', '2026-02-09 12:20:06', 0);
+INSERT INTO `operation_log` VALUES (269, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:20:36', '2026-02-09 12:20:36', 0);
+INSERT INTO `operation_log` VALUES (270, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 13, '2026-02-09 12:21:06', '2026-02-09 12:21:06', 0);
+INSERT INTO `operation_log` VALUES (271, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 10, '2026-02-09 12:21:36', '2026-02-09 12:21:36', 0);
+INSERT INTO `operation_log` VALUES (272, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:22:06', '2026-02-09 12:22:06', 0);
+INSERT INTO `operation_log` VALUES (273, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:22:36', '2026-02-09 12:22:36', 0);
+INSERT INTO `operation_log` VALUES (274, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:23:06', '2026-02-09 12:23:06', 0);
+INSERT INTO `operation_log` VALUES (275, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:23:36', '2026-02-09 12:23:36', 0);
+INSERT INTO `operation_log` VALUES (276, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:24:06', '2026-02-09 12:24:06', 0);
+INSERT INTO `operation_log` VALUES (277, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:24:36', '2026-02-09 12:24:36', 0);
+INSERT INTO `operation_log` VALUES (278, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:25:07', '2026-02-09 12:25:07', 0);
+INSERT INTO `operation_log` VALUES (279, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 44, '2026-02-09 12:27:44', '2026-02-09 12:27:44', 0);
+INSERT INTO `operation_log` VALUES (280, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 29, '2026-02-09 12:27:44', '2026-02-09 12:27:44', 0);
+INSERT INTO `operation_log` VALUES (281, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 40, '2026-02-09 12:27:44', '2026-02-09 12:27:44', 0);
+INSERT INTO `operation_log` VALUES (282, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:27:47', '2026-02-09 12:27:47', 0);
+INSERT INTO `operation_log` VALUES (283, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/7', '[7]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:27:48', '2026-02-09 12:27:48', 0);
+INSERT INTO `operation_log` VALUES (284, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 17, '2026-02-09 12:27:52', '2026-02-09 12:27:52', 0);
+INSERT INTO `operation_log` VALUES (285, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:27:52', '2026-02-09 12:27:52', 0);
+INSERT INTO `operation_log` VALUES (286, 1, NULL, 3, '系统', '系统操作', 'POST', '/api/front/notifications/check-overdue-tasks', '', '192.168.2.11', 1, NULL, 76, '2026-02-09 12:27:53', '2026-02-09 12:27:53', 0);
+INSERT INTO `operation_log` VALUES (287, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 17, '2026-02-09 12:27:53', '2026-02-09 12:27:53', 0);
+INSERT INTO `operation_log` VALUES (288, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:27:53', '2026-02-09 12:27:53', 0);
+INSERT INTO `operation_log` VALUES (289, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:28:14', '2026-02-09 12:28:14', 0);
+INSERT INTO `operation_log` VALUES (290, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:28:44', '2026-02-09 12:28:44', 0);
+INSERT INTO `operation_log` VALUES (291, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:29:14', '2026-02-09 12:29:14', 0);
+INSERT INTO `operation_log` VALUES (292, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (293, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (294, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (295, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (296, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 29, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (297, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:29:17', '2026-02-09 12:29:17', 0);
+INSERT INTO `operation_log` VALUES (298, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:29:24', '2026-02-09 12:29:24', 0);
+INSERT INTO `operation_log` VALUES (299, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[9, 1, 100]', '192.168.2.11', 1, NULL, 62, '2026-02-09 12:29:24', '2026-02-09 12:29:24', 0);
+INSERT INTO `operation_log` VALUES (300, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:29:24', '2026-02-09 12:29:24', 0);
+INSERT INTO `operation_log` VALUES (301, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:29:44', '2026-02-09 12:29:44', 0);
+INSERT INTO `operation_log` VALUES (302, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:30:14', '2026-02-09 12:30:14', 0);
+INSERT INTO `operation_log` VALUES (303, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 10, '2026-02-09 12:30:44', '2026-02-09 12:30:44', 0);
+INSERT INTO `operation_log` VALUES (304, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:31:14', '2026-02-09 12:31:14', 0);
+INSERT INTO `operation_log` VALUES (305, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:32:15', '2026-02-09 12:32:15', 0);
+INSERT INTO `operation_log` VALUES (306, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:33:16', '2026-02-09 12:33:16', 0);
+INSERT INTO `operation_log` VALUES (307, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:34:17', '2026-02-09 12:34:17', 0);
+INSERT INTO `operation_log` VALUES (308, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:35:18', '2026-02-09 12:35:18', 0);
+INSERT INTO `operation_log` VALUES (309, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:36:18', '2026-02-09 12:36:18', 0);
+INSERT INTO `operation_log` VALUES (310, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:37:18', '2026-02-09 12:37:18', 0);
+INSERT INTO `operation_log` VALUES (311, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:38:00', '2026-02-09 12:38:00', 0);
+INSERT INTO `operation_log` VALUES (312, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:38:00', '2026-02-09 12:38:00', 0);
+INSERT INTO `operation_log` VALUES (313, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:38:00', '2026-02-09 12:38:00', 0);
+INSERT INTO `operation_log` VALUES (314, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:38:30', '2026-02-09 12:38:30', 0);
+INSERT INTO `operation_log` VALUES (315, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:39:00', '2026-02-09 12:39:00', 0);
+INSERT INTO `operation_log` VALUES (316, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:39:30', '2026-02-09 12:39:30', 0);
+INSERT INTO `operation_log` VALUES (317, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:40:00', '2026-02-09 12:40:00', 0);
+INSERT INTO `operation_log` VALUES (318, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:40:30', '2026-02-09 12:40:30', 0);
+INSERT INTO `operation_log` VALUES (319, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:41:00', '2026-02-09 12:41:00', 0);
+INSERT INTO `operation_log` VALUES (320, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:41:30', '2026-02-09 12:41:30', 0);
+INSERT INTO `operation_log` VALUES (321, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:42:18', '2026-02-09 12:42:18', 0);
+INSERT INTO `operation_log` VALUES (322, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:43:18', '2026-02-09 12:43:18', 0);
+INSERT INTO `operation_log` VALUES (323, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:44:18', '2026-02-09 12:44:18', 0);
+INSERT INTO `operation_log` VALUES (324, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:45:04', '2026-02-09 12:45:04', 0);
+INSERT INTO `operation_log` VALUES (325, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:45:04', '2026-02-09 12:45:04', 0);
+INSERT INTO `operation_log` VALUES (326, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:45:04', '2026-02-09 12:45:04', 0);
+INSERT INTO `operation_log` VALUES (327, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:45:35', '2026-02-09 12:45:35', 0);
+INSERT INTO `operation_log` VALUES (328, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:45:36', '2026-02-09 12:45:36', 0);
+INSERT INTO `operation_log` VALUES (329, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:46:06', '2026-02-09 12:46:06', 0);
+INSERT INTO `operation_log` VALUES (330, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:46:36', '2026-02-09 12:46:36', 0);
+INSERT INTO `operation_log` VALUES (331, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:47:06', '2026-02-09 12:47:06', 0);
+INSERT INTO `operation_log` VALUES (332, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:47:36', '2026-02-09 12:47:36', 0);
+INSERT INTO `operation_log` VALUES (333, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:48:06', '2026-02-09 12:48:06', 0);
+INSERT INTO `operation_log` VALUES (334, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:48:23', '2026-02-09 12:48:23', 0);
+INSERT INTO `operation_log` VALUES (335, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:48:27', '2026-02-09 12:48:27', 0);
+INSERT INTO `operation_log` VALUES (336, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:48:27', '2026-02-09 12:48:27', 0);
+INSERT INTO `operation_log` VALUES (337, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 14, '2026-02-09 12:48:27', '2026-02-09 12:48:27', 0);
+INSERT INTO `operation_log` VALUES (338, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:48:27', '2026-02-09 12:48:27', 0);
+INSERT INTO `operation_log` VALUES (339, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 26, '2026-02-09 12:48:31', '2026-02-09 12:48:31', 0);
+INSERT INTO `operation_log` VALUES (340, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:48:39', '2026-02-09 12:48:39', 0);
+INSERT INTO `operation_log` VALUES (341, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:48:39', '2026-02-09 12:48:39', 0);
+INSERT INTO `operation_log` VALUES (342, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 10, '2026-02-09 12:48:41', '2026-02-09 12:48:41', 0);
+INSERT INTO `operation_log` VALUES (343, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 10, '2026-02-09 12:48:42', '2026-02-09 12:48:42', 0);
+INSERT INTO `operation_log` VALUES (344, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:48:44', '2026-02-09 12:48:44', 0);
+INSERT INTO `operation_log` VALUES (345, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 14, '2026-02-09 12:48:46', '2026-02-09 12:48:46', 0);
+INSERT INTO `operation_log` VALUES (346, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 12, '2026-02-09 12:48:46', '2026-02-09 12:48:46', 0);
+INSERT INTO `operation_log` VALUES (347, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 29, '2026-02-09 12:48:46', '2026-02-09 12:48:46', 0);
+INSERT INTO `operation_log` VALUES (348, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:48:46', '2026-02-09 12:48:46', 0);
+INSERT INTO `operation_log` VALUES (349, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:48:47', '2026-02-09 12:48:47', 0);
+INSERT INTO `operation_log` VALUES (350, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:48:47', '2026-02-09 12:48:47', 0);
+INSERT INTO `operation_log` VALUES (351, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:48:48', '2026-02-09 12:48:48', 0);
+INSERT INTO `operation_log` VALUES (352, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 14, '2026-02-09 12:48:49', '2026-02-09 12:48:49', 0);
+INSERT INTO `operation_log` VALUES (353, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:49:14', '2026-02-09 12:49:14', 0);
+INSERT INTO `operation_log` VALUES (354, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:20', '2026-02-09 12:49:20', 0);
+INSERT INTO `operation_log` VALUES (355, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:20', '2026-02-09 12:49:20', 0);
+INSERT INTO `operation_log` VALUES (356, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:20', '2026-02-09 12:49:20', 0);
+INSERT INTO `operation_log` VALUES (357, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:21', '2026-02-09 12:49:21', 0);
+INSERT INTO `operation_log` VALUES (358, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[9, 1, 100]', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:49:21', '2026-02-09 12:49:21', 0);
+INSERT INTO `operation_log` VALUES (359, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[9]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:21', '2026-02-09 12:49:21', 0);
+INSERT INTO `operation_log` VALUES (360, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[8]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (361, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[8, 1, 100]', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (362, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[8]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (363, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (364, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[7, 1, 100]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (365, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:22', '2026-02-09 12:49:22', 0);
+INSERT INTO `operation_log` VALUES (366, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[6]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:23', '2026-02-09 12:49:23', 0);
+INSERT INTO `operation_log` VALUES (367, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[6, 1, 100]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:49:23', '2026-02-09 12:49:23', 0);
+INSERT INTO `operation_log` VALUES (368, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[6]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:23', '2026-02-09 12:49:23', 0);
+INSERT INTO `operation_log` VALUES (369, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[7]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:23', '2026-02-09 12:49:23', 0);
+INSERT INTO `operation_log` VALUES (370, 1, NULL, 6, '知识库', '知识库查询', 'GET', '/api/front/notes', '[7, 1, 100]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:49:23', '2026-02-09 12:49:23', 0);
+INSERT INTO `operation_log` VALUES (371, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.2.11', 1, NULL, 16, '2026-02-09 12:49:25', '2026-02-09 12:49:25', 0);
+INSERT INTO `operation_log` VALUES (372, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:26', '2026-02-09 12:49:26', 0);
+INSERT INTO `operation_log` VALUES (373, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:50', '2026-02-09 12:49:50', 0);
+INSERT INTO `operation_log` VALUES (374, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:49:52', '2026-02-09 12:49:52', 0);
+INSERT INTO `operation_log` VALUES (375, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (376, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (377, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (378, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (379, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (380, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (381, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (382, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (383, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (384, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (385, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (386, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (387, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (388, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (389, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (390, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (391, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (392, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (393, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (394, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (395, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (396, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (397, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (398, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (399, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (400, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (401, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (402, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:54', '2026-02-09 12:49:54', 0);
+INSERT INTO `operation_log` VALUES (403, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (404, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (405, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (406, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (407, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (408, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (409, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (410, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (411, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (412, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (413, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (414, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (415, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (416, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (417, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (418, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (419, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (420, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (421, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (422, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (423, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (424, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (425, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (426, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (427, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (428, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (429, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (430, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (431, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (432, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (433, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:49:59', '2026-02-09 12:49:59', 0);
+INSERT INTO `operation_log` VALUES (434, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (435, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (436, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (437, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (438, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (439, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (440, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:02', '2026-02-09 12:50:02', 0);
+INSERT INTO `operation_log` VALUES (441, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:07', '2026-02-09 12:50:07', 0);
+INSERT INTO `operation_log` VALUES (442, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 8, '2026-02-09 12:50:14', '2026-02-09 12:50:14', 0);
+INSERT INTO `operation_log` VALUES (443, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:14', '2026-02-09 12:50:14', 0);
+INSERT INTO `operation_log` VALUES (444, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.2.11', 1, NULL, 31, '2026-02-09 12:50:18', '2026-02-09 12:50:18', 0);
+INSERT INTO `operation_log` VALUES (445, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 38, '2026-02-09 12:50:18', '2026-02-09 12:50:18', 0);
+INSERT INTO `operation_log` VALUES (446, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 54, '2026-02-09 12:50:18', '2026-02-09 12:50:18', 0);
+INSERT INTO `operation_log` VALUES (447, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 56, '2026-02-09 12:50:18', '2026-02-09 12:50:18', 0);
+INSERT INTO `operation_log` VALUES (448, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 65, '2026-02-09 12:50:18', '2026-02-09 12:50:18', 0);
+INSERT INTO `operation_log` VALUES (449, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:50:20', '2026-02-09 12:50:20', 0);
+INSERT INTO `operation_log` VALUES (450, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:21', '2026-02-09 12:50:21', 0);
+INSERT INTO `operation_log` VALUES (451, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/total-calories', '[null, null]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:21', '2026-02-09 12:50:21', 0);
+INSERT INTO `operation_log` VALUES (452, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/total-duration', '[null, null]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:21', '2026-02-09 12:50:21', 0);
+INSERT INTO `operation_log` VALUES (453, 1, NULL, 3, '健康追踪', '健康追踪查询', 'POST', '/api/front/health/exercises/page', '[1, 10, null, null, null]', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:50:21', '2026-02-09 12:50:21', 0);
+INSERT INTO `operation_log` VALUES (454, 1, NULL, 6, '健康追踪', '健康追踪操作', 'GET', '/api/front/health/sleep/count', '[null, null]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:50:24', '2026-02-09 12:50:24', 0);
+INSERT INTO `operation_log` VALUES (455, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/average-duration', '[null, null]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:50:24', '2026-02-09 12:50:24', 0);
+INSERT INTO `operation_log` VALUES (456, 1, NULL, 3, '健康追踪', '健康追踪查询', 'POST', '/api/front/health/sleep/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 13, '2026-02-09 12:50:24', '2026-02-09 12:50:24', 0);
+INSERT INTO `operation_log` VALUES (457, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/categories', '', '192.168.2.11', 1, NULL, 13, '2026-02-09 12:50:27', '2026-02-09 12:50:27', 0);
+INSERT INTO `operation_log` VALUES (458, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:27', '2026-02-09 12:50:27', 0);
+INSERT INTO `operation_log` VALUES (459, 1, NULL, 6, '财务管理', '财务管理操作', 'GET', '/api/front/finance/records/sum-by-category', '[2, 2026-02-01, 2026-02-27]', '192.168.2.11', 1, NULL, 14, '2026-02-09 12:50:27', '2026-02-09 12:50:27', 0);
+INSERT INTO `operation_log` VALUES (460, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/categories/by-type', '[1]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (461, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/categories/by-type', '[2]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (462, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/accounts', '', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (463, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (464, 1, NULL, 3, '财务管理', '财务管理查询', 'POST', '/api/front/finance/records/page', '[1, 10, FinanceRecordQueryDTO(accountId=null, categoryId=null, recordType=null, startDate=null, endDate=null)]', '192.168.2.11', 1, NULL, 16, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (465, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:50:31', '2026-02-09 12:50:31', 0);
+INSERT INTO `operation_log` VALUES (466, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:50:45', '2026-02-09 12:50:45', 0);
+INSERT INTO `operation_log` VALUES (467, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:50:50', '2026-02-09 12:50:50', 0);
+INSERT INTO `operation_log` VALUES (468, 1, NULL, 6, '健康追踪', '健康追踪操作', 'GET', '/api/front/health/sleep/count', '[null, null]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:51:07', '2026-02-09 12:51:07', 0);
+INSERT INTO `operation_log` VALUES (469, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/average-duration', '[null, null]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:51:07', '2026-02-09 12:51:07', 0);
+INSERT INTO `operation_log` VALUES (470, 1, NULL, 3, '健康追踪', '健康追踪查询', 'POST', '/api/front/health/sleep/page', '[1, 10, null, null]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:51:07', '2026-02-09 12:51:07', 0);
+INSERT INTO `operation_log` VALUES (471, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:51:10', '2026-02-09 12:51:10', 0);
+INSERT INTO `operation_log` VALUES (472, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/total-duration', '[null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:51:10', '2026-02-09 12:51:10', 0);
+INSERT INTO `operation_log` VALUES (473, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/total-calories', '[null, null]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:51:10', '2026-02-09 12:51:10', 0);
+INSERT INTO `operation_log` VALUES (474, 1, NULL, 3, '健康追踪', '健康追踪查询', 'POST', '/api/front/health/exercises/page', '[1, 10, null, null, null]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:51:10', '2026-02-09 12:51:10', 0);
+INSERT INTO `operation_log` VALUES (475, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:51:12', '2026-02-09 12:51:12', 0);
+INSERT INTO `operation_log` VALUES (476, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:51:12', '2026-02-09 12:51:12', 0);
+INSERT INTO `operation_log` VALUES (477, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:51:12', '2026-02-09 12:51:12', 0);
+INSERT INTO `operation_log` VALUES (478, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 11, '2026-02-09 12:51:12', '2026-02-09 12:51:12', 0);
+INSERT INTO `operation_log` VALUES (479, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 32, '2026-02-09 12:51:12', '2026-02-09 12:51:12', 0);
+INSERT INTO `operation_log` VALUES (480, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:51:20', '2026-02-09 12:51:20', 0);
+INSERT INTO `operation_log` VALUES (481, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:51:50', '2026-02-09 12:51:50', 0);
+INSERT INTO `operation_log` VALUES (482, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:52:20', '2026-02-09 12:52:20', 0);
+INSERT INTO `operation_log` VALUES (483, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:52:50', '2026-02-09 12:52:50', 0);
+INSERT INTO `operation_log` VALUES (484, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:53:27', '2026-02-09 12:53:27', 0);
+INSERT INTO `operation_log` VALUES (485, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:53:34', '2026-02-09 12:53:34', 0);
+INSERT INTO `operation_log` VALUES (486, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:53:34', '2026-02-09 12:53:34', 0);
+INSERT INTO `operation_log` VALUES (487, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.2.11', 1, NULL, 15, '2026-02-09 12:53:34', '2026-02-09 12:53:34', 0);
+INSERT INTO `operation_log` VALUES (488, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:53:34', '2026-02-09 12:53:34', 0);
+INSERT INTO `operation_log` VALUES (489, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/categories/by-type', '[2]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (490, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/categories/by-type', '[1]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (491, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/accounts', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (492, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (493, 1, NULL, 3, '财务管理', '财务管理查询', 'POST', '/api/front/finance/records/page', '[1, 10, FinanceRecordQueryDTO(accountId=null, categoryId=null, recordType=null, startDate=null, endDate=null)]', '192.168.2.11', 1, NULL, 9, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (494, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 2]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:53:42', '2026-02-09 12:53:42', 0);
+INSERT INTO `operation_log` VALUES (495, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:53:50', '2026-02-09 12:53:50', 0);
+INSERT INTO `operation_log` VALUES (496, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 7, '2026-02-09 12:54:11', '2026-02-09 12:54:11', 0);
+INSERT INTO `operation_log` VALUES (497, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (498, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (499, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (500, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (501, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (502, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (503, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (504, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (505, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (506, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (507, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (508, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (509, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (510, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (511, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (512, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (513, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (514, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (515, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (516, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (517, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (518, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (519, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (520, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (521, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (522, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (523, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (524, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (525, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (526, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (527, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:12', '2026-02-09 12:54:12', 0);
+INSERT INTO `operation_log` VALUES (528, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:19', '2026-02-09 12:54:19', 0);
+INSERT INTO `operation_log` VALUES (529, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:19', '2026-02-09 12:54:19', 0);
+INSERT INTO `operation_log` VALUES (530, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:20', '2026-02-09 12:54:20', 0);
+INSERT INTO `operation_log` VALUES (531, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (532, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (533, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (534, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (535, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (536, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (537, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (538, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (539, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (540, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (541, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (542, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (543, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (544, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (545, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (546, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (547, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (548, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (549, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:31', '2026-02-09 12:54:31', 0);
+INSERT INTO `operation_log` VALUES (550, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (551, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (552, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (553, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (554, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (555, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (556, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (557, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (558, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (559, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (560, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (561, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 1, '2026-02-09 12:54:32', '2026-02-09 12:54:32', 0);
+INSERT INTO `operation_log` VALUES (562, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:54:50', '2026-02-09 12:54:50', 0);
+INSERT INTO `operation_log` VALUES (563, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:55:20', '2026-02-09 12:55:20', 0);
+INSERT INTO `operation_log` VALUES (564, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 12:55:50', '2026-02-09 12:55:50', 0);
+INSERT INTO `operation_log` VALUES (565, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 12:56:51', '2026-02-09 12:56:51', 0);
+INSERT INTO `operation_log` VALUES (566, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 12:57:52', '2026-02-09 12:57:52', 0);
+INSERT INTO `operation_log` VALUES (567, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:58:53', '2026-02-09 12:58:53', 0);
+INSERT INTO `operation_log` VALUES (568, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 12:59:54', '2026-02-09 12:59:54', 0);
+INSERT INTO `operation_log` VALUES (569, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:34:11', '2026-02-09 13:34:11', 0);
+INSERT INTO `operation_log` VALUES (570, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (571, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (572, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (573, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (574, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (575, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (576, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (577, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (578, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (579, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (580, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (581, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (582, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (583, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (584, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (585, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (586, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (587, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (588, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (589, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (590, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (591, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (592, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (593, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 18, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (594, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (595, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (596, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (597, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:34:59', '2026-02-09 13:34:59', 0);
+INSERT INTO `operation_log` VALUES (598, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:01', '2026-02-09 13:35:01', 0);
+INSERT INTO `operation_log` VALUES (599, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:01', '2026-02-09 13:35:01', 0);
+INSERT INTO `operation_log` VALUES (600, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (601, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (602, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (603, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (604, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (605, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (606, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (607, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (608, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (609, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (610, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (611, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (612, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (613, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (614, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (615, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (616, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (617, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (618, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (619, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (620, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (621, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (622, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (623, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (624, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (625, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (626, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (627, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:04', '2026-02-09 13:35:04', 0);
+INSERT INTO `operation_log` VALUES (628, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (629, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (630, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (631, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (632, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (633, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (634, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (635, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (636, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (637, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (638, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (639, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (640, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (641, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (642, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (643, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (644, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (645, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (646, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (647, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (648, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (649, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (650, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (651, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (652, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (653, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (654, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (655, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (656, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (657, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (658, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:35:06', '2026-02-09 13:35:06', 0);
+INSERT INTO `operation_log` VALUES (659, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:35:17', '2026-02-09 13:35:17', 0);
+INSERT INTO `operation_log` VALUES (660, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:35:47', '2026-02-09 13:35:47', 0);
+INSERT INTO `operation_log` VALUES (661, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:36:17', '2026-02-09 13:36:17', 0);
+INSERT INTO `operation_log` VALUES (662, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 97, '2026-02-09 13:36:38', '2026-02-09 13:36:38', 0);
+INSERT INTO `operation_log` VALUES (663, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:36:47', '2026-02-09 13:36:47', 0);
+INSERT INTO `operation_log` VALUES (664, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 15, '2026-02-09 13:36:50', '2026-02-09 13:36:50', 0);
+INSERT INTO `operation_log` VALUES (665, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:37:17', '2026-02-09 13:37:17', 0);
+INSERT INTO `operation_log` VALUES (666, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:37:47', '2026-02-09 13:37:47', 0);
+INSERT INTO `operation_log` VALUES (667, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:38:17', '2026-02-09 13:38:17', 0);
+INSERT INTO `operation_log` VALUES (668, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:39:18', '2026-02-09 13:39:18', 0);
+INSERT INTO `operation_log` VALUES (669, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:40:18', '2026-02-09 13:40:18', 0);
+INSERT INTO `operation_log` VALUES (670, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:02', '2026-02-09 13:46:02', 0);
+INSERT INTO `operation_log` VALUES (671, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:03', '2026-02-09 13:46:03', 0);
+INSERT INTO `operation_log` VALUES (672, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:46:03', '2026-02-09 13:46:03', 0);
+INSERT INTO `operation_log` VALUES (673, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:43', '2026-02-09 13:46:43', 0);
+INSERT INTO `operation_log` VALUES (674, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 13, '2026-02-09 13:46:43', '2026-02-09 13:46:43', 0);
+INSERT INTO `operation_log` VALUES (675, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (676, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (677, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (678, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (679, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (680, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (681, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (682, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (683, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (684, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (685, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (686, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (687, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (688, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (689, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (690, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (691, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (692, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (693, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (694, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 13, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (695, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 20, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (696, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (697, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (698, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 21, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (699, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (700, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (701, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (702, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:53', '2026-02-09 13:46:53', 0);
+INSERT INTO `operation_log` VALUES (703, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (704, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (705, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (706, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (707, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (708, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (709, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (710, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (711, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (712, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (713, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (714, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (715, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (716, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (717, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (718, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (719, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (720, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:56', '2026-02-09 13:46:56', 0);
+INSERT INTO `operation_log` VALUES (721, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (722, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (723, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (724, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (725, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (726, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (727, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (728, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (729, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (730, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (731, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (732, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (733, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:46:57', '2026-02-09 13:46:57', 0);
+INSERT INTO `operation_log` VALUES (734, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:47:13', '2026-02-09 13:47:13', 0);
+INSERT INTO `operation_log` VALUES (735, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:47:42', '2026-02-09 13:47:42', 0);
+INSERT INTO `operation_log` VALUES (736, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:47:43', '2026-02-09 13:47:43', 0);
+INSERT INTO `operation_log` VALUES (737, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:47:55', '2026-02-09 13:47:55', 0);
+INSERT INTO `operation_log` VALUES (738, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:11', '2026-02-09 13:48:11', 0);
+INSERT INTO `operation_log` VALUES (739, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:48:13', '2026-02-09 13:48:13', 0);
+INSERT INTO `operation_log` VALUES (740, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:43', '2026-02-09 13:48:43', 0);
+INSERT INTO `operation_log` VALUES (741, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (742, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (743, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 25, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (744, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 25, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (745, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (746, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 26, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (747, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (748, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (749, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (750, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (751, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (752, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (753, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (754, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (755, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 13, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (756, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:48:58', '2026-02-09 13:48:58', 0);
+INSERT INTO `operation_log` VALUES (757, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (758, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (759, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (760, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (761, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (762, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (763, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (764, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (765, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (766, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (767, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (768, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (769, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (770, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (771, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (772, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (773, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (774, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (775, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (776, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (777, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (778, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (779, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (780, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (781, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (782, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (783, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (784, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (785, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (786, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (787, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (788, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (789, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (790, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (791, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (792, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (793, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (794, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (795, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (796, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (797, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (798, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (799, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:48:59', '2026-02-09 13:48:59', 0);
+INSERT INTO `operation_log` VALUES (800, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:01', '2026-02-09 13:49:01', 0);
+INSERT INTO `operation_log` VALUES (801, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:01', '2026-02-09 13:49:01', 0);
+INSERT INTO `operation_log` VALUES (802, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:49:13', '2026-02-09 13:49:13', 0);
+INSERT INTO `operation_log` VALUES (803, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (804, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (805, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 16, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (806, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (807, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (808, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:49:36', '2026-02-09 13:49:36', 0);
+INSERT INTO `operation_log` VALUES (809, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (810, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (811, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (812, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (813, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (814, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (815, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (816, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (817, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (818, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (819, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (820, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (821, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (822, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (823, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (824, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (825, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (826, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (827, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (828, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (829, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (830, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (831, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (832, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (833, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:49:37', '2026-02-09 13:49:37', 0);
+INSERT INTO `operation_log` VALUES (834, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:49:43', '2026-02-09 13:49:43', 0);
+INSERT INTO `operation_log` VALUES (835, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:50:13', '2026-02-09 13:50:13', 0);
+INSERT INTO `operation_log` VALUES (836, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:50:43', '2026-02-09 13:50:43', 0);
+INSERT INTO `operation_log` VALUES (837, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:51:13', '2026-02-09 13:51:13', 0);
+INSERT INTO `operation_log` VALUES (838, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 115, '2026-02-09 13:51:33', '2026-02-09 13:51:33', 0);
+INSERT INTO `operation_log` VALUES (839, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:52:14', '2026-02-09 13:52:14', 0);
+INSERT INTO `operation_log` VALUES (840, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:45', '2026-02-09 13:52:45', 0);
+INSERT INTO `operation_log` VALUES (841, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (842, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (843, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (844, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (845, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (846, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (847, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (848, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (849, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (850, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (851, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (852, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (853, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (854, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (855, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (856, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (857, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (858, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (859, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (860, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (861, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (862, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (863, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (864, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (865, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (866, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (867, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (868, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:46', '2026-02-09 13:52:46', 0);
+INSERT INTO `operation_log` VALUES (869, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (870, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (871, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (872, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (873, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (874, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (875, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (876, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (877, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (878, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (879, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (880, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (881, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (882, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (883, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (884, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (885, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (886, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (887, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (888, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (889, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (890, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (891, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (892, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (893, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (894, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (895, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (896, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (897, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (898, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (899, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:52:48', '2026-02-09 13:52:48', 0);
+INSERT INTO `operation_log` VALUES (900, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 10, '2026-02-09 13:52:50', '2026-02-09 13:52:50', 0);
+INSERT INTO `operation_log` VALUES (901, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 16, '2026-02-09 13:53:14', '2026-02-09 13:53:14', 0);
+INSERT INTO `operation_log` VALUES (902, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 9, '2026-02-09 13:53:14', '2026-02-09 13:53:14', 0);
+INSERT INTO `operation_log` VALUES (903, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 7, '2026-02-09 13:53:15', '2026-02-09 13:53:15', 0);
+INSERT INTO `operation_log` VALUES (904, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:43', '2026-02-09 13:53:43', 0);
+INSERT INTO `operation_log` VALUES (905, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:46', '2026-02-09 13:53:46', 0);
+INSERT INTO `operation_log` VALUES (906, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 176, '2026-02-09 13:53:52', '2026-02-09 13:53:52', 0);
+INSERT INTO `operation_log` VALUES (907, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 21, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (908, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 21, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (909, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 17, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (910, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 20, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (911, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 21, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (912, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 24, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (913, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (914, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (915, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (916, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (917, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (918, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (919, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (920, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (921, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (922, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (923, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (924, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (925, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (926, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (927, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (928, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (929, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (930, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (931, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (932, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (933, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (934, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:53', '2026-02-09 13:53:53', 0);
+INSERT INTO `operation_log` VALUES (935, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (936, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (937, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (938, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (939, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (940, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (941, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (942, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 16, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (943, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (944, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (945, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (946, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (947, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (948, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (949, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (950, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (951, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (952, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (953, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (954, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (955, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (956, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (957, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (958, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (959, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (960, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (961, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (962, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (963, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (964, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (965, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:53:54', '2026-02-09 13:53:54', 0);
+INSERT INTO `operation_log` VALUES (966, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 5, '2026-02-09 13:53:56', '2026-02-09 13:53:56', 0);
+INSERT INTO `operation_log` VALUES (967, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:13', '2026-02-09 13:54:13', 0);
+INSERT INTO `operation_log` VALUES (968, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:16', '2026-02-09 13:54:16', 0);
+INSERT INTO `operation_log` VALUES (969, 1, NULL, 3, '日程管理', '日程管理新增', 'POST', '/api/front/schedule', '[ScheduleDTO(id=null, title=测试拖拽日程, content=, startTime=2026-02-09T13:54:27, endTime=2026-02-14T13:54:29, location=, reminder=0)]', '192.168.2.11', 1, NULL, 38, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (970, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-02]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (971, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-01]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (972, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-05]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (973, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-03]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (974, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-04]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (975, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 24, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (976, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-06]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (977, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-08]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (978, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (979, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (980, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-11]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (981, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-07]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (982, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (983, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-13]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (984, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-15]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (985, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-14]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (986, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-16]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (987, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-17]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (988, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-18]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (989, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-19]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (990, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-20]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (991, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (992, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (993, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (994, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-21]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (995, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (996, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (997, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (998, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-28]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (999, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-29]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (1000, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-30]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (1001, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-01-31]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:34', '2026-02-09 13:54:34', 0);
+INSERT INTO `operation_log` VALUES (1002, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1003, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1004, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1005, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1006, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1007, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1008, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1009, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 15, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1010, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1011, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1012, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1013, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1014, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1015, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1016, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1017, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1018, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1019, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1020, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1021, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1022, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1023, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1024, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1025, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1026, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1027, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1028, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1029, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:37', '2026-02-09 13:54:37', 0);
+INSERT INTO `operation_log` VALUES (1030, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1031, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1032, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1033, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1034, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1035, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1036, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1037, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1038, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1039, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1040, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1041, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1042, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1043, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1044, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1045, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1046, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1047, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1048, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1049, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1050, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1051, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1052, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1053, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1054, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1055, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1056, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1057, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:54:38', '2026-02-09 13:54:38', 0);
+INSERT INTO `operation_log` VALUES (1058, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=null, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 5, '2026-02-09 13:54:42', '2026-02-09 13:54:42', 0);
+INSERT INTO `operation_log` VALUES (1059, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:54:43', '2026-02-09 13:54:43', 0);
+INSERT INTO `operation_log` VALUES (1060, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:54:46', '2026-02-09 13:54:46', 0);
+INSERT INTO `operation_log` VALUES (1061, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:55:14', '2026-02-09 13:55:14', 0);
+INSERT INTO `operation_log` VALUES (1062, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:55:16', '2026-02-09 13:55:16', 0);
+INSERT INTO `operation_log` VALUES (1063, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 14005, '2026-02-09 13:56:08', '2026-02-09 13:56:08', 0);
+INSERT INTO `operation_log` VALUES (1064, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 14006, '2026-02-09 13:56:08', '2026-02-09 13:56:08', 0);
+INSERT INTO `operation_log` VALUES (1065, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:56:15', '2026-02-09 13:56:15', 0);
+INSERT INTO `operation_log` VALUES (1066, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1067, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1068, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1069, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1070, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1071, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1072, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1073, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 0, '无权访问该日程', 178031, '2026-02-09 13:58:33', '2026-02-09 13:58:33', 0);
+INSERT INTO `operation_log` VALUES (1074, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:58:44', '2026-02-09 13:58:44', 0);
+INSERT INTO `operation_log` VALUES (1075, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:58:59', '2026-02-09 13:58:59', 0);
+INSERT INTO `operation_log` VALUES (1076, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:30', '2026-02-09 13:59:30', 0);
+INSERT INTO `operation_log` VALUES (1077, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=4, title=日程和任务的区别是什么, content=我也不知道, scheduleDate=null, startTime=03:04, endTime=15:59:44, location=, reminder=0)]', '192.168.2.11', 1, NULL, 28880, '2026-02-09 13:59:30', '2026-02-09 13:59:30', 0);
+INSERT INTO `operation_log` VALUES (1078, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:43', '2026-02-09 13:59:43', 0);
+INSERT INTO `operation_log` VALUES (1079, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=null, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 15, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1080, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 17, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1081, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 18, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1082, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 18, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1083, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 19, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1084, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 17, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1085, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 22, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1086, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1087, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1088, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1089, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1090, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1091, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 11, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1092, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1093, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1094, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1095, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1096, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1097, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1098, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1099, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1100, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1101, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1102, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1103, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1104, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1105, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1106, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1107, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:46', '2026-02-09 13:59:46', 0);
+INSERT INTO `operation_log` VALUES (1108, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:49', '2026-02-09 13:59:49', 0);
+INSERT INTO `operation_log` VALUES (1109, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 155, '2026-02-09 13:59:49', '2026-02-09 13:59:49', 0);
+INSERT INTO `operation_log` VALUES (1110, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1111, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1112, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1113, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1114, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1115, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1116, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1117, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1118, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1119, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1120, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1121, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1122, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1123, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1124, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1125, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1126, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1127, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1128, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1129, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1130, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1131, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1132, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1133, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1134, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1135, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1136, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1137, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:50', '2026-02-09 13:59:50', 0);
+INSERT INTO `operation_log` VALUES (1138, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=null, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 14, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1139, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 7, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1140, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1141, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1142, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 8, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1143, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 9, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1144, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 10, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1145, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1146, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 6, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1147, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1148, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1149, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1150, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1151, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1152, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1153, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1154, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1155, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1156, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1157, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1158, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1159, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1160, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1161, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 4, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1162, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1163, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 5, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1164, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:52', '2026-02-09 13:59:52', 0);
+INSERT INTO `operation_log` VALUES (1165, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:53', '2026-02-09 13:59:53', 0);
+INSERT INTO `operation_log` VALUES (1166, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 13:59:53', '2026-02-09 13:59:53', 0);
+INSERT INTO `operation_log` VALUES (1167, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1168, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1169, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1170, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1171, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1172, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1173, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 9, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1174, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1175, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1176, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1177, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1178, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1179, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1180, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1181, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1182, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1183, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1184, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:13', '2026-02-09 14:00:13', 0);
+INSERT INTO `operation_log` VALUES (1185, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1186, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1187, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1188, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1189, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1190, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1191, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1192, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1193, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1194, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:14', '2026-02-09 14:00:14', 0);
+INSERT INTO `operation_log` VALUES (1195, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:19', '2026-02-09 14:00:19', 0);
+INSERT INTO `operation_log` VALUES (1196, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=null, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 13, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1197, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1198, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1199, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1200, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1201, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1202, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1203, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1204, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1205, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 10, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1206, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1207, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1208, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1209, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1210, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1211, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1212, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1213, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1214, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1215, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1216, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1217, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1218, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1219, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1220, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1221, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1222, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1223, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1224, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 0, '2026-02-09 14:00:25', '2026-02-09 14:00:25', 0);
+INSERT INTO `operation_log` VALUES (1225, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:00:49', '2026-02-09 14:00:49', 0);
+INSERT INTO `operation_log` VALUES (1226, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=null, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 11, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1227, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1228, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1229, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1230, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1231, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1232, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1233, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1234, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1235, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1236, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1237, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1238, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1239, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1240, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:05', '2026-02-09 14:01:05', 0);
+INSERT INTO `operation_log` VALUES (1241, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1242, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1243, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1244, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1245, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1246, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1247, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1248, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1249, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1250, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1251, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1252, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1253, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1254, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:01:06', '2026-02-09 14:01:06', 0);
+INSERT INTO `operation_log` VALUES (1255, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:01:19', '2026-02-09 14:01:19', 0);
+INSERT INTO `operation_log` VALUES (1256, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:01:49', '2026-02-09 14:01:49', 0);
+INSERT INTO `operation_log` VALUES (1257, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:02:19', '2026-02-09 14:02:19', 0);
+INSERT INTO `operation_log` VALUES (1258, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:02:49', '2026-02-09 14:02:49', 0);
+INSERT INTO `operation_log` VALUES (1259, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 18, '2026-02-09 14:03:15', '2026-02-09 14:03:15', 0);
+INSERT INTO `operation_log` VALUES (1260, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 24, '2026-02-09 14:03:18', '2026-02-09 14:03:18', 0);
+INSERT INTO `operation_log` VALUES (1261, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:03:19', '2026-02-09 14:03:19', 0);
+INSERT INTO `operation_log` VALUES (1262, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 19, '2026-02-09 14:03:21', '2026-02-09 14:03:21', 0);
+INSERT INTO `operation_log` VALUES (1263, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 12, '2026-02-09 14:03:36', '2026-02-09 14:03:36', 0);
+INSERT INTO `operation_log` VALUES (1264, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 12, '2026-02-09 14:03:40', '2026-02-09 14:03:40', 0);
+INSERT INTO `operation_log` VALUES (1265, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 23, '2026-02-09 14:03:43', '2026-02-09 14:03:43', 0);
+INSERT INTO `operation_log` VALUES (1266, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:04:18', '2026-02-09 14:04:18', 0);
+INSERT INTO `operation_log` VALUES (1267, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:05:03', '2026-02-09 14:05:03', 0);
+INSERT INTO `operation_log` VALUES (1268, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1269, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1270, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1271, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 9, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1272, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1273, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 15, '2026-02-09 14:05:05', '2026-02-09 14:05:05', 0);
+INSERT INTO `operation_log` VALUES (1274, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1275, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1276, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1277, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1278, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1279, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1280, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1281, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1282, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1283, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1284, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1285, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1286, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1287, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1288, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1289, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1290, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1291, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1292, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1293, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1294, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1295, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:06', '2026-02-09 14:05:06', 0);
+INSERT INTO `operation_log` VALUES (1296, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=2026-02-10, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 10, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1297, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-01]', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1298, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-03]', '192.168.2.11', 1, NULL, 0, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1299, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-02]', '192.168.2.11', 1, NULL, 0, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1300, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-04]', '192.168.2.11', 1, NULL, 0, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1301, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-05]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1302, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-06]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1303, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-12]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1304, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-09]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1305, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-07]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1306, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-08]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1307, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-11]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1308, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-10]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1309, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-18]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1310, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-14]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1311, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-15]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1312, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-16]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1313, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-17]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1314, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-13]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:07', '2026-02-09 14:05:07', 0);
+INSERT INTO `operation_log` VALUES (1315, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-20]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1316, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-19]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1317, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-22]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1318, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-24]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1319, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-23]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1320, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-21]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1321, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-25]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1322, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-26]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1323, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-27]', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1324, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-02-28]', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:05:08', '2026-02-09 14:05:08', 0);
+INSERT INTO `operation_log` VALUES (1325, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:05:19', '2026-02-09 14:05:19', 0);
+INSERT INTO `operation_log` VALUES (1326, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:05:49', '2026-02-09 14:05:49', 0);
+INSERT INTO `operation_log` VALUES (1327, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:06:50', '2026-02-09 14:06:50', 0);
+INSERT INTO `operation_log` VALUES (1328, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 13, '2026-02-09 14:07:34', '2026-02-09 14:07:34', 0);
+INSERT INTO `operation_log` VALUES (1329, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 22, '2026-02-09 14:07:36', '2026-02-09 14:07:36', 0);
+INSERT INTO `operation_log` VALUES (1330, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 22, '2026-02-09 14:07:48', '2026-02-09 14:07:48', 0);
+INSERT INTO `operation_log` VALUES (1331, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:07:51', '2026-02-09 14:07:51', 0);
+INSERT INTO `operation_log` VALUES (1332, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 19, '2026-02-09 14:08:04', '2026-02-09 14:08:04', 0);
+INSERT INTO `operation_log` VALUES (1333, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:08:52', '2026-02-09 14:08:52', 0);
+INSERT INTO `operation_log` VALUES (1334, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:09:53', '2026-02-09 14:09:53', 0);
+INSERT INTO `operation_log` VALUES (1335, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:10:54', '2026-02-09 14:10:54', 0);
+INSERT INTO `operation_log` VALUES (1336, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:12:38', '2026-02-09 14:12:38', 0);
+INSERT INTO `operation_log` VALUES (1337, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:12:39', '2026-02-09 14:12:39', 0);
+INSERT INTO `operation_log` VALUES (1338, 1, NULL, 3, '日程管理', '日程管理查询', 'POST', '/api/front/schedule/list', '[1, 10, ScheduleQueryDTO(title=, userId=null, scheduleDateBegin=null, scheduleDateEnd=null, reminder=null)]', '192.168.2.11', 1, NULL, 16, '2026-02-09 14:12:39', '2026-02-09 14:12:39', 0);
+INSERT INTO `operation_log` VALUES (1339, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:18:12', '2026-02-09 14:18:12', 0);
+INSERT INTO `operation_log` VALUES (1340, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 2, '2026-02-09 14:19:12', '2026-02-09 14:19:12', 0);
+INSERT INTO `operation_log` VALUES (1341, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:20:13', '2026-02-09 14:20:13', 0);
+INSERT INTO `operation_log` VALUES (1342, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:21:14', '2026-02-09 14:21:14', 0);
+INSERT INTO `operation_log` VALUES (1343, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:22:05', '2026-02-09 14:22:05', 0);
+INSERT INTO `operation_log` VALUES (1344, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/range', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 14, '2026-02-09 14:22:07', '2026-02-09 14:22:07', 0);
+INSERT INTO `operation_log` VALUES (1345, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:22:09', '2026-02-09 14:22:09', 0);
+INSERT INTO `operation_log` VALUES (1346, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=2026-02-10, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 25, '2026-02-09 14:22:13', '2026-02-09 14:22:13', 0);
+INSERT INTO `operation_log` VALUES (1347, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/range', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:22:13', '2026-02-09 14:22:13', 0);
+INSERT INTO `operation_log` VALUES (1348, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:22:39', '2026-02-09 14:22:39', 0);
+INSERT INTO `operation_log` VALUES (1349, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:23:09', '2026-02-09 14:23:09', 0);
+INSERT INTO `operation_log` VALUES (1350, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:23:39', '2026-02-09 14:23:39', 0);
+INSERT INTO `operation_log` VALUES (1351, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:24:09', '2026-02-09 14:24:09', 0);
+INSERT INTO `operation_log` VALUES (1352, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:24:39', '2026-02-09 14:24:39', 0);
+INSERT INTO `operation_log` VALUES (1353, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 7, '2026-02-09 14:25:09', '2026-02-09 14:25:09', 0);
+INSERT INTO `operation_log` VALUES (1354, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:25:39', '2026-02-09 14:25:39', 0);
+INSERT INTO `operation_log` VALUES (1355, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 5, '2026-02-09 14:26:09', '2026-02-09 14:26:09', 0);
+INSERT INTO `operation_log` VALUES (1356, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:26:39', '2026-02-09 14:26:39', 0);
+INSERT INTO `operation_log` VALUES (1357, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:27:09', '2026-02-09 14:27:09', 0);
+INSERT INTO `operation_log` VALUES (1358, 1, NULL, 4, '日程管理', '日程管理修改', 'PUT', '/api/front/schedule', '[UpDataScheduleDTO(id=5, title=测试拖拽日程, content=, scheduleDate=2026-02-11, startTime=13:54, endTime=13:54:02, location=, reminder=0)]', '192.168.2.11', 1, NULL, 28, '2026-02-09 14:27:24', '2026-02-09 14:27:24', 0);
+INSERT INTO `operation_log` VALUES (1359, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/range', '[2026-02-01, 2026-02-28]', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:27:25', '2026-02-09 14:27:25', 0);
+INSERT INTO `operation_log` VALUES (1360, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 4, '2026-02-09 14:27:39', '2026-02-09 14:27:39', 0);
+INSERT INTO `operation_log` VALUES (1361, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:28:09', '2026-02-09 14:28:09', 0);
+INSERT INTO `operation_log` VALUES (1362, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 1, '2026-02-09 14:28:39', '2026-02-09 14:28:39', 0);
+INSERT INTO `operation_log` VALUES (1363, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 6, '2026-02-09 14:29:18', '2026-02-09 14:29:18', 0);
+INSERT INTO `operation_log` VALUES (1364, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 8, '2026-02-09 14:30:18', '2026-02-09 14:30:18', 0);
+INSERT INTO `operation_log` VALUES (1365, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.2.11', 1, NULL, 3, '2026-02-09 14:31:18', '2026-02-09 14:31:18', 0);
+INSERT INTO `operation_log` VALUES (1366, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 23, '2026-03-02 10:33:14', '2026-03-02 10:33:14', 0);
+INSERT INTO `operation_log` VALUES (1367, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-03-02]', '192.168.10.11', 1, NULL, 21, '2026-03-02 10:33:17', '2026-03-02 10:33:17', 0);
+INSERT INTO `operation_log` VALUES (1368, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.10.11', 1, NULL, 28, '2026-03-02 10:33:17', '2026-03-02 10:33:17', 0);
+INSERT INTO `operation_log` VALUES (1369, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.10.11', 1, NULL, 86, '2026-03-02 10:33:18', '2026-03-02 10:33:18', 0);
+INSERT INTO `operation_log` VALUES (1370, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 3]', '192.168.10.11', 1, NULL, 32, '2026-03-02 10:33:18', '2026-03-02 10:33:18', 0);
+INSERT INTO `operation_log` VALUES (1371, 1, NULL, 6, '财务管理', '财务管理操作', 'GET', '/api/front/finance/records/sum-by-category', '[2, 2026-03-01, 2026-03-30]', '192.168.10.11', 1, NULL, 22, '2026-03-02 10:33:18', '2026-03-02 10:33:18', 0);
+INSERT INTO `operation_log` VALUES (1372, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.10.11', 1, NULL, 36, '2026-03-02 10:33:18', '2026-03-02 10:33:18', 0);
+INSERT INTO `operation_log` VALUES (1373, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.10.11', 1, NULL, 36, '2026-03-02 10:33:18', '2026-03-02 10:33:18', 0);
+INSERT INTO `operation_log` VALUES (1374, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.10.11', 1, NULL, 178, '2026-03-02 10:33:20', '2026-03-02 10:33:20', 0);
+INSERT INTO `operation_log` VALUES (1375, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 10:33:20', '2026-03-02 10:33:20', 0);
+INSERT INTO `operation_log` VALUES (1376, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 18, '2026-03-02 10:33:25', '2026-03-02 10:33:25', 0);
+INSERT INTO `operation_log` VALUES (1377, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.10.11', 1, NULL, 13, '2026-03-02 10:33:25', '2026-03-02 10:33:25', 0);
+INSERT INTO `operation_log` VALUES (1378, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 16, '2026-03-02 10:33:25', '2026-03-02 10:33:25', 0);
+INSERT INTO `operation_log` VALUES (1379, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 10, '2026-03-02 10:33:25', '2026-03-02 10:33:25', 0);
+INSERT INTO `operation_log` VALUES (1380, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 28, '2026-03-02 10:33:25', '2026-03-02 10:33:25', 0);
+INSERT INTO `operation_log` VALUES (1381, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1382, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1383, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 3, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1384, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 2, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1385, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 3, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1386, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 13, '2026-03-02 10:33:30', '2026-03-02 10:33:30', 0);
+INSERT INTO `operation_log` VALUES (1387, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 10:34:00', '2026-03-02 10:34:00', 0);
+INSERT INTO `operation_log` VALUES (1388, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 2, '2026-03-02 10:34:30', '2026-03-02 10:34:30', 0);
+INSERT INTO `operation_log` VALUES (1389, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 10:35:00', '2026-03-02 10:35:00', 0);
+INSERT INTO `operation_log` VALUES (1390, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 10:35:30', '2026-03-02 10:35:30', 0);
+INSERT INTO `operation_log` VALUES (1391, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 10:36:00', '2026-03-02 10:36:00', 0);
+INSERT INTO `operation_log` VALUES (1392, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 10:36:30', '2026-03-02 10:36:30', 0);
+INSERT INTO `operation_log` VALUES (1393, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 10:37:00', '2026-03-02 10:37:00', 0);
+INSERT INTO `operation_log` VALUES (1394, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 10:37:30', '2026-03-02 10:37:30', 0);
+INSERT INTO `operation_log` VALUES (1395, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 10:38:00', '2026-03-02 10:38:00', 0);
+INSERT INTO `operation_log` VALUES (1396, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 2, '2026-03-02 10:38:30', '2026-03-02 10:38:30', 0);
+INSERT INTO `operation_log` VALUES (1397, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 10:39:00', '2026-03-02 10:39:00', 0);
+INSERT INTO `operation_log` VALUES (1398, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 10:39:30', '2026-03-02 10:39:30', 0);
+INSERT INTO `operation_log` VALUES (1399, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:34:45', '2026-03-02 12:34:45', 0);
+INSERT INTO `operation_log` VALUES (1400, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:34:46', '2026-03-02 12:34:46', 0);
+INSERT INTO `operation_log` VALUES (1401, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 2, '2026-03-02 12:34:47', '2026-03-02 12:34:47', 0);
+INSERT INTO `operation_log` VALUES (1402, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 2, '2026-03-02 12:34:47', '2026-03-02 12:34:47', 0);
+INSERT INTO `operation_log` VALUES (1403, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:34:47', '2026-03-02 12:34:47', 0);
+INSERT INTO `operation_log` VALUES (1404, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.10.11', 1, NULL, 2, '2026-03-02 12:34:47', '2026-03-02 12:34:47', 0);
+INSERT INTO `operation_log` VALUES (1405, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 15, '2026-03-02 12:34:47', '2026-03-02 12:34:47', 0);
+INSERT INTO `operation_log` VALUES (1406, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 8, '2026-03-02 12:35:16', '2026-03-02 12:35:16', 0);
+INSERT INTO `operation_log` VALUES (1407, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1408, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercise-types', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1409, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/sleep/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1410, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/count-by-type', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1411, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/exercises/duration-by-date', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1412, 1, NULL, 6, '健康追踪', '健康追踪查询', 'GET', '/api/front/health/reports/summary', '[2026-03-01, 2026-03-31]', '192.168.10.11', 1, NULL, 17, '2026-03-02 12:35:30', '2026-03-02 12:35:30', 0);
+INSERT INTO `operation_log` VALUES (1413, 1, NULL, 6, '日程管理', '日程管理查询', 'GET', '/api/front/schedule/date', '[2026-03-02]', '192.168.10.11', 1, NULL, 7, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1414, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.10.11', 1, NULL, 12, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1415, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/dashboard/summary', '', '192.168.10.11', 1, NULL, 38, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1416, 1, NULL, 6, '财务管理', '财务管理查询', 'GET', '/api/front/finance/budgets', '[2026, 3]', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1417, 1, NULL, 6, '财务管理', '财务管理操作', 'GET', '/api/front/finance/records/sum-by-category', '[2, 2026-03-01, 2026-03-30]', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1418, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1419, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/folders/children', '[0]', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:35:34', '2026-03-02 12:35:34', 0);
+INSERT INTO `operation_log` VALUES (1420, 1, NULL, 6, '任务管理', '任务管理查询', 'GET', '/api/front/task/today', '', '192.168.10.11', 1, NULL, 8, '2026-03-02 12:35:36', '2026-03-02 12:35:36', 0);
+INSERT INTO `operation_log` VALUES (1421, 1, NULL, 3, '任务管理', '任务管理查询', 'POST', '/api/front/task/list', '[1, 10, TaskQueryDTO(taskName=, taskType=null, priority=null, status=null, userId=null, startTimeBegin=null, startTimeEnd=null, endTimeBegin=null, endTimeEnd=null)]', '192.168.10.11', 1, NULL, 9, '2026-03-02 12:35:37', '2026-03-02 12:35:37', 0);
+INSERT INTO `operation_log` VALUES (1422, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:36:00', '2026-03-02 12:36:00', 0);
+INSERT INTO `operation_log` VALUES (1423, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 7, '2026-03-02 12:36:30', '2026-03-02 12:36:30', 0);
+INSERT INTO `operation_log` VALUES (1424, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:37:00', '2026-03-02 12:37:00', 0);
+INSERT INTO `operation_log` VALUES (1425, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:37:30', '2026-03-02 12:37:30', 0);
+INSERT INTO `operation_log` VALUES (1426, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 8, '2026-03-02 12:38:00', '2026-03-02 12:38:00', 0);
+INSERT INTO `operation_log` VALUES (1427, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:38:30', '2026-03-02 12:38:30', 0);
+INSERT INTO `operation_log` VALUES (1428, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:39:00', '2026-03-02 12:39:00', 0);
+INSERT INTO `operation_log` VALUES (1429, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:40:01', '2026-03-02 12:40:01', 0);
+INSERT INTO `operation_log` VALUES (1430, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:41:02', '2026-03-02 12:41:02', 0);
+INSERT INTO `operation_log` VALUES (1431, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:41:42', '2026-03-02 12:41:42', 0);
+INSERT INTO `operation_log` VALUES (1432, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:42:00', '2026-03-02 12:42:00', 0);
+INSERT INTO `operation_log` VALUES (1433, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 12:42:30', '2026-03-02 12:42:30', 0);
+INSERT INTO `operation_log` VALUES (1434, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:43:00', '2026-03-02 12:43:00', 0);
+INSERT INTO `operation_log` VALUES (1435, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 12:44:01', '2026-03-02 12:44:01', 0);
+INSERT INTO `operation_log` VALUES (1436, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 12:45:02', '2026-03-02 12:45:02', 0);
+INSERT INTO `operation_log` VALUES (1437, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:46:03', '2026-03-02 12:46:03', 0);
+INSERT INTO `operation_log` VALUES (1438, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:47:04', '2026-03-02 12:47:04', 0);
+INSERT INTO `operation_log` VALUES (1439, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:48:05', '2026-03-02 12:48:05', 0);
+INSERT INTO `operation_log` VALUES (1440, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 11, '2026-03-02 12:49:06', '2026-03-02 12:49:06', 0);
+INSERT INTO `operation_log` VALUES (1441, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 8, '2026-03-02 12:50:07', '2026-03-02 12:50:07', 0);
+INSERT INTO `operation_log` VALUES (1442, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:51:08', '2026-03-02 12:51:08', 0);
+INSERT INTO `operation_log` VALUES (1443, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:52:09', '2026-03-02 12:52:09', 0);
+INSERT INTO `operation_log` VALUES (1444, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:53:10', '2026-03-02 12:53:10', 0);
+INSERT INTO `operation_log` VALUES (1445, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 1, '2026-03-02 12:54:11', '2026-03-02 12:54:11', 0);
+INSERT INTO `operation_log` VALUES (1446, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 2, '2026-03-02 12:55:12', '2026-03-02 12:55:12', 0);
+INSERT INTO `operation_log` VALUES (1447, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 7, '2026-03-02 12:56:13', '2026-03-02 12:56:13', 0);
+INSERT INTO `operation_log` VALUES (1448, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:57:14', '2026-03-02 12:57:14', 0);
+INSERT INTO `operation_log` VALUES (1449, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 12:58:15', '2026-03-02 12:58:15', 0);
+INSERT INTO `operation_log` VALUES (1450, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 12:59:16', '2026-03-02 12:59:16', 0);
+INSERT INTO `operation_log` VALUES (1451, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:00:17', '2026-03-02 13:00:17', 0);
+INSERT INTO `operation_log` VALUES (1452, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:01:18', '2026-03-02 13:01:18', 0);
+INSERT INTO `operation_log` VALUES (1453, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 13:02:19', '2026-03-02 13:02:19', 0);
+INSERT INTO `operation_log` VALUES (1454, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 12, '2026-03-02 13:03:20', '2026-03-02 13:03:20', 0);
+INSERT INTO `operation_log` VALUES (1455, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 13:04:21', '2026-03-02 13:04:21', 0);
+INSERT INTO `operation_log` VALUES (1456, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 13, '2026-03-02 13:05:22', '2026-03-02 13:05:22', 0);
+INSERT INTO `operation_log` VALUES (1457, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 5, '2026-03-02 13:06:23', '2026-03-02 13:06:23', 0);
+INSERT INTO `operation_log` VALUES (1458, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:07:24', '2026-03-02 13:07:24', 0);
+INSERT INTO `operation_log` VALUES (1459, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 13:08:25', '2026-03-02 13:08:25', 0);
+INSERT INTO `operation_log` VALUES (1460, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 13:09:26', '2026-03-02 13:09:26', 0);
+INSERT INTO `operation_log` VALUES (1461, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 13:10:27', '2026-03-02 13:10:27', 0);
+INSERT INTO `operation_log` VALUES (1462, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:11:28', '2026-03-02 13:11:28', 0);
+INSERT INTO `operation_log` VALUES (1463, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 13:12:29', '2026-03-02 13:12:29', 0);
+INSERT INTO `operation_log` VALUES (1464, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 13:13:29', '2026-03-02 13:13:29', 0);
+INSERT INTO `operation_log` VALUES (1465, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 4, '2026-03-02 13:14:29', '2026-03-02 13:14:29', 0);
+INSERT INTO `operation_log` VALUES (1466, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 6, '2026-03-02 13:15:29', '2026-03-02 13:15:29', 0);
+INSERT INTO `operation_log` VALUES (1467, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:16:29', '2026-03-02 13:16:29', 0);
+INSERT INTO `operation_log` VALUES (1468, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 13, '2026-03-02 13:17:29', '2026-03-02 13:17:29', 0);
+INSERT INTO `operation_log` VALUES (1469, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 9, '2026-03-02 13:18:29', '2026-03-02 13:18:29', 0);
+INSERT INTO `operation_log` VALUES (1470, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 3, '2026-03-02 13:19:29', '2026-03-02 13:19:29', 0);
+INSERT INTO `operation_log` VALUES (1471, 1, NULL, 6, '系统', '系统查询', 'GET', '/api/front/notifications/unread-count', '', '192.168.10.11', 1, NULL, 7, '2026-03-02 13:20:29', '2026-03-02 13:20:29', 0);
+
+-- ----------------------------
+-- Table structure for schedule
+-- ----------------------------
+DROP TABLE IF EXISTS `schedule`;
+CREATE TABLE `schedule`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '日程ID',
+  `title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '日程标题',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '日程内容',
+  `location` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '地点',
+  `reminder` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否提醒：0-否，1-是',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  `start_time` datetime NOT NULL COMMENT '开始时间',
+  `end_time` datetime NOT NULL COMMENT '结束时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_start_time`(`start_time` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '日程表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of schedule
+-- ----------------------------
+INSERT INTO `schedule` VALUES (4, '日程和任务的区别是什么', '我也不知道', '', 0, 1, '2026-01-26 11:04:19', '2026-02-09 13:59:30', 0, '2026-01-26 03:04:16', '2026-01-28 16:00:00');
+INSERT INTO `schedule` VALUES (5, '测试拖拽日程', '', '', 0, 1, '2026-02-09 13:54:34', '2026-02-09 14:27:24', 0, '2026-02-09 13:54:27', '2026-02-14 13:54:29');
+
+-- ----------------------------
+-- Table structure for sys_file
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_file`;
+CREATE TABLE `sys_file`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `original_filename` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '原始文件名',
+  `storage_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '存储路径（相对路径）',
+  `file_size` bigint NOT NULL COMMENT '文件大小（字节）',
+  `mime_type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'MIME类型',
+  `file_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '文件类型：IMAGE, DOCUMENT, OTHER',
+  `biz_module` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT 'ASSET_LIB' COMMENT '业务模块：ASSET_LIB(资产库), KB_NOTE(知识库笔记), TASK(任务), FINANCE(财务), AI_KNOWLEDGE(大模型知识库), ...',
+  `biz_id` bigint NULL DEFAULT NULL COMMENT '关联业务ID（如任务ID、笔记ID等，知识库文件可为空）',
+  `thumbnail_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '缩略图路径（仅图片）',
+  `url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '访问URL',
+  `thumbnail_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '缩略图URL（仅图片）',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_file_type`(`file_type` ASC) USING BTREE,
+  INDEX `idx_create_time`(`create_time` ASC) USING BTREE,
+  INDEX `idx_biz_module`(`biz_module` ASC) USING BTREE,
+  INDEX `idx_user_biz_module`(`user_id` ASC, `biz_module` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 36 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文件表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_file
+-- ----------------------------
+INSERT INTO `sys_file` VALUES (28, 1, 'image.png', '2026/02/05/cb94afe76861490195254d32fef60176.png', 203092, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/05/cb94afe76861490195254d32fef60176_thumb.png', '/api/files/2026/02/05/cb94afe76861490195254d32fef60176.png', '/api/files/2026/02/05/cb94afe76861490195254d32fef60176_thumb.png', '2026-02-05 14:17:56', '2026-02-05 14:56:59', 0);
+INSERT INTO `sys_file` VALUES (29, 1, 'image.png', '2026/02/05/62d7da98938548529e6ed9801b1f784f.png', 203092, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/05/62d7da98938548529e6ed9801b1f784f_thumb.png', '/api/files/2026/02/05/62d7da98938548529e6ed9801b1f784f.png', '/api/files/2026/02/05/62d7da98938548529e6ed9801b1f784f_thumb.png', '2026-02-05 14:18:02', '2026-02-05 14:57:08', 0);
+INSERT INTO `sys_file` VALUES (30, 1, 'image.png', '2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9.png', 203092, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9_thumb.png', '/api/files/2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9.png', '/api/files/2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9_thumb.png', '2026-02-05 14:18:19', '2026-02-05 14:57:13', 0);
+INSERT INTO `sys_file` VALUES (31, 1, 'image.png', '2026/02/05/bf25a3ad710b46c6980ca28dbde425de.png', 203092, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/05/bf25a3ad710b46c6980ca28dbde425de_thumb.png', '/api/files/2026/02/05/bf25a3ad710b46c6980ca28dbde425de.png', '/api/files/2026/02/05/bf25a3ad710b46c6980ca28dbde425de_thumb.png', '2026-02-05 14:24:13', '2026-02-05 14:57:18', 0);
+INSERT INTO `sys_file` VALUES (32, 1, '2023-9.docx', '2026/02/05/cad61e9e47684e8e9363418945a233e3.docx', 41577, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'DOCUMENT', 'ASSET_LIB', NULL, NULL, '/api/files/2026/02/05/cad61e9e47684e8e9363418945a233e3.docx', NULL, '2026-02-05 15:18:46', NULL, 0);
+INSERT INTO `sys_file` VALUES (33, 1, 'image.png', '2026/02/08/471bfaf541de40ad89d692f6afd64ca3.png', 48282, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png', '/api/files/2026/02/08/471bfaf541de40ad89d692f6afd64ca3.png', '/api/files/thumbnail/2026/02/08/471bfaf541de40ad89d692f6afd64ca3_thumb.png', '2026-02-08 18:04:15', NULL, 0);
+INSERT INTO `sys_file` VALUES (34, 1, 'image.png', '2026/02/08/8512439c10ec4b34a5a089d78c54433c.png', 45540, 'image/png', 'IMAGE', 'ASSET_LIB', NULL, '2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png', '/api/files/2026/02/08/8512439c10ec4b34a5a089d78c54433c.png', '/api/files/thumbnail/2026/02/08/8512439c10ec4b34a5a089d78c54433c_thumb.png', '2026-02-08 18:05:31', NULL, 0);
+INSERT INTO `sys_file` VALUES (35, 1, 'image.png', '2026/02/08/d97118a42d6b4df7a7391826c46bfcc0.png', 84110, 'image/png', 'IMAGE', 'KB_NOTE', 7, '2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png', '/api/files/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0.png', '/api/files/thumbnail/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0_thumb.png', '2026-02-08 18:08:41', NULL, 0);
+
+-- ----------------------------
+-- Table structure for sys_folder
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_folder`;
+CREATE TABLE `sys_folder`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '文件夹ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `parent_id` bigint NOT NULL DEFAULT 0 COMMENT '父文件夹ID（0表示根）',
+  `name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '文件夹名称',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序（同级）',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_parent`(`user_id` ASC, `parent_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '知识库文件夹表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_folder
+-- ----------------------------
+INSERT INTO `sys_folder` VALUES (1, 1, 0, '一级目录', 0, '2026-01-22 14:39:59', '2026-02-03 12:28:33', 1);
+INSERT INTO `sys_folder` VALUES (2, 1, 0, '一级目录222', 0, '2026-01-22 14:41:33', '2026-02-03 12:28:20', 1);
+INSERT INTO `sys_folder` VALUES (3, 1, 1, '二级目录111', 0, '2026-01-22 14:41:46', '2026-02-03 12:28:30', 1);
+INSERT INTO `sys_folder` VALUES (4, 1, 2, '你好', 0, '2026-01-22 17:33:44', '2026-02-03 12:28:05', 1);
+INSERT INTO `sys_folder` VALUES (5, 1, 2, '学习', 0, '2026-01-29 18:19:53', '2026-02-03 12:28:10', 1);
+INSERT INTO `sys_folder` VALUES (6, 1, 0, '开发异常积累', 0, '2026-02-02 14:44:42', NULL, 0);
+INSERT INTO `sys_folder` VALUES (7, 1, 0, '学习积累', 0, '2026-02-03 12:29:51', NULL, 0);
+INSERT INTO `sys_folder` VALUES (8, 1, 0, '测试', 0, '2026-02-04 10:59:52', NULL, 0);
+INSERT INTO `sys_folder` VALUES (9, 1, 0, '优化方向', 0, '2026-02-05 14:58:39', NULL, 0);
+
+-- ----------------------------
+-- Table structure for sys_menu
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_menu`;
+CREATE TABLE `sys_menu`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '菜单ID',
+  `parent_id` bigint NULL DEFAULT 0 COMMENT '父菜单ID',
+  `menu_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '菜单名称',
+  `menu_type` tinyint(1) NOT NULL COMMENT '菜单类型：0-目录，1-菜单，2-按钮',
+  `menu_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '菜单编码',
+  `path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '路由路径',
+  `component` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '组件路径',
+  `icon` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '菜单图标',
+  `sort` int NULL DEFAULT 0 COMMENT '排序',
+  `visible` tinyint(1) NULL DEFAULT 1 COMMENT '是否显示：0-隐藏，1-显示',
+  `status` tinyint(1) NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_parent_id`(`parent_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '菜单表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_menu
+-- ----------------------------
+INSERT INTO `sys_menu` VALUES (1, 0, '老菜单', 0, '菜单', '/user/add', '/this/is', NULL, 0, 1, 0, '2026-01-16 11:04:16', '2026-01-16 12:40:47', 0);
+INSERT INTO `sys_menu` VALUES (2, 0, '父菜单', 0, '菜单', '/user/add', '/this/is', NULL, 0, 1, 1, '2026-01-16 11:22:28', '2026-01-16 12:34:00', 1);
+INSERT INTO `sys_menu` VALUES (3, 1, '子菜单', 0, '菜单', '/user/add', '/this/is', NULL, 0, 1, 1, '2026-01-16 11:22:59', NULL, 0);
+INSERT INTO `sys_menu` VALUES (4, 3, '三级菜单', 0, '菜单', '/user/add', '/this/is', NULL, 0, 1, 1, '2026-01-16 11:27:19', '2026-01-16 12:34:09', 1);
+
+-- ----------------------------
+-- Table structure for sys_note
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_note`;
+CREATE TABLE `sys_note`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '笔记ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID（数据隔离）',
+  `folder_id` bigint NOT NULL COMMENT '所属文件夹ID',
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '标题',
+  `content` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT 'Markdown内容',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_user_folder`(`user_id` ASC, `folder_id` ASC) USING BTREE,
+  INDEX `idx_user_update`(`user_id` ASC, `update_time` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '知识库笔记表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_note
+-- ----------------------------
+INSERT INTO `sys_note` VALUES (1, 1, 2, '更新后的标题', '新的内容', '2026-01-22 15:45:04', '2026-01-22 16:12:51', 1);
+INSERT INTO `sys_note` VALUES (2, 1, 1, '第一次会议纪要', '## 讨论要点\n- ...', '2026-01-22 16:07:46', '2026-01-22 17:47:57', 1);
+INSERT INTO `sys_note` VALUES (3, 1, 2, '测试笔记', '你好\n---\n我是谁\n好问题', '2026-01-22 17:47:30', '2026-02-03 12:28:16', 1);
+INSERT INTO `sys_note` VALUES (4, 1, 3, '仪表盘汇总', '获取仪表盘汇总数据', '2026-01-23 17:54:54', '2026-02-03 12:28:25', 1);
+INSERT INTO `sys_note` VALUES (5, 1, 6, '运行异常', '## 运行异常\n意义\n\n## 不知道\n\n\n\n\n\n![image.png](/api/files/2026/02/08/471bfaf541de40ad89d692f6afd64ca3.png)\n![image.png](/api/files/2026/02/08/8512439c10ec4b34a5a089d78c54433c.png)\n\n{title: \"运行异常\",…}\ncontent\n: \n\"## 运行异常\\n意义\\n\\n## 不知道\\n\\n\\n\\n\\n\\n![image.png](/api/files/2026/02/08/471bfaf541de40ad89d692f6afd64ca3.png)\\n![image.png](/api/files/2026/02/08/8512439c10ec4b34a5a089d78c54433c.png)\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n## 一盒\"\nfolderId\n: \n6\ntitle\n: \n\"运行异常\"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n## 一盒', '2026-02-02 14:45:11', '2026-02-08 18:07:57', 0);
+INSERT INTO `sys_note` VALUES (6, 1, 7, 'day1', '# Array\n---\n## 是否存在元素\n![image.png](/api/files/2026/02/05/bf25a3ad710b46c6980ca28dbde425de.png)\n\n\n### 1.1 .asList(List list)\n ```\n@SafeVarargs\n@SuppressWarnings(\"varargs\")\npublic static <T> List<T> asList(T... a) {\n    return new ArrayList<>(a);\n}\n```\n![image.png](/api/files/2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9.png)\n', '2026-02-03 13:26:11', '2026-02-05 14:25:13', 0);
+INSERT INTO `sys_note` VALUES (7, 1, 8, '新建笔记', '![image.png](/api/files/2026/02/08/d97118a42d6b4df7a7391826c46bfcc0.png)\n', '2026-02-04 11:22:49', '2026-02-08 18:08:49', 0);
+INSERT INTO `sys_note` VALUES (8, 1, 7, '与git仓库同步代码Update', '', '2026-02-05 10:02:46', '2026-02-05 14:13:57', 0);
+INSERT INTO `sys_note` VALUES (9, 1, 9, '个人资产库', '## 规划分类好是哪个模块上传的文件', '2026-02-05 14:59:24', NULL, 0);
+
+-- ----------------------------
+-- Table structure for sys_role
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_role`;
+CREATE TABLE `sys_role`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '角色ID',
+  `role_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '角色名称',
+  `role_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '角色编码',
+  `description` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '描述',
+  `status` tinyint(1) NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_role_code`(`role_code` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_role
+-- ----------------------------
+INSERT INTO `sys_role` VALUES (1, '校董事', 'DONG_SHI', NULL, 1, '2026-01-15 15:40:12', '2026-01-15 16:45:26', 1);
+INSERT INTO `sys_role` VALUES (2, '经理', 'JING_LI', '董事的下属', 0, '2026-01-15 15:41:02', '2026-01-15 17:11:37', 0);
+
+-- ----------------------------
+-- Table structure for sys_role_menu
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_role_menu`;
+CREATE TABLE `sys_role_menu`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `role_id` bigint NOT NULL COMMENT '角色ID',
+  `menu_id` bigint NOT NULL COMMENT '菜单ID',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_role_menu`(`role_id` ASC, `menu_id` ASC) USING BTREE,
+  INDEX `idx_role_id`(`role_id` ASC) USING BTREE,
+  INDEX `idx_menu_id`(`menu_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色菜单关联表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_role_menu
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for sys_user
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_user`;
+CREATE TABLE `sys_user`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '用户名',
+  `password` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '密码',
+  `real_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '真实姓名',
+  `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '邮箱',
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '手机号',
+  `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '头像',
+  `status` tinyint(1) NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_username`(`username` ASC) USING BTREE,
+  INDEX `idx_email`(`email` ASC) USING BTREE,
+  INDEX `idx_phone`(`phone` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_user
+-- ----------------------------
+INSERT INTO `sys_user` VALUES (1, 'testuser', '$2a$10$TF1O/O1rWWt2/aTiYh7t.u.nFnPqRDHN/WOq8bGU8txV4I1lYct5q', '再次更新后的名字', 'newemail@example.com', '13412514545', NULL, 1, '2026-01-15 10:26:22', '2026-01-21 09:53:36', 0);
+
+-- ----------------------------
+-- Table structure for sys_user_role
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_user_role`;
+CREATE TABLE `sys_user_role`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `role_id` bigint NOT NULL COMMENT '角色ID',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_role`(`user_id` ASC, `role_id` ASC) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_role_id`(`role_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户角色关联表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_user_role
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for task
+-- ----------------------------
+DROP TABLE IF EXISTS `task`;
+CREATE TABLE `task`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '任务ID',
+  `task_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '任务名称',
+  `task_desc` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '任务描述',
+  `task_type` tinyint(1) NULL DEFAULT 1 COMMENT '任务类型：1-日常，2-工作，3-学习',
+  `priority` tinyint(1) NULL DEFAULT 2 COMMENT '优先级：1-高，2-中，3-低',
+  `status` tinyint(1) NULL DEFAULT 0 COMMENT '状态：0-待办，1-进行中，2-已完成',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '开始时间',
+  `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
+  `deadline` datetime NULL DEFAULT NULL COMMENT '截止时间（GTD概念）',
+  `user_id` bigint NOT NULL COMMENT '创建用户ID',
+  `repeat_type` int NULL DEFAULT NULL COMMENT '重复类型：1-每日，2-每周，3-每月，null或0-不重复',
+  `repeat_end_type` int NULL DEFAULT NULL COMMENT '重复结束类型：1-永不结束，2-指定日期，3-重复次数',
+  `repeat_end_date` datetime NULL DEFAULT NULL COMMENT '重复结束日期',
+  `repeat_count` int NULL DEFAULT NULL COMMENT '重复次数',
+  `parent_task_id` bigint NULL DEFAULT NULL COMMENT '父任务ID（如果是周期性任务生成的实例，指向父任务）',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag` tinyint(1) NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_status`(`status` ASC) USING BTREE,
+  INDEX `idx_create_time`(`create_time` ASC) USING BTREE,
+  INDEX `idx_parent_task_id`(`parent_task_id` ASC) USING BTREE,
+  INDEX `idx_repeat_type`(`repeat_type` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '任务表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of task
+-- ----------------------------
+INSERT INTO `task` VALUES (1, '做作业', '安静的做作业', 0, 0, 0, '2026-01-28 14:35:48', '2026-01-30 14:35:52', NULL, 0, NULL, NULL, NULL, NULL, NULL, '2026-01-13 18:29:21', '2026-01-19 14:35:55', 0);
+INSERT INTO `task` VALUES (2, '毕设', '自己走的路', 1, 2, 2, NULL, NULL, NULL, 1, NULL, NULL, NULL, NULL, NULL, '2026-01-16 14:48:03', '2026-01-19 14:53:56', 1);
+INSERT INTO `task` VALUES (3, '今天睡觉前打怪兽', '快跑啊，怪兽来了', 1, 2, 0, '2026-01-23 04:00:16', '2026-02-03 15:59:59', NULL, 1, NULL, NULL, NULL, NULL, NULL, '2026-01-23 18:01:20', '2026-02-08 19:04:23', 1);
+INSERT INTO `task` VALUES (4, '今日初步完成ppt', '完成主体选取和框架搭建\n', 1, 2, 0, '2026-01-26 01:50:52', '2026-02-05 15:50:55', NULL, 1, NULL, NULL, NULL, NULL, NULL, '2026-01-26 09:51:06', '2026-02-08 19:04:23', 1);
+INSERT INTO `task` VALUES (5, '下一步开发', '', 1, 2, 2, '2026-01-29 10:53:25', '2026-02-05 05:37:48', NULL, 1, NULL, NULL, NULL, NULL, NULL, '2026-01-29 18:53:44', '2026-02-04 13:39:35', 0);
+INSERT INTO `task` VALUES (6, '7点早起', '', 1, 2, 0, '2026-02-08 12:50:22', NULL, NULL, 1, 2, 1, NULL, NULL, NULL, '2026-02-08 20:50:25', NULL, 0);
+INSERT INTO `task` VALUES (7, '测试通知', '', 1, 1, 1, '2026-02-08 13:50:15', '2026-02-08 13:59:25', NULL, 1, NULL, NULL, NULL, NULL, NULL, '2026-02-08 21:48:32', '2026-02-08 21:48:32', 0);
+
+SET FOREIGN_KEY_CHECKS = 1;
