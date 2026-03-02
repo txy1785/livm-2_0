@@ -1,12 +1,14 @@
 package com.yct.livm.web.front.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yct.livm.common.constant.RedisConstant;
 import com.yct.livm.common.model.pojo.Schedule;
 import com.yct.livm.common.model.pojo.SysFolder;
 import com.yct.livm.common.model.pojo.SysNote;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.DashboardSummaryVO;
 import com.yct.livm.common.model.vo.RecentNoteVO;
+import com.yct.livm.common.utils.CacheService;
 import com.yct.livm.web.front.mapper.ScheduleMapper;
 import com.yct.livm.web.front.mapper.SysFolderMapper;
 import com.yct.livm.web.front.mapper.SysNoteMapper;
@@ -14,7 +16,6 @@ import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.IDashboardService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.AliasFor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -44,8 +45,17 @@ public class DashboardServiceImpl implements IDashboardService {
     @Autowired
     private SysFolderMapper folderMapper;
 
+    @Autowired
+    private CacheService cacheService;
+
     @Override
     public DashboardSummaryVO getSummary(Long userId) {
+        String cacheKey = RedisConstant.DASHBOARD_SUMMARY_KEY + userId;
+
+        DashboardSummaryVO cached = cacheService.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
 
         DashboardSummaryVO summary = new DashboardSummaryVO();
 
@@ -64,6 +74,7 @@ public class DashboardServiceImpl implements IDashboardService {
         // 5.获取最近编辑的5篇笔记
         summary.setRecentNotes(getRecentNotes(userId, 5));
 
+        cacheService.set(cacheKey, summary, RedisConstant.DASHBOARD_TTL);
         return summary;
     }
 

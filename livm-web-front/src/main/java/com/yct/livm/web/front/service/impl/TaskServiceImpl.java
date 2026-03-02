@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yct.livm.common.constant.RedisConstant;
 import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.TaskDTO;
@@ -11,9 +12,11 @@ import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
 import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.common.model.vo.TodayTaskVO;
+import com.yct.livm.common.utils.CacheService;
 import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.ITaskService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -30,6 +33,9 @@ import java.util.stream.Collectors;
  */
 @Service
 public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements ITaskService {
+
+    @Autowired
+    private CacheService cacheService;
 
     @Override
     public Long createTask(TaskDTO taskDTO, Long userId) {
@@ -54,6 +60,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         // 4. 保存任务
         save(task);
 
+        // 5. 清除相关缓存
+        clearTaskCaches(userId);
+
         return task.getId();
     }
 
@@ -70,7 +79,14 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         task.setUserId(userId);
 
         // 4. 更新任务
-        return updateById(task);
+        boolean result = updateById(task);
+
+        if (result) {
+            clearTaskCaches(userId);
+            clearTaskDetailCache(upDataTaskDTO.getId());
+        }
+
+        return result;
     }
 
     @Override
@@ -85,7 +101,14 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
 
         // 3. 更新状态
         task.setStatus(status);
-        return updateById(task);
+        boolean result = updateById(task);
+
+        if (result) {
+            clearTaskCaches(userId);
+            clearTaskDetailCache(taskId);
+        }
+
+        return result;
     }
 
     @Override
@@ -121,7 +144,14 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         this.getTaskById(id, userId);
 
         // 2. 删除
-        return this.removeById(id);
+        boolean result = this.removeById(id);
+
+        if (result) {
+            clearTaskCaches(userId);
+            clearTaskDetailCache(id);
+        }
+
+        return result;
     }
 
     @Override
@@ -204,7 +234,14 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         LocalDateTime newEndTime = extendTime.plusDays(1);
         task.setEndTime(newEndTime);
         // TODO 延期一天
-        return this.updateById(task);
+        boolean result = this.updateById(task);
+
+        if (result) {
+            clearTaskCaches(userId);
+            clearTaskDetailCache(id);
+        }
+
+        return result;
     }
 
     /**
@@ -264,6 +301,25 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         TodayTaskVO vo = new TodayTaskVO();
         BeanUtils.copyProperties(pojo, vo);
         return vo;
+    }
+
+    /**
+     * 清除用户任务相关缓存
+     */
+    private void clearTaskCaches(Long userId) {
+        // 清除任务列表缓存
+        cacheService.deleteByPattern(RedisConstant.TASK_LIST_KEY + userId + ":*");
+        // 清除今日任务缓存
+        cacheService.delete(RedisConstant.TASK_TODAY_KEY + userId);
+        // 清除仪表盘缓存
+        cacheService.delete(RedisConstant.DASHBOARD_SUMMARY_KEY + userId);
+    }
+
+    /**
+     * 清除任务详情缓存
+     */
+    private void clearTaskDetailCache(Long taskId) {
+        cacheService.delete(RedisConstant.TASK_DETAIL_KEY + taskId);
     }
 
     /**
