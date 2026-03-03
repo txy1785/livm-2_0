@@ -94,6 +94,26 @@
       </router-view>
       <GlobalLoading />
       <GlobalErrorHandler />
+
+      <!-- 全局 AI 助手入口（右下角悬浮） -->
+      <div class="ai-assistant-entry">
+        <el-tooltip content="LIVM 智能助手" placement="left">
+          <el-button type="primary" circle @click="showAiAssistant = true">
+            <el-icon><ChatDotRound /></el-icon>
+          </el-button>
+        </el-tooltip>
+      </div>
+
+      <!-- AI 助手对话窗口（抽屉形式，右侧弹出） -->
+      <el-drawer
+        v-model="showAiAssistant"
+        title="LIVM 智能助手"
+        size="420px"
+        :with-header="true"
+        direction="rtl"
+      >
+        <AiChatWindow />
+      </el-drawer>
     </el-main>
   </el-container>
 </template>
@@ -101,10 +121,11 @@
 <script setup lang="ts">
 import { onMounted, ref, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell } from '@element-plus/icons-vue'
+import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell, ChatDotRound } from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
+import AiChatWindow from '@/components/AiChatWindow.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
 import { getUnreadCount } from '@/api/notification'
@@ -115,6 +136,7 @@ const themeStore = useThemeStore()
 const userStore = useUserStore()
 const unreadCount = ref(0)
 let timer: number | null = null
+const showAiAssistant = ref(false)
 
 onMounted(() => {
   // 初始化主题
@@ -257,6 +279,13 @@ const handleThemeChange = (command: string) => {
 .app-main {
   padding: 16px;
   background: #f5f7fa;
+}
+
+.ai-assistant-entry {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3000;
 }
 
 .header-actions {

@@ -7,3 +7,5 @@ declare module '*.vue' {
   export default component
 }
 
+// 路径别名模块声明（用于消除 TS 对 "@/..." 导入的报错）
+declare module '@/api/*'
