@@ -49,6 +49,12 @@
             <version>${project.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.yct</groupId>
+            <artifactId>livm-ai</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- MyBatis Plus 作为主要 ORM 框架 -->
         <dependency>
             <groupId>com.baomidou</groupId>
@@ -87,6 +93,7 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
+
 
         <!-- AOP支持（用于操作日志切面） -->
         <dependency>

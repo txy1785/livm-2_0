@@ -23,6 +23,8 @@
         <module>livm-web-front</module>
         <module>livm-starter</module>
         <module>livm-file</module>
+        <!-- 大模型能力模块，统一封装 Spring AI / Qwen 等相关功能 -->
+        <module>livm-ai</module>
     </modules>
 
     <properties>
@@ -36,6 +38,7 @@
         <commons-io.version>2.15.1</commons-io.version>
         <!-- 文件类型检测 -->
         <tika-core.version>2.9.2</tika-core.version>
+        <open-ai.version>1.0.2</open-ai.version>
     </properties>
 
     <dependencyManagement>
@@ -112,6 +115,13 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>2.3.0</version>
+            </dependency>
+
+            <!--OpenAI模型依赖-->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-starter-model-openai</artifactId>
+                <version>${open-ai.version}</version>
             </dependency>
 
         </dependencies>
