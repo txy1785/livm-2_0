@@ -71,3 +71,17 @@ export const handleExtendTask = (id: number, extendTime?: string) => {
 export const deleteTask = (id: number) => {
   return request.delete(`/api/front/task/${id}`)
 }
+
+/**
+ * 为待办安排执行时间（创建关联日程）
+ */
+export const createScheduleForTask = (taskId: number, data: any) => {
+  return request.post(`/api/front/task/${taskId}/schedule`, data)
+}
+
+/**
+ * 取消待办与日程的关联
+ */
+export const removeScheduleLink = (taskId: number, scheduleId: number) => {
+  return request.delete(`/api/front/task/${taskId}/schedule/${scheduleId}`)
+}

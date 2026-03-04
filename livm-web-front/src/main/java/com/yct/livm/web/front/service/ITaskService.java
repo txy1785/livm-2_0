@@ -91,4 +91,24 @@ public interface ITaskService extends IService<Task> {
      * @return 任务列表
      */
     List<Task> listByUserId(Long userId);
+
+    /**
+     * 为待办创建关联日程
+     *
+     * @param taskId      待办ID
+     * @param scheduleDTO 日程信息
+     * @param userId      用户ID
+     * @return 新创建的日程ID
+     */
+    Long createScheduleForTask(Long taskId, com.yct.livm.common.model.dto.ScheduleDTO scheduleDTO, Long userId);
+
+    /**
+     * 取消待办与日程的关联
+     *
+     * @param taskId     待办ID
+     * @param scheduleId 日程ID
+     * @param userId     用户ID
+     * @return 是否成功
+     */
+    boolean removeScheduleLink(Long taskId, Long scheduleId, Long userId);
 }

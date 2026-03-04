@@ -62,7 +62,7 @@ public class DashboardServiceImpl implements IDashboardService {
         // 1.统计代办任务数（status = 0）
         summary.setPendingTaskCount(countPendingTasks(userId));
 
-        // 2. 统计预期任务数（end_time <= 当前时间 且 status != 2）
+        // 2. 统计逾期待办数（deadline <= 当前时间 且 status != 2）
         summary.setOverdueTaskCount(countOverdueTasks(userId));
 
         // 3. 统计今日日程数（start_time 在今天范围内）
@@ -93,8 +93,8 @@ public class DashboardServiceImpl implements IDashboardService {
         LambdaQueryWrapper<Task> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Task::getUserId, userId)
                 .ne(Task::getStatus, 2) // 已完成的不算逾期
-                .lt(Task::getEndTime, now) // end_time < 当前时间
-                .isNotNull(Task::getEndTime) // end_time 不能为 null
+                .lt(Task::getDeadline, now) // deadline < 当前时间
+                .isNotNull(Task::getDeadline) // deadline 不能为 null
                 .eq(Task::getDelFlag, 0);
 
         return taskMapper.selectCount(wrapper);

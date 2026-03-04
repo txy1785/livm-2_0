@@ -71,12 +71,10 @@
       const overdue: any[] = []
 
       for (const t of list) {
-        const endTime = t.endTime ? new Date(t.endTime) : null
-        const isToday = endTime && endTime >= start && endTime <= end
-        if (isToday || t.status === 1) {
-          today.push(t)
-        } else if (t.overdue) {
+        if (t.overdue) {
           overdue.push(t)
+        } else {
+          today.push(t)
         }
       }
       todayTasks.value = today

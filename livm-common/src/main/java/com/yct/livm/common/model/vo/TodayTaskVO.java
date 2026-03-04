@@ -18,8 +18,7 @@ public class TodayTaskVO {
     private Integer taskType; // 1-日常，2-工作，3-学习
     private Integer priority; // 1-高，2-中，3-低
     private Integer status; // 0-待办，1-进行中，2-已完成
-    private LocalDateTime startTime;
-    private LocalDateTime endTime; // 截止时间
+    private LocalDateTime deadline; // 截止时间
     private LocalDateTime createTime;
 
     /**
@@ -27,6 +26,11 @@ public class TodayTaskVO {
      * true-已逾期，false-未逾期
      */
     private Boolean overdue;
+
+    /**
+     * 是否有关联日程
+     */
+    private Boolean hasSchedule;
 
     /**
      * 任务类型名称（前端显示用）

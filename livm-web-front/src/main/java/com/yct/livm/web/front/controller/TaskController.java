@@ -2,6 +2,7 @@ package com.yct.livm.web.front.controller;
 
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.yct.livm.common.model.dto.ScheduleDTO;
 import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.TaskQueryDTO;
 import com.yct.livm.common.model.dto.UpDataTaskDTO;
@@ -125,5 +126,29 @@ public class TaskController {
         Long userId = SecurityUtils.getCurrentUserId();
         List<TodayTaskVO> tasks = taskService.getTodayTasks(userId);
         return Result.success(tasks);
+    }
+
+    /**
+     * 为待办安排执行时间（创建关联日程）
+     */
+    @PostMapping("/{taskId}/schedule")
+    public Result<Long> createScheduleForTask(
+            @PathVariable Long taskId,
+            @Valid @RequestBody ScheduleDTO scheduleDTO) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        Long scheduleId = taskService.createScheduleForTask(taskId, scheduleDTO, userId);
+        return Result.success(scheduleId);
+    }
+
+    /**
+     * 取消待办的日程关联
+     */
+    @DeleteMapping("/{taskId}/schedule/{scheduleId}")
+    public Result<Boolean> removeScheduleLink(
+            @PathVariable Long taskId,
+            @PathVariable Long scheduleId) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = taskService.removeScheduleLink(taskId, scheduleId, userId);
+        return Result.success(success);
     }
 }

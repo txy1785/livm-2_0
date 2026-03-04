@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:57
- * @Description: 任务数据传输对象
+ * @Description: 待办事项数据传输对象（原任务）
  */
 @Data
 public class TaskDTO {
@@ -29,8 +29,28 @@ public class TaskDTO {
 
     private Integer status; // 0-待办，1-进行中，2-已完成
 
+    /**
+     * 截止时间（deadline）
+     */
+    private LocalDateTime deadline;
+
+    /**
+     * 关联的日程ID（创建时可选）
+     */
+    private Long scheduleId;
+
+    /**
+     * 开始时间（已废弃，保留用于兼容）
+     * @deprecated 待办事项应使用deadline（截止时间）
+     */
+    @Deprecated
     private LocalDateTime startTime;
 
+    /**
+     * 结束时间（已废弃，保留用于兼容）
+     * @deprecated 待办事项应使用deadline（截止时间）
+     */
+    @Deprecated
     private LocalDateTime endTime;
 
     /**

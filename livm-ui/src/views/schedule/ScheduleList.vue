@@ -67,6 +67,12 @@
           style="width: 100%"
         >
           <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="eventType" label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag v-if="row.eventType === 2" type="success" size="small">待办执行</el-tag>
+              <el-tag v-else type="info" size="small">独立事件</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column prop="startTime" label="开始时间" width="180">
             <template #default="{ row }">
               <span>{{ formatDateTime(row.startTime) }}</span>
@@ -88,6 +94,20 @@
           <el-table-column prop="createTime" label="创建时间" width="180">
             <template #default="{ row }">
               <span>{{ formatDateTime(row.createTime) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="taskId" label="关联待办" width="120">
+            <template #default="{ row }">
+              <el-button
+                v-if="row.taskId"
+                type="primary"
+                link
+                size="small"
+                @click.stop="openTaskFromSchedule(row)"
+              >
+                查看待办
+              </el-button>
+              <span v-else class="text-muted">无</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="150" fixed="right">
@@ -310,7 +330,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
@@ -323,8 +343,10 @@ import {
   getSchedulesByDate,
   getSchedulesByDateRange,
 } from '@/api/schedule'
+import { updateTaskStatus } from '@/api/task'
 
 const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const calendarLoading = ref(false)
@@ -537,9 +559,13 @@ function formatEventTime(event: any): string {
 }
 
 function getEventClass(event: any): string {
-  // 检查时间冲突
-  const hasConflict = checkTimeConflict(event)
-  return hasConflict ? 'event-conflict' : ''
+  // 基本类型样式：独立事件 / 待办执行
+  let cls = event.eventType === 2 ? 'event-task-execution' : 'event-independent'
+  // 时间冲突样式叠加
+  if (checkTimeConflict(event)) {
+    cls += ' event-conflict'
+  }
+  return cls
 }
 
 function getEventStyle(event: any): any {
@@ -896,6 +922,12 @@ async function handleDelete(row: any) {
       ElMessage.error(error.message || '删除失败')
     }
   }
+}
+
+// 从日程跳转到关联待办
+function openTaskFromSchedule(row: any) {
+  if (!row.taskId) return
+  router.push({ path: '/tasks', query: { taskId: row.taskId } })
 }
 
 function formatDateTime(dateTime: string) {
@@ -1297,6 +1329,14 @@ onMounted(async () => {
   cursor: pointer;
 }
 
+.event-item.event-independent {
+  background: #409eff;
+}
+
+.event-item.event-task-execution {
+  background: #67c23a;
+}
+
 .event-item.event-conflict {
   background: #f56c6c;
 }
@@ -1416,6 +1456,16 @@ onMounted(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   z-index: 1;
+}
+
+.week-event.event-independent,
+.day-event.event-independent {
+  background: #409eff;
+}
+
+.week-event.event-task-execution,
+.day-event.event-task-execution {
+  background: #67c23a;
 }
 
 .week-event.event-conflict,

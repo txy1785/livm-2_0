@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 /**
  * @Author: Gx
  * @Date: 2026/1/19 - 01 - 19 - 15:01
- * @Description: 日程数据传输对象
+ * @Description: 日历数据传输对象（原日程）
  */
 @Data
 public class ScheduleDTO {
@@ -30,4 +30,14 @@ public class ScheduleDTO {
     private String location;
 
     private Integer reminder; // 0-否，1-是
+
+    /**
+     * 关联的待办ID（可选）
+     */
+    private Long taskId;
+
+    /**
+     * 事件类型：1-独立事件，2-待办执行
+     */
+    private Integer eventType;
 }

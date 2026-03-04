@@ -74,4 +74,14 @@ public interface IScheduleService extends IService<Schedule> {
      * @return
      */
     boolean logicDeleteById(Long id, Long userId);
+
+    /**
+     * 从日程创建关联待办
+     *
+     * @param scheduleId 日程ID
+     * @param taskDTO    待办信息
+     * @param userId     用户ID
+     * @return 新创建的待办ID
+     */
+    Long createTaskForSchedule(Long scheduleId, com.yct.livm.common.model.dto.TaskDTO taskDTO, Long userId);
 }

@@ -30,8 +30,21 @@ public class UpDataTaskDTO {
 
     private Integer status; // 0-待办，1-进行中，2-已完成
 
+    /**
+     * 截止时间（与 Task.deadline 对应）
+     */
+    private LocalDateTime deadline;
+
+    /**
+     * 开始时间（已废弃，保留用于兼容旧接口）
+     */
+    @Deprecated
     private LocalDateTime startTime;
 
+    /**
+     * 结束时间（已废弃，保留用于兼容旧接口）
+     */
+    @Deprecated
     private LocalDateTime endTime;
 
     /**

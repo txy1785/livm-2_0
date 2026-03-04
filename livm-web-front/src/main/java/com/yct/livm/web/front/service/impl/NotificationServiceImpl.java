@@ -131,7 +131,7 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationMapper, Not
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
         taskWrapper.eq(Task::getDelFlag, 0)
                 .ne(Task::getStatus, 2) // 未完成
-                .lt(Task::getEndTime, now); // 已逾期
+                .lt(Task::getDeadline, now); // 已逾期：截止时间早于当前时间
 
         List<Task> overdueTasks = taskMapper.selectList(taskWrapper);
 
@@ -147,9 +147,9 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationMapper, Not
 
             if (!alreadyNotified) {
                 String title = "任务逾期提醒";
-                String content = String.format("任务「%s」已逾期，截止时间：%s", 
-                        task.getTaskName(), 
-                        task.getEndTime().toString());
+                String content = String.format("任务「%s」已逾期，截止时间：%s",
+                        task.getTaskName(),
+                        task.getDeadline() != null ? task.getDeadline().toString() : "未设置");
 
                 createNotification(
                         task.getUserId(),

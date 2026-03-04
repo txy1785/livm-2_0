@@ -9,11 +9,16 @@ import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.ScheduleDTO;
 import com.yct.livm.common.model.dto.ScheduleQueryDTO;
+import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.UpDataScheduleDTO;
 import com.yct.livm.common.model.pojo.Schedule;
+import com.yct.livm.common.model.pojo.Task;
 import com.yct.livm.web.front.mapper.ScheduleMapper;
+import com.yct.livm.web.front.mapper.TaskMapper;
 import com.yct.livm.web.front.service.IScheduleService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -26,7 +31,10 @@ import java.util.List;
  * @Description:
  */
 @Service
+@RequiredArgsConstructor
 public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> implements IScheduleService {
+
+    private final TaskMapper taskMapper;
 
     @Override
     public Long createSchedule(ScheduleDTO scheduleDTO, Long userId) {
@@ -154,6 +162,49 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
         // 2. 逻辑删除
         boolean success = this.removeById(id);
         return success;
+    }
+
+    @Override
+    public Long createTaskForSchedule(Long scheduleId, TaskDTO taskDTO, Long userId) {
+        // 1. 验证日程存在且属于当前用户
+        Schedule schedule = this.getScheduleById(scheduleId, userId);
+
+        // 2. 创建待办
+        Task task = new Task();
+        org.springframework.beans.BeanUtils.copyProperties(taskDTO, task);
+        task.setUserId(userId);
+
+        // 默认状态/类型/优先级
+        if (task.getTaskType() == null) {
+            task.setTaskType(1);
+        }
+        if (task.getPriority() == null) {
+            task.setPriority(2);
+        }
+        if (task.getStatus() == null) {
+            task.setStatus(0);
+        }
+
+        // 如果没传截止时间，则默认设置为日程结束时间或今天结束
+        if (task.getDeadline() == null) {
+            LocalDateTime deadline = schedule.getEndTime() != null
+                    ? schedule.getEndTime()
+                    : LocalDate.now().atTime(23, 59, 59);
+            task.setDeadline(deadline);
+        }
+
+        taskMapper.insert(task);
+
+        // 3. 回填关联字段
+        // 待办关联的日程ID
+        task.setScheduleId(scheduleId);
+        taskMapper.updateById(task);
+
+        // 日程关联的待办ID
+        schedule.setTaskId(task.getId());
+        this.updateById(schedule);
+
+        return task.getId();
     }
 
     /**

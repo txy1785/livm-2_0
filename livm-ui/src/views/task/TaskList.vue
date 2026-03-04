@@ -181,9 +181,9 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="endTime" label="截止时间" width="180">
+        <el-table-column prop="deadline" label="截止时间" width="180">
           <template #default="{ row }">
-            <span v-if="row.endTime">{{ formatDateTime(row.endTime) }}</span>
+            <span v-if="row.deadline">{{ formatDateTime(row.deadline) }}</span>
             <span v-else class="text-muted">无</span>
           </template>
         </el-table-column>
@@ -259,17 +259,9 @@
             <el-option label="已完成" :value="2" />
           </el-select>
         </el-form-item>
-        <el-form-item label="开始时间">
-          <el-date-picker
-            v-model="form.startTime"
-            type="datetime"
-            placeholder="选择开始时间"
-            style="width: 100%"
-          />
-        </el-form-item>
         <el-form-item label="截止时间">
           <el-date-picker
-            v-model="form.endTime"
+            v-model="form.deadline"
             type="datetime"
             placeholder="选择截止时间"
             style="width: 100%"
@@ -393,8 +385,7 @@ const form = reactive<any>({
   taskType: 1,
   priority: 2,
   status: 0,
-  startTime: null,
-  endTime: null,
+  deadline: null,
   isRepeat: false,
   repeatType: 1, // 1-每日，2-每周，3-每月
   repeatEndType: 1, // 1-永不，2-指定日期，3-重复次数
@@ -453,8 +444,7 @@ function openCreateDialog() {
     taskType: 1,
     priority: 2,
     status: 0,
-    startTime: null,
-    endTime: null,
+    deadline: null,
     isRepeat: false,
     repeatType: 1,
     repeatEndType: 1,
@@ -473,8 +463,7 @@ function openEditDialog(row: any) {
     taskType: row.taskType,
     priority: row.priority,
     status: row.status,
-    startTime: row.startTime,
-    endTime: row.endTime,
+    deadline: row.deadline,
     isRepeat: row.repeatType != null && row.repeatType > 0,
     repeatType: row.repeatType || 1,
     repeatEndType: row.repeatEndType || 1,
@@ -496,8 +485,7 @@ async function handleSubmit() {
         taskType: form.taskType,
         priority: form.priority,
         status: form.status,
-        startTime: form.startTime,
-        endTime: form.endTime,
+        deadline: form.deadline,
       }
       
       // 如果是周期性任务，添加重复相关字段

@@ -5,6 +5,7 @@ import com.yct.livm.common.enums.ResultCode;
 import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.ScheduleDTO;
 import com.yct.livm.common.model.dto.ScheduleQueryDTO;
+import com.yct.livm.common.model.dto.TaskDTO;
 import com.yct.livm.common.model.dto.UpDataScheduleDTO;
 import com.yct.livm.common.model.pojo.Schedule;
 import com.yct.livm.common.model.vo.Result;
@@ -135,5 +136,18 @@ public class ScheduleController {
         Long userId = SecurityUtils.getCurrentUserId();
         boolean success = scheduleService.logicDeleteById(id, userId);
         return Result.success(success);
+    }
+
+    /**
+     * 从日程创建关联待办
+     */
+    @Operation(summary = "从日程创建待办", description = "为日程创建关联待办，用于跟进后续事项")
+    @PostMapping("/{scheduleId}/task")
+    public Result<Long> createTaskForSchedule(
+            @PathVariable Long scheduleId,
+            @Valid @RequestBody TaskDTO taskDTO) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        Long taskId = scheduleService.createTaskForSchedule(scheduleId, taskDTO, userId);
+        return Result.success(taskId);
     }
 }

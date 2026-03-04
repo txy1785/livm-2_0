@@ -164,8 +164,7 @@ const form = reactive<{
   taskType: number
   priority: number
   status: number
-  startTime: string | null
-  endTime: string | null
+  deadline: string | null
   overdue: boolean
 }>({
   id: null,
@@ -174,8 +173,7 @@ const form = reactive<{
   taskType: 1,
   priority: 2,
   status: 0,
-  startTime: null,
-  endTime: null,
+  deadline: null,
   overdue: false,
 })
 
@@ -187,25 +185,8 @@ async function loadTodayTasks() {
   loading.value = true
   try {
     const list = (await getTodayTasks()) as any[]
-    const start = new Date()
-    start.setHours(0, 0, 0, 0)
-    const end = new Date()
-    end.setHours(23, 59, 59, 999)
-
-    const today: Task[] = []
-    const overdue: Task[] = []
-
-    for (const t of list || []) {
-      const endTime = t?.endTime ? new Date(t.endTime) : null
-      const isToday = !!endTime && endTime >= start && endTime <= end
-      if (isToday || t?.status === 1) {
-        today.push(t)
-      } else if (t?.overdue) {
-        overdue.push(t)
-      }
-    }
-    todayTasks.value = today
-    overdueTasks.value = overdue
+    todayTasks.value = (list || []).filter(t => !t.overdue)
+    overdueTasks.value = (list || []).filter(t => t.overdue)
   } catch (error: any) {
     ElMessage.error(error?.message || '加载今日任务失败')
     todayTasks.value = []
@@ -233,8 +214,7 @@ async function handleTaskClick(task: any) {
       taskType: taskDetail.taskType ?? 1,
       priority: taskDetail.priority ?? 2,
       status: taskDetail.status ?? 0,
-      startTime: taskDetail.startTime || null,
-      endTime: taskDetail.endTime || null,
+      deadline: taskDetail.deadline || null,
       overdue: taskDetail.overdue || false,
     })
     dialogVisible.value = true
@@ -246,14 +226,14 @@ async function handleTaskClick(task: any) {
 async function handleExtendTask() {
   if (dialogLoading.value) return
   if (!form.id) return
-  if (!form.endTime) {
+  if (!form.deadline) {
     ElMessage.warning('请选择新的截止时间')
     return
   }
 
   dialogLoading.value = true
   try {
-    await extendTask(form.id, form.endTime)
+    await extendTask(form.id, form.deadline)
     ElMessage.success('任务已延期')
     dialogVisible.value = false
     setTimeout(() => {
@@ -281,8 +261,7 @@ async function handleSave() {
       taskType: form.taskType,
       priority: form.priority,
       status: form.status,
-      startTime: form.startTime,
-      endTime: form.endTime,
+      deadline: form.deadline,
     })
     ElMessage.success('保存成功')
     dialogVisible.value = false

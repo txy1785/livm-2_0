@@ -49,6 +49,9 @@
       </div>
     </el-card>
 
+    <!-- 今日概览（任务 + 日程 + 逾期） -->
+    <TodayOverview />
+
     <!-- 模块入口：任务 / 日程 / 财务 / 知识库 / 健康追踪 -->
     <el-row :gutter="20" class="home-sections">
       <el-col :xs="24" :sm="12" :md="12" :lg="6">
@@ -118,6 +121,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Calendar, Wallet, Notebook, List, TrendCharts, Folder, DataLine } from '@element-plus/icons-vue'
+import TodayOverview from '@/components/TodayOverview.vue'
 
 const router = useRouter()
 

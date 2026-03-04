@@ -8,7 +8,9 @@ import java.time.LocalDateTime;
 /**
  * @Author: Gx
  * @Date: 2026/1/13 - 01 - 13 - 14:56
- * @Description: 任务实体类
+ * @Description: 待办事项实体类（原任务）
+ * 定位：需要完成的事情，关注完成状态、优先级、进度
+ * 时间属性：截止时间（deadline）
  */
 @Data
 @TableName("task")
@@ -45,15 +47,40 @@ public class Task extends BaseEntity{
     private Integer status;
 
     /**
-     * 开始时间
+     * 截止时间（deadline）
+     * 待办事项关注截止时间，而非开始时间
      */
-    @TableField("start_time")
+    @TableField("deadline")
+    private LocalDateTime deadline;
+
+    /**
+     * 关联的日程ID（单个）
+     * 当用户为待办安排具体执行时间时，创建关联日程
+     */
+    @TableField("schedule_id")
+    private Long scheduleId;
+
+    /**
+     * 关联的日程ID列表（JSON数组，支持多个日程）
+     * 一个待办可以关联多个日程（分多次执行）
+     */
+    @TableField("schedule_ids")
+    private String scheduleIds;
+
+    /**
+     * 开始时间（已废弃，保留用于兼容）
+     * @deprecated 待办事项应使用deadline（截止时间），不再使用startTime
+     */
+    @Deprecated
+    @TableField(value = "start_time", exist = false)
     private LocalDateTime startTime;
 
     /**
-     * 结束时间
+     * 结束时间（已废弃，保留用于兼容）
+     * @deprecated 待办事项应使用deadline（截止时间），不再使用endTime
      */
-    @TableField("end_time")
+    @Deprecated
+    @TableField(value = "end_time", exist = false)
     private LocalDateTime endTime;
 
     /**
