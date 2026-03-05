@@ -10,8 +10,8 @@ import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceRecord;
+import com.yct.livm.web.front.mapper.FinanceAccountMapper;
 import com.yct.livm.web.front.mapper.FinanceRecordMapper;
-import com.yct.livm.web.front.service.IFinanceAccountService;
 import com.yct.livm.web.front.service.IFinanceRecordService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -34,10 +34,24 @@ import java.util.stream.Collectors;
 public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, FinanceRecord>
         implements IFinanceRecordService {
 
-    private final IFinanceAccountService accountService;
+    private final FinanceAccountMapper accountMapper;
 
-    public FinanceRecordServiceImpl(IFinanceAccountService accountService) {
-        this.accountService = accountService;
+    public FinanceRecordServiceImpl(FinanceAccountMapper accountMapper) {
+        this.accountMapper = accountMapper;
+    }
+
+    /**
+     * 校验账户是否存在、未删除且属于指定用户
+     */
+    private FinanceAccount validateAndGetAccount(Long accountId, Long userId) {
+        FinanceAccount account = accountMapper.selectById(accountId);
+        if (account == null || account.getDelFlag() != null && account.getDelFlag() != 0) {
+            throw new BusinessException(ResultCode.FINANCE_ACCOUNT_NOT_FOUND);
+        }
+        if (!account.getUserId().equals(userId)) {
+            throw new BusinessException(ResultCode.FINANCE_ACCOUNT_FORBIDDEN);
+        }
+        return account;
     }
     @Override
     public IPage<FinanceRecord> pageRecords(
@@ -85,7 +99,7 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
     @Transactional(rollbackFor = Exception.class)
     public Long createRecord(FinanceRecordCreateDTO recordCreateDTO, Long userId) {
         // 1) 校验账户归属
-        FinanceAccount account = accountService.getAccountById(recordCreateDTO.getAccountId(), userId);
+        FinanceAccount account = validateAndGetAccount(recordCreateDTO.getAccountId(), userId);
 
         // 2) 非转账记录：创建账单时同步更新账户余额
         // 说明：转账记录由 transfer() 先行更新账户余额，这里避免重复增减。
@@ -109,7 +123,7 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
             } else {
                 throw new BusinessException(ResultCode.BAD_REQUEST, "记录类型不合法");
             }
-            accountService.updateById(account);
+            accountMapper.updateById(account);
         }
 
         FinanceRecord record = new FinanceRecord();
