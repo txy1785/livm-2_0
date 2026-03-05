@@ -62,7 +62,9 @@ public class FileAccessController {
 
             // 4. 检查文件是否存在
             if (!file.exists() || !file.isFile()) {
-                log.warn("文件不存在：{}", requestPath);
+                // 个人资产库等场景下，历史数据中可能存在已删除的文件路径
+                // 这种情况属于「预期内的缺失」，不需要在日志中持续以 WARN 级别刷屏
+                log.info("文件不存在：{}", requestPath);
                 return ResponseEntity.notFound().build();
             }
 

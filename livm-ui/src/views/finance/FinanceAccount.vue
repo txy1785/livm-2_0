@@ -15,11 +15,27 @@
         <!-- 账户列表表格 -->
         <el-table
           v-loading="loading"
-          :data="accountList"
+          :data="sortedAccountList"
           border
           style="width: 100%"
         >
           <el-table-column prop="accountName" label="账户名称" min-width="150" />
+
+          <el-table-column label="默认账户" width="140">
+            <template #default="{ row }">
+              <div class="default-cell">
+                <el-switch
+                  :model-value="row.isDefault === 1 ? 1 : 0"
+                  :active-value="1"
+                  :inactive-value="0"
+                  size="small"
+                  :loading="defaultSwitchLoadingId === row.id"
+                  @change="(val: any) => handleToggleDefault(row, val)"
+                />
+                <el-tag v-if="row.isDefault === 1" size="small" type="success" class="default-tag">默认</el-tag>
+              </div>
+            </template>
+          </el-table-column>
           
           <el-table-column prop="accountType" label="账户类型" width="120">
             <template #default="{ row }">
@@ -239,6 +255,7 @@
    */
   const loading = ref(false)
   const accountList = ref<FinanceAccount[]>([])
+  const defaultSwitchLoadingId = ref<number | null>(null)
   const dialogVisible = ref(false)
   const dialogLoading = ref(false)
   const isEdit = ref(false)
@@ -273,6 +290,23 @@
   // 可选择的账户（排除当前转出账户）
   const availableAccounts = computed(() => {
     return accountList.value.filter((account) => account.id !== transferForm.fromAccountId)
+  })
+
+  // 默认账户置顶展示：isDefault=1 的排最前，其余保持 sort/createTime 的稳定排序
+  const sortedAccountList = computed(() => {
+    const list = Array.isArray(accountList.value) ? [...accountList.value] : []
+    list.sort((a, b) => {
+      const ad = a.isDefault === 1 ? 1 : 0
+      const bd = b.isDefault === 1 ? 1 : 0
+      if (ad !== bd) return bd - ad
+      const as = typeof a.sort === 'number' ? a.sort : 0
+      const bs = typeof b.sort === 'number' ? b.sort : 0
+      if (as !== bs) return as - bs
+      const at = a.createTime ? Date.parse(a.createTime) : 0
+      const bt = b.createTime ? Date.parse(b.createTime) : 0
+      return bt - at
+    })
+    return list
   })
   
   /**
@@ -331,6 +365,46 @@
       accountList.value = []
     } finally {
       loading.value = false
+    }
+  }
+
+  async function handleToggleDefault(row: FinanceAccount, val: 0 | 1) {
+    if (!row || !row.id) return
+    if (defaultSwitchLoadingId.value) return
+
+    // 如果本来就是默认，且用户重复设置，直接返回
+    if (val === 1 && row.isDefault === 1) return
+
+    defaultSwitchLoadingId.value = row.id
+    try {
+      // 为了避免后端 updateById 过程中空字段覆盖风险，这里带上当前行的完整字段
+      await updateAccount(row.id, {
+        id: row.id,
+        accountName: row.accountName,
+        accountType: row.accountType,
+        balance: row.balance,
+        remark: row.remark || '',
+        sort: row.sort,
+        isDefault: val,
+      })
+
+      // 本地立即同步：设置默认时清空其他默认；取消默认只取消自己
+      if (val === 1) {
+        accountList.value = accountList.value.map((a) => ({
+          ...a,
+          isDefault: a.id === row.id ? 1 : 0,
+        }))
+      } else {
+        accountList.value = accountList.value.map((a) => (a.id === row.id ? { ...a, isDefault: 0 } : a))
+      }
+
+      ElMessage.success(val === 1 ? '已设为默认账户' : '已取消默认账户')
+    } catch (error: any) {
+      // 失败时刷新一次，保证 UI 与后端一致
+      await loadAccounts()
+      ElMessage.error(error?.message || '设置默认账户失败')
+    } finally {
+      defaultSwitchLoadingId.value = null
     }
   }
   
@@ -614,5 +688,15 @@
   .amount-text {
     font-weight: 600;
     color: #409eff;
+  }
+
+  .default-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .default-tag {
+    margin-left: 2px;
   }
   </style>

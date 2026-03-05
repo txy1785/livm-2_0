@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   server: {
+    host: '0.0.0.0',
     proxy: {
       // 将前端的 /api 请求代理到后端（后端 context-path 也是 /api）
       '/api': {

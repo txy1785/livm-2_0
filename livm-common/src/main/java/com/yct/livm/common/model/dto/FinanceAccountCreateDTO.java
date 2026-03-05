@@ -46,4 +46,10 @@ public class FinanceAccountCreateDTO {
      * 排序
      */
     private Integer sort;
+
+    /**
+     * 是否默认账户：0-否，1-是
+     * 说明：前端可不传；后端会在“创建第一个账户”时自动设为默认账户
+     */
+    private Integer isDefault;
 }

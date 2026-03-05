@@ -29,6 +29,19 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- Web Front 模块：访问 Mapper 接口 -->
+        <dependency>
+            <groupId>com.yct</groupId>
+            <artifactId>livm-web-front</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        
+        <!-- MyBatis Plus 依赖 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+
         <!-- Web 能力（与现有模块保持一致，使用 Spring MVC） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

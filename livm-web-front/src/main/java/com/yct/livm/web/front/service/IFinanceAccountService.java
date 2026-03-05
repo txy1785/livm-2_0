@@ -5,7 +5,6 @@ import com.yct.livm.common.model.dto.FinanceAccountCreateDTO;
 import com.yct.livm.common.model.dto.FinanceAccountUpDateDTO;
 import com.yct.livm.common.model.dto.TransferDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
-import com.yct.livm.web.front.controller.FinanceAccountController;
 
 import java.util.List;
 

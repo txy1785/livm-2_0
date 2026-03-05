@@ -1,7 +1,5 @@
 package com.yct.livm.common.model.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -43,4 +41,10 @@ public class FinanceAccountUpDateDTO {
      * 排序
      */
     private Integer sort;
+
+    /**
+     * 是否默认账户：0-否，1-是
+     * 说明：当设置为 1 时，需要确保同一用户只有一个默认账户
+     */
+    private Integer isDefault;
 }

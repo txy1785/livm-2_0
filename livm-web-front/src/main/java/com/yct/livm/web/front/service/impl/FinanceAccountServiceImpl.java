@@ -8,7 +8,6 @@ import com.yct.livm.common.model.dto.FinanceAccountUpDateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.TransferDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
-import com.yct.livm.web.front.controller.FinanceAccountController;
 import com.yct.livm.web.front.mapper.FinanceAccountMapper;
 import com.yct.livm.web.front.service.IFinanceAccountService;
 import com.yct.livm.web.front.service.IFinanceRecordService;
@@ -44,6 +43,7 @@ public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper,
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Long createAccount(FinanceAccountCreateDTO accountDTO, Long userId) {
         // 1.创建新对象
         FinanceAccount account = new FinanceAccount();
@@ -64,6 +64,13 @@ public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper,
         // 4.设置userId(确保记录是属于创建用户的)
         account.setUserId(userId);
 
+        // 4.1 如果是该用户创建的第一个账户，则自动设为默认账户
+        Long existingCount = this.lambdaQuery()
+                .eq(FinanceAccount::getUserId, userId)
+                .eq(FinanceAccount::getDelFlag, 0)
+                .count();
+        account.setIsDefault(existingCount != null && existingCount == 0 ? 1 : 0);
+
         // 5.保存到数据库
         this.save(account);
 
@@ -72,9 +79,10 @@ public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper,
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean updateAccount(FinanceAccountUpDateDTO accountDTO, Long userId) {
         // 1. 查询账户是否存在且属于该用户
-        this.getAccountById(accountDTO.getId(), userId);
+        FinanceAccount dbAccount = this.getAccountById(accountDTO.getId(), userId);
 
         // 2. 创建更新对象
         FinanceAccount account = new FinanceAccount();
@@ -84,6 +92,19 @@ public class FinanceAccountServiceImpl extends ServiceImpl<FinanceAccountMapper,
 
         // 4. 确保用户ID正确，简单来说，就是不允许修改用户ID
         account.setUserId(userId);
+
+        // 4.1 默认账户切换逻辑：
+        // - 同一用户只能有一个默认账户
+        // - 当将某个账户设置为默认（isDefault == 1）时，自动把其他账户的默认标记清零
+        if (accountDTO.getIsDefault() != null && accountDTO.getIsDefault() == 1) {
+            this.lambdaUpdate()
+                    .eq(FinanceAccount::getUserId, userId)
+                    .eq(FinanceAccount::getDelFlag, 0)
+                    .ne(FinanceAccount::getId, dbAccount.getId())
+                    .set(FinanceAccount::getIsDefault, 0)
+                    .update();
+            account.setIsDefault(1);
+        }
 
         // 5. 执行更新
         boolean success = this.updateById(account);

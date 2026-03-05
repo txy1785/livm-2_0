@@ -15,6 +15,7 @@ export interface FinanceAccount {
     balance: number
     remark?: string
     sort: number
+    isDefault?: number // 0-普通账户，1-默认账户
     createTime: string
     updateTime: string
   }
@@ -32,6 +33,7 @@ export interface FinanceAccount {
     balance?: number
     remark?: string
     sort?: number
+    isDefault?: number // 0-普通账户，1-默认账户
   }
   
   /**

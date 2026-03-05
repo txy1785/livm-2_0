@@ -111,6 +111,7 @@
         size="420px"
         :with-header="true"
         direction="rtl"
+        class="ai-assistant-drawer"
       >
         <AiChatWindow />
       </el-drawer>
@@ -286,6 +287,12 @@ const handleThemeChange = (command: string) => {
   right: 24px;
   bottom: 24px;
   z-index: 3000;
+}
+
+/* AI 助手抽屉：去掉默认 body padding，让聊天区域铺满整个弹窗 */
+:deep(.ai-assistant-drawer .el-drawer__body) {
+  padding: 0;
+  overflow: hidden;
 }
 
 .header-actions {

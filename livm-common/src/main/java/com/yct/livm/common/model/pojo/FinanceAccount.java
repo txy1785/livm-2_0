@@ -2,9 +2,8 @@ package com.yct.livm.common.model.pojo;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-
+import lombok.EqualsAndHashCode;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * @Author: Gx
@@ -12,6 +11,7 @@ import java.time.LocalDateTime;
  * @Description: 财务账户实体类
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @TableName("finance_account")
 public class FinanceAccount extends BaseEntity{
 
@@ -58,5 +58,12 @@ public class FinanceAccount extends BaseEntity{
      */
     @TableField("sort")
     private Integer sort;
+
+    /**
+     * 是否默认账户：0-否，1-是
+     * 数据库字段名按你当前表结构使用 is_default（注意拼写）
+     */
+    @TableField("is_default")
+    private Integer isDefault;
 
 }

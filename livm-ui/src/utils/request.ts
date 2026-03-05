@@ -6,7 +6,8 @@ import { analyzeError, ErrorType, formatErrorMessage } from './errorHandler'
 // 创建 Axios 实例
 const service = axios.create({
   // 不配置 baseURL，直接在各个 API 中写完整路径，例如：/api/front/notes
-  timeout: 10000,
+  // 将全局超时时间适当放宽，避免正常稍慢接口频繁被判定为“网络超时”
+  timeout: 20000,
 })
 
 // 请求拦截器：自动携带 token（从用户状态中获取）
@@ -59,7 +60,7 @@ service.interceptors.response.use(
     const errorInfo = analyzeError(error)
     const message = formatErrorMessage(errorInfo)
     
-    // 获取请求URL，判断是否为轮询接口
+    // 获取请求URL，判断是否为轮询接口（例如未读消息轮询）
     const requestUrl = error.config?.url || ''
     const isPollingRequest = requestUrl.includes('/notifications/unread-count')
 
@@ -106,7 +107,18 @@ service.interceptors.response.use(
         break
 
       case ErrorType.NETWORK:
-        // 网络错误：提供重试建议
+        // 轮询接口的网络/超时错误：静默处理，避免频繁打扰用户
+        if (isPollingRequest) {
+          if (import.meta.env.DEV) {
+            console.warn('轮询接口网络异常，已静默处理：', {
+              url: requestUrl,
+              detail: errorInfo,
+            })
+          }
+          return Promise.reject(error)
+        }
+
+        // 普通接口的网络错误：提供重试建议
         ElMessage.error({
           message: message,
           duration: 5000,

@@ -11,15 +11,18 @@ import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceRecord;
 import com.yct.livm.web.front.mapper.FinanceRecordMapper;
+import com.yct.livm.web.front.service.IFinanceAccountService;
 import com.yct.livm.web.front.service.IFinanceRecordService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 /**
@@ -30,6 +33,12 @@ import java.util.stream.Collectors;
 @Service
 public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, FinanceRecord>
         implements IFinanceRecordService {
+
+    private final IFinanceAccountService accountService;
+
+    public FinanceRecordServiceImpl(IFinanceAccountService accountService) {
+        this.accountService = accountService;
+    }
     @Override
     public IPage<FinanceRecord> pageRecords(
             Page<FinanceRecord> page,
@@ -73,7 +82,36 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Long createRecord(FinanceRecordCreateDTO recordCreateDTO, Long userId) {
+        // 1) 校验账户归属
+        FinanceAccount account = accountService.getAccountById(recordCreateDTO.getAccountId(), userId);
+
+        // 2) 非转账记录：创建账单时同步更新账户余额
+        // 说明：转账记录由 transfer() 先行更新账户余额，这里避免重复增减。
+        // 约定：转账记录 categoryId 为空。
+        if (recordCreateDTO.getCategoryId() != null) {
+            BigDecimal amount = recordCreateDTO.getAmount();
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException(ResultCode.BAD_REQUEST, "金额必须大于0");
+            }
+
+            Integer recordType = recordCreateDTO.getRecordType();
+            if (Objects.equals(recordType, 1)) {
+                // 收入：余额增加
+                account.setBalance(account.getBalance().add(amount));
+            } else if (Objects.equals(recordType, 2)) {
+                // 支出：余额扣减（不足则拒绝）
+                if (account.getBalance().compareTo(amount) < 0) {
+                    throw new BusinessException(ResultCode.BAD_REQUEST, "账户余额不足");
+                }
+                account.setBalance(account.getBalance().subtract(amount));
+            } else {
+                throw new BusinessException(ResultCode.BAD_REQUEST, "记录类型不合法");
+            }
+            accountService.updateById(account);
+        }
+
         FinanceRecord record = new FinanceRecord();
         // 复制属性
         BeanUtils.copyProperties(recordCreateDTO, record);
@@ -142,7 +180,9 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
         LambdaQueryWrapper<FinanceRecord> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FinanceRecord::getUserId, userId)
                 .eq(FinanceRecord::getRecordType, recordType)
-                .eq(FinanceRecord::getDelFlag, 0);
+                .eq(FinanceRecord::getDelFlag, 0)
+                // 说明：转账等特殊记录的 categoryId 允许为 null，这里做分类汇总时直接过滤掉，以免 groupingBy 产生 null key
+                .isNotNull(FinanceRecord::getCategoryId);
         if (startDate != null) {
             wrapper.ge(FinanceRecord::getRecordDate, startDate);
         }

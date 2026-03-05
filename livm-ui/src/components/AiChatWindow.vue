@@ -1,14 +1,10 @@
 <template>
   <div class="ai-chat-window">
-    <el-card shadow="never" class="chat-card">
-      <template #header>
-        <div class="chat-header">
-          <div class="title">
-            <span class="main-title">LIVM 智能助手</span>
-            <span class="sub-title">聊一聊，帮你快速创建日程</span>
-          </div>
-        </div>
-      </template>
+    <div class="chat-shell">
+      <!-- 轻量提示（抽屉本身已有标题，这里只保留一句说明） -->
+      <div class="chat-top-hint">
+        聊一聊，帮你快速创建日程、记录收支
+      </div>
 
       <div class="chat-body">
         <el-scrollbar ref="scrollbarRef" class="chat-scroll">
@@ -27,12 +23,17 @@
                 </div>
               </div>
 
-              <!-- AI 文本消息 -->
+              <!-- AI 文本消息（支持 Markdown 渲染） -->
+              <!-- 需求：AI 不需要头像区域、不需要聊天气泡，内容更靠左、占用更大宽度 -->
               <div v-else-if="msg.from === 'ai' && msg.type === 'text'" class="message-row message-row-ai">
-                <div class="message-avatar ai-avatar">AI</div>
-                <div class="message-bubble ai-bubble">
-                  <div class="message-content">
-                    <span>{{ msg.content }}</span>
+                <div class="ai-content">
+                  <div class="message-content ai-markdown-content">
+                    <!-- 使用 v-md-editor 的预览模式渲染 Markdown -->
+                    <v-md-editor
+                      :model-value="msg.content || ''"
+                      mode="preview"
+                      class="ai-markdown-viewer"
+                    />
                   </div>
                   <div class="message-meta">
                     <span class="time">{{ msg.time }}</span>
@@ -45,8 +46,8 @@
                 v-else-if="msg.from === 'ai' && msg.type === 'schedule-card' && msg.data"
                 class="message-row message-row-ai"
               >
-                <div class="message-avatar ai-avatar">AI</div>
-                <div class="message-bubble ai-bubble schedule-bubble">
+                <!-- 需求：AI 不需要头像区域、不需要聊天气泡 -->
+                <div class="ai-content">
                   <el-card class="schedule-card" shadow="always">
                     <div class="schedule-card-header">
                       <div class="title-row">
@@ -98,6 +99,97 @@
                   </div>
                 </div>
               </div>
+
+              <!-- AI 财务记录确认卡片 -->
+              <div
+                v-else-if="msg.from === 'ai' && msg.type === 'finance-record-card' && msg.financeData"
+                class="message-row message-row-ai"
+              >
+                <!-- 需求：AI 不需要头像区域、不需要聊天气泡 -->
+                <div class="ai-content">
+                  <el-card class="finance-card" shadow="always">
+                    <div class="finance-card-header">
+                      <div class="title-row">
+                        <span class="label">财务记录草稿</span>
+                        <span class="status" :class="`status-${msg.financeData.status || 'pending'}`">
+                          {{
+                            msg.financeData.status === 'saved'
+                              ? '已保存'
+                              : msg.financeData.status === 'cancelled'
+                                ? '已取消'
+                                : '待确认'
+                          }}
+                        </span>
+                      </div>
+                      <div class="finance-type" :class="msg.financeData.recordType === 1 ? 'type-income' : 'type-expense'">
+                        {{ msg.financeData.recordType === 1 ? '收入' : '支出' }}
+                      </div>
+                    </div>
+                    <div class="finance-card-body">
+                      <div class="finance-row amount-row">
+                        <span class="label">金额</span>
+                        <span class="value" :class="msg.financeData.recordType === 1 ? 'amount-income' : 'amount-expense'">
+                          ¥{{ formatAmount(msg.financeData.amount) }}
+                        </span>
+                      </div>
+                      <div class="finance-row">
+                        <span class="label">日期</span>
+                        <span class="value">{{ msg.financeData.recordDate }}</span>
+                      </div>
+          <!-- 需求：创建账单时必须提供“账户信息”给用户选择，并优先显示默认账户 -->
+          <div class="finance-row">
+            <span class="label">账户</span>
+            <div class="value">
+              <el-select
+                v-model="msg.financeData.accountId"
+                filterable
+                placeholder="请选择账户"
+                style="width: 220px"
+                :loading="accountLoading"
+                @visible-change="handleAccountSelectVisible"
+                @change="() => msg.financeData && syncFinanceAccountName(msg.financeData)"
+              >
+                <el-option
+                  v-for="acc in accountList"
+                  :key="acc.id"
+                  :label="`${acc.accountName}${acc.isDefault === 1 ? '（默认）' : ''}  ·  ¥${formatAmount(acc.balance)}`"
+                  :value="acc.id"
+                />
+              </el-select>
+            </div>
+          </div>
+                      <div v-if="msg.financeData.categoryName" class="finance-row">
+                        <span class="label">分类</span>
+                        <span class="value">{{ msg.financeData.categoryName }}</span>
+                      </div>
+                      <div v-if="msg.financeData.remark" class="finance-row">
+                        <span class="label">备注</span>
+                        <span class="value">{{ msg.financeData.remark }}</span>
+                      </div>
+                    </div>
+                    <div class="finance-card-footer">
+                      <el-button
+                        type="primary"
+                        size="small"
+                        :disabled="msg.financeData.status === 'saved' || msg.financeData.status === 'cancelled'"
+                        @click="handleConfirmFinanceRecord(msg)"
+                      >
+                        确认并保存
+                      </el-button>
+                      <el-button
+                        size="small"
+                        :disabled="msg.financeData.status === 'saved' || msg.financeData.status === 'cancelled'"
+                        @click="handleCancelFinanceRecord(msg)"
+                      >
+                        取消
+                      </el-button>
+                    </div>
+                  </el-card>
+                  <div class="message-meta">
+                    <span class="time">{{ msg.time }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- 加载中提示 -->
@@ -115,6 +207,8 @@
               <ul>
                 <li>「帮我创建一个明天下午 3 点到 4 点的健身计划，标题叫做力量训练」</li>
                 <li>「周六上午 9 点到 11 点安排写论文」</li>
+                <li>「我今天午饭花了10块钱」</li>
+                <li>「收到工资5000元，存入工资卡」</li>
               </ul>
             </div>
           </div>
@@ -129,7 +223,7 @@
           resize="none"
           maxlength="500"
           show-word-limit
-          placeholder="和 LIVM 助手聊一聊，例如：帮我创建一个明天下午三点到四点的健身计划"
+          placeholder="和 LIVM 助手聊一聊，例如：帮我创建一个明天下午三点到四点的健身计划，或：我今天午饭花了10块钱"
           @keydown.enter.exact.prevent="handleSend"
         />
         <div class="footer-actions">
@@ -138,19 +232,24 @@
           </el-button>
         </div>
       </div>
-    </el-card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { chatWithAi } from '@/api/ai'
-import { createSchedule } from '@/api/schedule'
+// NOTE: 这里使用相对路径，避免某些环境下 @/ 别名未被 linter 正确解析
+import { chatWithAi } from '../api/ai'
+import { createSchedule } from '../api/schedule'
+import { createRecord } from '../api/finance/record'
+import { listAccounts } from '../api/finance/account'
+import type { FinanceAccount } from '../api/finance/account'
 
 type MessageFrom = 'user' | 'ai'
-type MessageType = 'text' | 'schedule-card'
+type MessageType = 'text' | 'schedule-card' | 'finance-record-card'
 type ScheduleStatus = 'pending' | 'saved' | 'cancelled'
+type FinanceRecordStatus = 'pending' | 'saved' | 'cancelled'
 
 interface ScheduleCardData {
   title: string
@@ -160,6 +259,18 @@ interface ScheduleCardData {
   status?: ScheduleStatus
 }
 
+interface FinanceRecordCardData {
+  recordType: number  // 1-收入，2-支出
+  amount: number
+  recordDate: string
+  accountId: number | null
+  categoryId: number | null
+  remark?: string
+  accountName?: string  // 前端显示用
+  categoryName?: string  // 前端显示用
+  status?: FinanceRecordStatus
+}
+
 interface ChatMessage {
   id: string
   from: MessageFrom
@@ -167,6 +278,7 @@ interface ChatMessage {
   time: string
   content?: string
   data?: ScheduleCardData
+  financeData?: FinanceRecordCardData
 }
 
 const messages = reactive<ChatMessage[]>([])
@@ -174,6 +286,51 @@ const inputText = ref('')
 const loading = ref(false)
 const scrollbarRef = ref()
 const sessionId = ref<string | undefined>(undefined)
+
+// 财务：账户列表（用于 AI 账单草稿的“账户选择”）
+const accountList = ref<FinanceAccount[]>([])
+const accountLoading = ref(false)
+
+async function ensureAccountListLoaded() {
+  if (accountLoading.value) return
+  if (accountList.value.length > 0) return
+  accountLoading.value = true
+  try {
+    const list = await listAccounts()
+    // 优先显示默认账户，其次按 sort / createTime 的后端排序结果（这里做一个稳定兜底排序）
+    accountList.value = (list || []).slice().sort((a: FinanceAccount, b: FinanceAccount) => {
+      const ad = a.isDefault === 1 ? 1 : 0
+      const bd = b.isDefault === 1 ? 1 : 0
+      if (ad !== bd) return bd - ad
+      return (a.sort ?? 0) - (b.sort ?? 0)
+    })
+  } catch {
+    // 具体错误已由 request 拦截器处理，这里静默即可
+  } finally {
+    accountLoading.value = false
+  }
+}
+
+// 用函数承接模板事件，避免在模板里出现 any / TS 类型标注导致的 lint/解析问题
+function handleAccountSelectVisible(visible: boolean) {
+  if (visible) {
+    ensureAccountListLoaded()
+  }
+}
+
+function getDefaultAccountId(): number | null {
+  const def = accountList.value.find((a: FinanceAccount) => a.isDefault === 1)
+  return def ? def.id : (accountList.value[0]?.id ?? null)
+}
+
+function syncFinanceAccountName(data: FinanceRecordCardData) {
+  if (!data.accountId) {
+    data.accountName = ''
+    return
+  }
+  const acc = accountList.value.find((a: FinanceAccount) => a.id === data.accountId)
+  data.accountName = acc?.accountName || ''
+}
 
 const formatTime = () => {
   const d = new Date()
@@ -211,6 +368,21 @@ const addScheduleCardMessage = (data: ScheduleCardData) => {
   })
 }
 
+const addFinanceRecordCardMessage = (data: FinanceRecordCardData) => {
+  messages.push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    from: 'ai',
+    type: 'finance-record-card',
+    financeData: data,
+    time: formatTime(),
+  })
+}
+
+const formatAmount = (amount: number | string): string => {
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount
+  return num.toFixed(2)
+}
+
 const handleSend = async () => {
   const text = inputText.value.trim()
   if (!text) {
@@ -225,7 +397,7 @@ const handleSend = async () => {
 
   loading.value = true
   try {
-    const reply = await chatWithAi({ message: text, scene: 'schedule_ai', sessionId: sessionId.value })
+    const reply = await chatWithAi({ message: text, sessionId: sessionId.value })
 
     // 保存 sessionId，保证多轮对话上下文连续
     if (reply && typeof (reply as any).sessionId === 'string') {
@@ -263,6 +435,7 @@ const handleSend = async () => {
       }
     }
 
+    // 处理日程卡片
     if (
       payload &&
       payload.action === 'SHOW_SCHEDULE_CARD' &&
@@ -278,6 +451,31 @@ const handleSend = async () => {
         status: 'pending',
       }
       addScheduleCardMessage(cardData)
+    }
+    // 处理财务记录卡片
+    else if (
+      payload &&
+      payload.action === 'SHOW_FINANCE_RECORD_CARD' &&
+      payload.data &&
+      typeof payload.data.recordType === 'number' &&
+      payload.data.amount !== undefined &&
+      typeof payload.data.recordDate === 'string'
+    ) {
+      // 确保账户列表已加载（用于默认账户选择 & 下拉展示）
+      await ensureAccountListLoaded()
+
+      const cardData: FinanceRecordCardData = {
+        recordType: payload.data.recordType,
+        amount: typeof payload.data.amount === 'string' ? parseFloat(payload.data.amount) : payload.data.amount,
+        recordDate: payload.data.recordDate,
+        // 账户选择：优先使用 AI 解析的 accountId，否则回退到“默认账户”
+        accountId: payload.data.accountId || getDefaultAccountId(),
+        categoryId: payload.data.categoryId || null,
+        remark: payload.data.remark || '',
+        status: 'pending',
+      }
+      syncFinanceAccountName(cardData)
+      addFinanceRecordCardMessage(cardData)
     } else {
       // 普通文本消息兜底：尽量只取真正的文本部分，避免把多余调试字段一起展示给用户
       let content = ''
@@ -341,6 +539,45 @@ const handleCancelSchedule = (msg: ChatMessage) => {
   if (msg.data.status === 'saved') return
   msg.data.status = 'cancelled'
 }
+
+const handleConfirmFinanceRecord = async (msg: ChatMessage) => {
+  if (!msg.financeData) return
+  if (msg.financeData.status === 'saved') return
+
+  if (!msg.financeData.accountId) {
+    ElMessage.warning('账户信息缺失，无法保存')
+    return
+  }
+
+  const payload: any = {
+    recordType: msg.financeData.recordType,
+    amount: msg.financeData.amount,
+    recordDate: msg.financeData.recordDate,
+    accountId: msg.financeData.accountId,
+  }
+  
+  // 只有存在时才添加可选字段
+  if (msg.financeData.categoryId) {
+    payload.categoryId = msg.financeData.categoryId
+  }
+  if (msg.financeData.remark) {
+    payload.remark = msg.financeData.remark
+  }
+
+  try {
+    await createRecord(payload)
+    msg.financeData.status = 'saved'
+    ElMessage.success('财务记录创建成功')
+  } catch {
+    // 具体错误已由 request 拦截器提示
+  }
+}
+
+const handleCancelFinanceRecord = (msg: ChatMessage) => {
+  if (!msg.financeData) return
+  if (msg.financeData.status === 'saved') return
+  msg.financeData.status = 'cancelled'
+}
 </script>
 
 <style scoped>
@@ -348,34 +585,37 @@ const handleCancelSchedule = (msg: ChatMessage) => {
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: #ffffff;
 }
 
-.chat-card {
+/* =========================
+ * 可手动微调的样式参数（你后续想微调就改这里）
+ * - AI 字号：--ai-font-size
+ * - AI 行距：--ai-line-height
+ * - AI 内容最大宽度：--ai-max-width
+ * - 用户气泡最大宽度：--user-bubble-max-width
+ * ========================= */
+.ai-chat-window {
+  --ai-font-size: 12px;      /* ✅ 调小字体：12~14px 都可以 */
+  --ai-line-height: 1.45;    /* ✅ 调小行距：1.35~1.6 */
+  --ai-max-width: 100%;      /* ✅ AI 内容占弹窗比例：80%~100% */
+  --user-bubble-max-width: 70%;
+}
+
+.chat-shell {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
 }
 
-.chat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.title {
-  display: flex;
-  flex-direction: column;
-}
-
-.main-title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.sub-title {
+.chat-top-hint {
+  padding: 10px 16px;
   font-size: 12px;
   color: var(--el-text-color-secondary);
-  margin-top: 4px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
 }
 
 .chat-body {
@@ -388,7 +628,8 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 }
 
 .chat-messages {
-  padding: 12px 4px;
+  padding: 14px 12px;
+  background: #ffffff;
 }
 
 .chat-message-wrapper {
@@ -402,6 +643,11 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 
 .message-row-user {
   flex-direction: row-reverse;
+}
+
+.message-row-ai {
+  /* AI 回复不需要头像区域，内容靠左 */
+  justify-content: flex-start;
 }
 
 .message-avatar {
@@ -425,7 +671,7 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 }
 
 .message-bubble {
-  max-width: 70%;
+  max-width: var(--user-bubble-max-width);
   border-radius: 16px;
   padding: 8px 12px;
   position: relative;
@@ -438,16 +684,70 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 
 .ai-bubble {
   background: #f3f4f6;
+  /* AI 回复通常包含表格/长文本，适当放宽气泡宽度 */
+  max-width: 100%;
 }
 
-.schedule-bubble {
-  padding: 4px;
-  background: transparent;
+/* AI 回复内容块（无气泡/无头像） */
+.ai-content {
+  width: var(--ai-max-width);
+  padding: 2px 0;
 }
 
 .message-content {
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+/* AI Markdown 输出样式优化 */
+.ai-markdown-content {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ai-markdown-viewer {
+  padding: 0;
+}
+
+.ai-markdown-viewer :deep(.v-md-editor) {
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.ai-markdown-viewer :deep(.v-md-editor__toolbar) {
+  display: none;
+}
+
+.ai-markdown-viewer :deep(.v-md-editor__main) {
+  padding: 0;
+}
+
+.ai-markdown-viewer :deep(.github-markdown-body) {
+  background-color: transparent;
+  font-size: var(--ai-font-size);
+  line-height: var(--ai-line-height);
+  word-break: normal;
+}
+
+.ai-markdown-viewer :deep(table) {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+}
+
+.ai-markdown-viewer :deep(th),
+.ai-markdown-viewer :deep(td) {
+  border: 1px solid #ebeef5;
+  padding: 6px 8px;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.ai-markdown-viewer :deep(code) {
+  background-color: #f5f7fa;
+  padding: 2px 4px;
+  border-radius: 3px;
 }
 
 .message-meta {
@@ -485,8 +785,9 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 
 .chat-footer {
   border-top: 1px solid var(--el-border-color-lighter);
-  padding-top: 8px;
-  margin-top: 8px;
+  padding: 12px 12px 14px;
+  margin-top: 0;
+  background: #ffffff;
 }
 
 .footer-actions {
@@ -555,6 +856,80 @@ const handleCancelSchedule = (msg: ChatMessage) => {
 
 .status-cancelled {
   color: var(--el-text-color-disabled);
+}
+
+.finance-card {
+  width: 300px;
+}
+
+.finance-card-header .title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.finance-card-header .label {
+  font-size: 12px;
+  color: var(--el-color-primary);
+}
+
+.finance-type {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.type-income {
+  color: var(--el-color-success);
+}
+
+.type-expense {
+  color: var(--el-color-danger);
+}
+
+.finance-card-body {
+  margin-top: 8px;
+}
+
+.finance-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.amount-row {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.finance-row .label {
+  color: var(--el-text-color-secondary);
+}
+
+.finance-row .value {
+  font-weight: 500;
+}
+
+.amount-income {
+  color: var(--el-color-success);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.amount-expense {
+  color: var(--el-color-danger);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.finance-card-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 </style>
 

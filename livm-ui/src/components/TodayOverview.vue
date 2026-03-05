@@ -20,7 +20,7 @@
             <span class="tab-label">
               <el-icon><List /></el-icon>
               今日待办
-              <el-badge :value="overview?.statistics?.totalTasks || 0" :max="99" class="tab-badge" />
+              <el-badge v-if="(overview?.statistics?.totalTasks || 0) > 0" :value="overview?.statistics?.totalTasks || 0" :max="99" class="tab-badge" />
             </span>
           </template>
 
@@ -73,7 +73,7 @@
             <span class="tab-label">
               <el-icon><Calendar /></el-icon>
               今日日程
-              <el-badge :value="overview?.statistics?.totalSchedules || 0" :max="99" class="tab-badge" />
+              <el-badge v-if="(overview?.statistics?.totalSchedules || 0) > 0" :value="overview?.statistics?.totalSchedules || 0" :max="99" class="tab-badge" />
             </span>
           </template>
 
@@ -105,6 +105,7 @@
               <el-icon><Warning /></el-icon>
               已逾期
               <el-badge
+                v-if="(overview?.statistics?.overdueCount || 0) > 0"
                 :value="overview?.statistics?.overdueCount || 0"
                 :max="99"
                 type="danger"
