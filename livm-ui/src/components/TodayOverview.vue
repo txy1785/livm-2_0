@@ -20,7 +20,7 @@
             <span class="tab-label">
               <el-icon><List /></el-icon>
               今日待办
-              <el-badge v-if="(overview?.statistics?.totalTasks || 0) > 0" :value="overview?.statistics?.totalTasks || 0" :max="99" class="tab-badge" />
+              <el-badge v-if="(overview?.todayTasks?.length || 0) > 0" :value="overview?.todayTasks?.length || 0" :max="99" class="tab-badge" />
             </span>
           </template>
 

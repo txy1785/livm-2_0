@@ -19,7 +19,8 @@ spring:
     # 这里使用 Spring AI 的 OpenAI Starter，结合通义千问的 OpenAI 兼容模式
     openai:
       # 使用你的 Qwen API Key，通过环境变量注入，避免写死在仓库中
-      api-key: ${LIVM_QWEN_API_KEY:dummy-placeholder}
+#      api-key: ${LIVM_QWEN_API_KEY:dummy-placeholder}
+      api-key: sk-bd5fcde4406f4a8ca9f5ed44878121bb
       # 通义千问 OpenAI 兼容模式的 Base URL（按官方文档配置）
 #      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
       base-url: https://dashscope.aliyuncs.com/compatible-mode

@@ -383,6 +383,21 @@ const formatAmount = (amount: number | string): string => {
   return num.toFixed(2)
 }
 
+/**
+ * 从可能包含 Markdown 代码块的文本中提取纯 JSON 字符串。
+ * 大模型可能将工具返回的 JSON 包裹在 ```json ... ``` 或 ``` ... ``` 中。
+ */
+function extractJsonFromContent(content: string): string {
+  if (!content || typeof content !== 'string') return ''
+  const trimmed = content.trim()
+  // 匹配 ```json ... ``` 或 ``` ... ```
+  const codeBlockMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```\s*$/m)
+  if (codeBlockMatch) {
+    return codeBlockMatch[1].trim()
+  }
+  return trimmed
+}
+
 const handleSend = async () => {
   const text = inputText.value.trim()
   if (!text) {
@@ -414,21 +429,23 @@ const handleSend = async () => {
     }
 
     if (typeof raw === 'string') {
-      // 纯字符串：尝试当作 JSON 指令解析
+      // 纯字符串：剥离可能的 Markdown 代码块后尝试 JSON 解析
       try {
-        payload = JSON.parse(raw)
+        const jsonStr = extractJsonFromContent(raw)
+        payload = jsonStr ? JSON.parse(jsonStr) : null
       } catch {
         payload = null
       }
     } else if (raw && typeof raw === 'object') {
       // 已经是对象：
       // 1. 若本身就是 { action, data } 结构，直接使用
-      // 2. 若是 { reply: string }，再尝试对 reply 做一次 JSON 解析
+      // 2. 若是 { reply: string }，剥离 Markdown 代码块后再 JSON 解析
       if ((raw as any).action && (raw as any).data) {
         payload = raw
       } else if (typeof (raw as any).reply === 'string') {
         try {
-          payload = JSON.parse((raw as any).reply)
+          const jsonStr = extractJsonFromContent((raw as any).reply)
+          payload = jsonStr ? JSON.parse(jsonStr) : null
         } catch {
           payload = null
         }
