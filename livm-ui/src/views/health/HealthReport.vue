@@ -504,9 +504,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.health-report-page {
-  padding: 20px;
-}
+.health-report-page { padding: 4px; }
+.health-report-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
 
 .page-header {
   margin-bottom: 16px;
@@ -514,12 +513,16 @@ onUnmounted(() => {
 
 .page-header h2 {
   margin: 0;
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #0f172a;
 }
 
 .filter-bar {
   margin-top: 16px;
+  padding: 14px 14px 0;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
 }
 
 .report-content {

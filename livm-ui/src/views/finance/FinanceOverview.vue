@@ -65,24 +65,23 @@ function go(path: string) {
 </script>
 
 <style scoped>
-.finance-overview-page {
-  padding: 20px;
-}
-
+.finance-overview-page { padding: 4px; }
 .intro-card {
   margin-bottom: 20px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
 }
 
 .intro-header h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #0f172a;
 }
 
 .intro-subtitle {
   margin: 0;
   font-size: 14px;
-  color: #909399;
+  color: #64748b;
 }
 
 .entry-row {

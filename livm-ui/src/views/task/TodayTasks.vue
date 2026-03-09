@@ -1,50 +1,55 @@
 <template>
-  <div class="today-tasks-page">
-    <el-card shadow="never">
+  <div class="page-shell">
+    <el-card shadow="never" class="panel-card">
       <template #header>
         <div class="page-header">
-          <h2>今日任务</h2>
-          <el-button type="primary" @click="handleRefresh">
+          <div class="left">
+            <h2>待办事项</h2>
+            <p class="page-subtitle">管理你的日常任务</p>
+          </div>
+          <el-button class="add-btn" type="primary" @click="handleRefresh">
             <el-icon><Refresh /></el-icon>
             刷新
           </el-button>
         </div>
       </template>
 
-      <div v-loading="loading" class="tasks-container">
-        <template v-if="!loading">
-          <EmptyState
-            v-if="todayTasks.length === 0 && overdueTasks.length === 0"
-            type="task"
-            @action="handleCreateTask"
-          />
+      <div class="list-panel">
+        <div v-loading="loading" class="tasks-container">
+          <template v-if="!loading">
+            <EmptyState
+              v-if="todayTasks.length === 0 && overdueTasks.length === 0"
+              type="task"
+              @action="handleCreateTask"
+            />
 
-          <template v-else>
-            <div v-if="todayTasks.length > 0">
-              <h3 class="section-title">今日到期 / 进行中</h3>
-              <div class="tasks-grid">
-                <TaskCard
-                  v-for="task in todayTasks"
-                  :key="task.id"
-                  :task="task"
-                  @click="handleTaskClick"
-                />
+            <template v-else>
+              <div v-if="todayTasks.length > 0" class="todo-section">
+                <h3 class="section-title">待完成 ({{ todayTasks.length }})</h3>
+                <div class="tasks-grid">
+                  <TaskCard
+                    v-for="task in todayTasks"
+                    :key="task.id"
+                    :task="task"
+                    @click="handleTaskClick"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div v-if="overdueTasks.length > 0" class="overdue-section">
-              <h3 class="section-title">逾期未完成</h3>
-              <div class="tasks-grid">
-                <TaskCard
-                  v-for="task in overdueTasks"
-                  :key="task.id"
-                  :task="task"
-                  @click="handleTaskClick"
-                />
+              <div v-if="overdueTasks.length > 0" class="overdue-section">
+                <h3 class="section-title">逾期未完成 ({{ overdueTasks.length }})</h3>
+                <div class="tasks-grid">
+                  <TaskCard
+                    v-for="task in overdueTasks"
+                    :key="task.id"
+                    :task="task"
+                    @click="handleTaskClick"
+                  />
+                </div>
               </div>
-            </div>
+            </template>
           </template>
-        </template>
+        </div>
       </div>
     </el-card>
 
@@ -94,19 +99,9 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="开始时间">
+        <el-form-item label="截止时间" prop="deadline">
           <el-date-picker
-            v-model="form.startTime"
-            type="datetime"
-            value-format="YYYY-MM-DDTHH:mm:ss"
-            placeholder="选择开始时间"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="截止时间" prop="endTime">
-          <el-date-picker
-            v-model="form.endTime"
+            v-model="form.deadline"
             type="datetime"
             value-format="YYYY-MM-DDTHH:mm:ss"
             placeholder="选择截止时间（可延期）"
@@ -179,6 +174,7 @@ const form = reactive<{
 
 const rules: FormRules = {
   taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
+  deadline: [{ required: true, message: '请选择截止时间', trigger: 'change' }],
 }
 
 async function loadTodayTasks() {
@@ -279,35 +275,71 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.today-tasks-page {
-  padding: 20px;
+.page-shell { padding: 4px; }
+.panel-card {
+  border-radius: 18px;
+  border: 1px solid #e6dfd6;
+  background: #f8f4ee;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
-
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
-
+.page-header .left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .page-header h2 {
   margin: 0;
-  font-size: 20px;
-  color: #303133;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #2a1f17;
+}
+.page-subtitle {
+  margin: 0;
+  font-size: 22px;
+  color: #4a3a30;
+}
+
+.add-btn {
+  border-radius: 12px;
+  border-color: #efc9a6;
+  background: #efc9a6;
+  color: #fff;
+}
+
+.list-panel {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f6f1ea;
+  border: 1px solid #e6dfd6;
 }
 
 .tasks-container {
   min-height: 200px;
 }
 
+.todo-section,
+.overdue-section {
+  margin-top: 0;
+}
+
 .section-title {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
+  margin: 0 0 14px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #2a1f17;
 }
 
 .overdue-section {
-  margin-top: 24px;
+  margin-top: 26px;
 }
 
 .tasks-grid {

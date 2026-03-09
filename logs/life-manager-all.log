@@ -2882,3 +2882,42 @@ Caused by: java.net.SocketException: Connection reset
 2026-03-09 14:05:23.770 [RMI TCP Connection(2)-172.20.0.1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@247fdd18
 2026-03-09 14:05:23.778 [RMI TCP Connection(2)-172.20.0.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
 2026-03-09 14:06:13.685 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-03-09 15:43:33.288 [http-nio-8089-exec-2] INFO  com.yct.livm.common.service.TokenBlacklistService - Token added to blacklist: userId=1, username=testuser, reason=USER_LOGOUT
+2026-03-09 15:43:33.481 [http-nio-8089-exec-2] INFO  com.yct.livm.common.service.UserSessionService - Session removed: userId=1, sessionId=186447d2-551a-485b-9f27-48e96bc3520f
+2026-03-09 15:43:33.482 [http-nio-8089-exec-2] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 15:43:33.499 [http-nio-8089-exec-2] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 15:43:33.500 [http-nio-8089-exec-2] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:user:info:1
+2026-03-09 15:46:49.447 [http-nio-8089-exec-5] INFO  com.yct.livm.common.service.UserSessionService - Session created: userId=1, sessionId=07ed4813-d884-4b54-b3f6-bb7aad5191d4
+2026-03-09 15:46:53.932 [http-nio-8089-exec-8] INFO  com.yct.livm.common.service.TokenBlacklistService - Token added to blacklist: userId=1, username=testuser, reason=USER_LOGOUT
+2026-03-09 15:46:53.934 [http-nio-8089-exec-8] INFO  com.yct.livm.common.service.UserSessionService - Session removed: userId=1, sessionId=07ed4813-d884-4b54-b3f6-bb7aad5191d4
+2026-03-09 15:46:53.934 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 15:46:53.935 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 15:46:53.935 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:user:info:1
+2026-03-09 15:51:39.368 [http-nio-8089-exec-9] INFO  com.yct.livm.common.service.UserSessionService - Session created: userId=1, sessionId=a0fabb15-3dcd-4555-9d98-dfcfab67512f
+2026-03-09 16:28:41.850 [http-nio-8089-exec-8] INFO  com.yct.livm.common.service.TokenBlacklistService - Token added to blacklist: userId=1, username=testuser, reason=USER_LOGOUT
+2026-03-09 16:28:41.873 [http-nio-8089-exec-8] INFO  com.yct.livm.common.service.UserSessionService - Session removed: userId=1, sessionId=a0fabb15-3dcd-4555-9d98-dfcfab67512f
+2026-03-09 16:28:41.874 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 16:28:41.876 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 16:28:41.877 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:user:info:1
+2026-03-09 16:28:47.247 [http-nio-8089-exec-10] INFO  com.yct.livm.common.service.UserSessionService - Session created: userId=1, sessionId=9f4617a5-6a76-45f1-a0e8-2cbfeff02e02
+2026-03-09 16:52:13.445 [http-nio-8089-exec-7] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 开始检查逾期任务...
+2026-03-09 16:52:13.551 [http-nio-8089-exec-7] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 检查完成，共创建 3 条逾期任务提醒
+2026-03-09 16:52:23.224 [http-nio-8089-exec-10] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 开始检查逾期任务...
+2026-03-09 16:52:23.228 [http-nio-8089-exec-10] INFO  c.y.l.w.front.service.impl.NotificationServiceImpl - 检查完成，共创建 0 条逾期任务提醒
+2026-03-09 17:44:08.328 [http-nio-8089-exec-10] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 17:44:08.332 [http-nio-8089-exec-10] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 17:47:21.348 [http-nio-8089-exec-3] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 17:47:21.349 [http-nio-8089-exec-3] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 17:47:21.349 [http-nio-8089-exec-3] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:detail:5
+2026-03-09 17:47:25.140 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 17:47:25.140 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 17:47:25.141 [http-nio-8089-exec-8] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:detail:9
+2026-03-09 17:47:28.075 [http-nio-8089-exec-1] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 17:47:28.075 [http-nio-8089-exec-1] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 17:47:28.075 [http-nio-8089-exec-1] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:detail:9
+2026-03-09 18:29:34.894 [http-nio-8089-exec-9] INFO  com.yct.livm.common.service.TokenBlacklistService - Token added to blacklist: userId=1, username=testuser, reason=USER_LOGOUT
+2026-03-09 18:29:34.939 [http-nio-8089-exec-9] INFO  com.yct.livm.common.service.UserSessionService - Session removed: userId=1, sessionId=9f4617a5-6a76-45f1-a0e8-2cbfeff02e02
+2026-03-09 18:29:34.940 [http-nio-8089-exec-9] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:dashboard:summary:1
+2026-03-09 18:29:34.949 [http-nio-8089-exec-9] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:task:today:1
+2026-03-09 18:29:34.949 [http-nio-8089-exec-9] DEBUG com.yct.livm.common.utils.CacheService - Cache deleted: livm:user:info:1
+2026-03-09 18:33:33.217 [http-nio-8089-exec-3] INFO  com.yct.livm.common.service.UserSessionService - Session created: userId=1, sessionId=c4058979-08d8-490a-8bda-26576fc1b3af

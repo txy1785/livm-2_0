@@ -507,39 +507,37 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.finance-budget-page {
-  padding: 20px;
-}
-
+.finance-budget-page { padding: 4px; }
+.finance-budget-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
 }
-
 .page-header h2 {
   margin: 0;
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #0f172a;
 }
-
 .filter-bar {
   margin-top: 16px;
+  padding: 14px 14px 0;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
 }
-
 .amount-text {
   font-weight: 600;
-  color: #409eff;
+  color: #2563eb;
 }
-
 .progress-text {
   font-size: 12px;
-  color: #909399;
+  color: #64748b;
   margin-top: 4px;
 }
-
 .text-muted {
-  color: #c0c4cc;
+  color: #94a3b8;
 }
+</style>
 </style>

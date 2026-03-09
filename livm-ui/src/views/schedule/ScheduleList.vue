@@ -1,6 +1,6 @@
 <template>
-  <div class="schedule-list-page">
-    <el-card shadow="never">
+  <div class="page-shell">
+    <el-card shadow="never" class="panel-card">
       <template #header>
         <div class="page-header">
           <div class="left">
@@ -1200,24 +1200,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.schedule-list-page {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
+.page-shell { padding: 4px; }
+.panel-card { border-radius: 14px; border: 1px solid #e5e7eb; }
+.page-header { display: flex; justify-content: space-between; align-items: center; }
+.page-header h2 { margin: 0; font-size: 22px; color: #0f172a; }
 
 .filter-bar {
-  margin-top: 12px;
+  margin-top: 16px;
+  padding: 14px 14px 0;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
 }
 
 .calendar-header {

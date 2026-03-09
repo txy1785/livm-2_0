@@ -495,10 +495,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.finance-report-page {
-  padding: 20px;
-}
-
+undefined
 .stats-row {
   margin-bottom: 20px;
 }

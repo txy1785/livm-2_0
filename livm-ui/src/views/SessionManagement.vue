@@ -1,18 +1,16 @@
 <template>
-  <div class="session-management-page">
-    <el-card shadow="never">
+  <div class="page-shell">
+    <el-card shadow="never" class="panel-card">
       <template #header>
         <div class="page-header">
-          <h2>登录设备管理</h2>
+          <h2 class="page-title">登录设备管理</h2>
         </div>
       </template>
 
-      <el-table v-loading="loading" :data="sessions" style="width: 100%">
+      <el-table v-loading="loading" :data="sessions" class="table-modern">
         <el-table-column prop="deviceType" label="设备类型" width="120">
           <template #default="{ row }">
-            <el-tag :type="getDeviceTagType(row.deviceType)">
-              {{ row.deviceType }}
-            </el-tag>
+            <el-tag :type="getDeviceTagType(row.deviceType)">{{ row.deviceType }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="browser" label="浏览器" width="120" />
@@ -20,14 +18,10 @@
         <el-table-column prop="ip" label="IP 地址" width="140" />
         <el-table-column prop="location" label="位置" width="120" />
         <el-table-column prop="loginTime" label="登录时间" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.loginTime) }}
-          </template>
+          <template #default="{ row }">{{ formatDateTime(row.loginTime) }}</template>
         </el-table-column>
         <el-table-column prop="lastAccessTime" label="最后活动" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.lastAccessTime) }}
-          </template>
+          <template #default="{ row }">{{ formatDateTime(row.lastAccessTime) }}</template>
         </el-table-column>
         <el-table-column label="当前设备" width="100">
           <template #default="{ row }">
@@ -36,15 +30,7 @@
         </el-table-column>
         <el-table-column label="操作" width="100">
           <template #default="{ row }">
-            <el-button
-              v-if="!row.isCurrent"
-              type="danger"
-              link
-              size="small"
-              @click="kickout(row)"
-            >
-              踢出
-            </el-button>
+            <el-button v-if="!row.isCurrent" type="danger" link size="small" @click="kickout(row)">踢出</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -132,20 +118,8 @@ function formatDateTime(timestamp: number) {
 </script>
 
 <style scoped>
-.session-management-page {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
+.page-shell { padding: 4px; }
+.panel-card { border-radius: 14px; border: 1px solid #e5e7eb; }
+.page-title { margin: 0; font-size: 22px; color: #0f172a; }
+.table-modern { border-radius: 12px; overflow: hidden; }
 </style>
-

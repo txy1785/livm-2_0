@@ -1,16 +1,16 @@
 <template>
-  <div class="notification-center-page">
-    <el-card shadow="never">
+  <div class="page-shell">
+    <el-card shadow="never" class="panel-card">
       <template #header>
         <div class="page-header">
-          <div class="page-header-left">
-            <h2>通知中心</h2>
-            <el-tag v-if="unreadCount > 0" type="danger" size="small" style="margin-left: 12px">
+          <div class="header-left">
+            <h2 class="page-title">通知中心</h2>
+            <el-tag v-if="unreadCount > 0" type="danger" size="small" class="count-tag">
               {{ unreadCount }} 条未读
             </el-tag>
           </div>
-          <div class="page-header-actions">
-            <el-button @click="handleCheckOverdueTasks" type="warning">
+          <div class="header-actions">
+            <el-button @click="handleCheckOverdueTasks" type="warning" plain>
               <el-icon><Refresh /></el-icon>
               检查逾期任务
             </el-button>
@@ -20,8 +20,7 @@
           </div>
         </div>
 
-        <!-- 筛选栏 -->
-        <div class="filter-bar">
+        <div class="filter-card">
           <el-form :inline="true" :model="query">
             <el-form-item label="状态">
               <el-select v-model="query.isRead" placeholder="全部" clearable style="width: 120px">
@@ -46,7 +45,6 @@
         </div>
       </template>
 
-      <!-- 通知列表 -->
       <div v-loading="loading" class="notification-list">
         <div v-if="notifications.length === 0" class="empty-state">
           <el-empty description="暂无通知" />
@@ -60,51 +58,31 @@
           @click="handleNotificationClick(notification)"
         >
           <div class="notification-icon">
-            <el-icon v-if="notification.notificationType === 1" color="#409eff">
-              <List />
-            </el-icon>
-            <el-icon v-else-if="notification.notificationType === 2" color="#67c23a">
-              <Calendar />
-            </el-icon>
-            <el-icon v-else color="#e6a23c">
-              <Bell />
-            </el-icon>
+            <el-icon v-if="notification.notificationType === 1" color="#2563eb"><List /></el-icon>
+            <el-icon v-else-if="notification.notificationType === 2" color="#059669"><Calendar /></el-icon>
+            <el-icon v-else color="#d97706"><Bell /></el-icon>
           </div>
 
           <div class="notification-content">
             <div class="notification-title">
               {{ notification.title }}
-              <el-tag v-if="notification.isRead === 0" type="danger" size="small" style="margin-left: 8px">
-                未读
-              </el-tag>
+              <el-tag v-if="notification.isRead === 0" type="danger" size="small" class="unread-tag">未读</el-tag>
             </div>
             <div class="notification-text">{{ notification.content }}</div>
             <div class="notification-time">{{ formatDateTime(notification.createTime) }}</div>
           </div>
 
           <div class="notification-actions">
-            <el-button
-              v-if="notification.isRead === 0"
-              type="primary"
-              link
-              size="small"
-              @click.stop="handleMarkRead(notification)"
-            >
+            <el-button v-if="notification.isRead === 0" type="primary" link size="small" @click.stop="handleMarkRead(notification)">
               标记已读
             </el-button>
-            <el-button
-              type="danger"
-              link
-              size="small"
-              @click.stop="handleDelete(notification)"
-            >
+            <el-button type="danger" link size="small" @click.stop="handleDelete(notification)">
               删除
             </el-button>
           </div>
         </div>
       </div>
 
-      <!-- 分页 -->
       <div class="pagination-bar" v-if="total > 0">
         <el-pagination
           background
@@ -148,16 +126,9 @@ const query = reactive({
 async function loadData() {
   loading.value = true
   try {
-    const res: any = await pageNotifications(
-      pageNum.value,
-      pageSize.value,
-      query.isRead,
-      query.type,
-    )
+    const res: any = await pageNotifications(pageNum.value, pageSize.value, query.isRead, query.type)
     notifications.value = res?.records || []
     total.value = res?.total || 0
-
-    // 加载未读数量
     await loadUnreadCount()
   } catch (error: any) {
     ElMessage.error(error.message || '加载通知失败')
@@ -231,10 +202,7 @@ async function handleCheckOverdueTasks() {
 
 async function handleDelete(notification: Notification) {
   try {
-    await ElMessageBox.confirm('确定要删除这条通知吗？', '提示', {
-      type: 'warning',
-    })
-
+    await ElMessageBox.confirm('确定要删除这条通知吗？', '提示', { type: 'warning' })
     await deleteNotification(notification.id)
     ElMessage.success('删除成功')
     loadData()
@@ -274,105 +242,24 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.notification-center-page {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-header-left {
-  display: flex;
-  align-items: center;
-}
-
-.page-header-left h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.filter-bar {
-  margin-top: 16px;
-}
-
-.notification-list {
-  min-height: 400px;
-}
-
-.empty-state {
-  padding: 40px 0;
-}
-
-.notification-item {
-  display: flex;
-  padding: 16px;
-  margin-bottom: 12px;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: #fff;
-}
-
-.notification-item:hover {
-  border-color: #409eff;
-  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
-}
-
-.notification-item.is-unread {
-  background: #f0f9ff;
-  border-color: #409eff;
-}
-
-.notification-icon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 12px;
-  font-size: 20px;
-}
-
-.notification-content {
-  flex: 1;
-}
-
-.notification-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-}
-
-.notification-text {
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 8px;
-  line-height: 1.6;
-}
-
-.notification-time {
-  font-size: 12px;
-  color: #909399;
-}
-
-.notification-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-left: 12px;
-}
-
-.pagination-bar {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
+.page-shell { padding: 4px; }
+.panel-card { border-radius: 14px; border: 1px solid #e5e7eb; }
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.page-title { margin: 0; font-size: 22px; color: #0f172a; }
+.filter-card { margin-top: 16px; padding: 14px 14px 0; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
+.notification-list { min-height: 320px; }
+.empty-state { padding: 40px 0; }
+.notification-item { display: flex; padding: 16px; margin-bottom: 12px; border: 1px solid #e5e7eb; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; background: #fff; }
+.notification-item:hover { border-color: #bfdbfe; box-shadow: 0 4px 18px rgba(37, 99, 235, 0.08); }
+.notification-item.is-unread { background: #f8fbff; border-color: #93c5fd; }
+.notification-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 20px; border-radius: 10px; background: #f8fafc; }
+.notification-content { flex: 1; }
+.notification-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; }
+.unread-tag, .count-tag { margin-left: 8px; }
+.notification-text { font-size: 14px; color: #475569; margin-bottom: 8px; line-height: 1.6; }
+.notification-time { font-size: 12px; color: #94a3b8; }
+.notification-actions { display: flex; flex-direction: column; gap: 8px; margin-left: 12px; }
+.pagination-bar { margin-top: 20px; display: flex; justify-content: flex-end; }
+@media (max-width: 768px){ .page-header{flex-direction:column;align-items:flex-start;} .header-actions{width:100%;display:flex;gap:8px;flex-wrap:wrap;} .notification-item{flex-direction:column;} .notification-actions{margin-left:0;margin-top:10px;flex-direction:row;} }
 </style>

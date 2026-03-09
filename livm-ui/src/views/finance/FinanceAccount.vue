@@ -669,21 +669,10 @@
    * - 避免样式污染
    * - 提高可维护性
    */
-  .finance-account-page {
-    padding: 20px;
-  }
-  
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  
-  .page-header h2 {
-    margin: 0;
-    font-size: 20px;
-    color: #303133;
-  }
+  .finance-account-page { padding: 4px; }
+  .finance-account-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
+  .page-header { display: flex; justify-content: space-between; align-items: center; }
+  .page-header h2 { margin: 0; font-size: 22px; color: #0f172a; }
   
   .amount-text {
     font-weight: 600;

@@ -498,9 +498,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.health-weight-page {
-  padding: 20px;
-}
+.health-weight-page { padding: 4px; }
+.health-weight-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
 
 .page-header {
   display: flex;
@@ -510,12 +509,16 @@ onMounted(() => {
 
 .page-header-left h2 {
   margin: 0;
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #0f172a;
 }
 
 .filter-bar {
   margin-top: 16px;
+  padding: 14px 14px 0;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
 }
 
 .stats-cards {

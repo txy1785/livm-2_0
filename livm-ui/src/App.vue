@@ -1,105 +1,76 @@
 <template>
-  <el-container class="app-layout">
-    <el-header class="app-header">
-      <div class="logo" @click="goHome">Life Manager</div>
-      <el-menu
-        mode="horizontal"
-        :default-active="route.path"
-        :router="true"
-        class="app-menu"
-      >
-        <el-menu-item index="/home">
-          <el-icon><House /></el-icon>
-          生活首页
-        </el-menu-item>
-        <el-menu-item index="/dashboard">
-          <el-icon><DataLine /></el-icon>
-          生活看板
-        </el-menu-item>
-        <el-menu-item index="/kb">
-          <el-icon><Notebook /></el-icon>
-          知识库
-        </el-menu-item>
-        <el-menu-item index="/tasks">
-          <el-icon><List /></el-icon>
-          任务列表
-        </el-menu-item>
-        <el-menu-item index="/tasks/today">
-          <el-icon><Calendar /></el-icon>
-          今日任务
-        </el-menu-item>
-        <el-menu-item index="/schedules">
-          <el-icon><Calendar /></el-icon>
-          日程管理
-        </el-menu-item>
-        <el-menu-item index="/assets">
-          <el-icon><Folder /></el-icon>
-          个人资产库
-        </el-menu-item>
-        <el-sub-menu index="/finance">
-          <template #title>
-            <el-icon><Wallet /></el-icon>
-            财务管家
-          </template>
-          <el-menu-item index="/finance/overview">财务概览</el-menu-item>
-          <el-menu-item index="/finance/accounts">账户管理</el-menu-item>
-          <el-menu-item index="/finance/records">收支记录</el-menu-item>
-          <el-menu-item index="/finance/budgets">预算管理</el-menu-item>
-          <el-menu-item index="/finance/reports">报表分析</el-menu-item>
-        </el-sub-menu>
-        <el-sub-menu index="/health">
-          <template #title>
-            <el-icon><TrendCharts /></el-icon>
-            健康追踪
-          </template>
-          <el-menu-item index="/health">健康概览</el-menu-item>
-          <el-menu-item index="/health/sleep">作息记录</el-menu-item>
-          <el-menu-item index="/health/exercise">运动记录</el-menu-item>
-          <el-menu-item index="/health/report">健康报告</el-menu-item>
-        </el-sub-menu>
-      </el-menu>
-      <div class="header-actions">
-        <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="notification-badge">
-          <el-button circle @click="goNotifications">
-            <el-icon><Bell /></el-icon>
-          </el-button>
-        </el-badge>
-        <el-dropdown @command="handleThemeChange">
-          <el-button circle>
-            <el-icon><Sunny v-if="themeStore.theme === 'light'" /><Moon v-else /></el-icon>
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="light" :disabled="themeStore.theme === 'light'">
-                <el-icon><Sunny /></el-icon>
-                浅色模式
-              </el-dropdown-item>
-              <el-dropdown-item command="dark" :disabled="themeStore.theme === 'dark'">
-                <el-icon><Moon /></el-icon>
-                深色模式
-              </el-dropdown-item>
-              <el-dropdown-item command="auto" :disabled="themeStore.theme === 'auto'">
-                跟随系统
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <!-- 用户下拉菜单（登录后显示） -->
-        <UserDropdown v-if="userStore.isLoggedIn" />
+  <div v-if="isLoginPage" class="login-layout">
+    <router-view />
+    <GlobalLoading />
+    <GlobalErrorHandler />
+  </div>
+
+  <div v-else class="dashboard-shell">
+    <button class="mobile-menu-btn" @click="mobileOpen = !mobileOpen">{{ mobileOpen ? '✕' : '☰' }}</button>
+    <div v-if="mobileOpen" class="mobile-mask" @click="mobileOpen = false"></div>
+
+    <aside class="dashboard-sidebar" :class="{ 'mobile-open': mobileOpen }">
+      <div class="sidebar-inner">
+        <div class="sidebar-logo" @click="goHome">
+          <div class="logo-icon">☀</div>
+          <span class="logo-text">生活管理</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button
+            v-for="item in navItems"
+            :key="item.path"
+            class="nav-item"
+            :class="{ active: isActive(item.path) }"
+            @click="go(item.path)"
+          >
+            <el-icon class="nav-icon"><component :is="item.icon" /></el-icon>
+            <span>{{ item.label }}</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">让每一天都井井有条</div>
       </div>
-    </el-header>
-    <el-main class="app-main">
-      <router-view v-slot="{ Component, route }">
-        <transition name="route-fade" mode="out-in">
-          <keep-alive :include="cachedViews">
-            <component :is="Component" :key="route.fullPath" />
-          </keep-alive>
-        </transition>
-      </router-view>
+    </aside>
+
+    <div class="dashboard-main-wrap">
+      <header class="dashboard-topbar">
+        <div class="topbar-title">{{ pageTitle }}</div>
+        <div class="header-actions">
+          <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="notification-badge">
+            <el-button circle @click="goNotifications">
+              <el-icon><Bell /></el-icon>
+            </el-button>
+          </el-badge>
+          <el-dropdown @command="handleThemeChange">
+            <el-button circle>
+              <el-icon><Sunny v-if="themeStore.theme === 'light'" /><Moon v-else /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="light" :disabled="themeStore.theme === 'light'">浅色模式</el-dropdown-item>
+                <el-dropdown-item command="dark" :disabled="themeStore.theme === 'dark'">深色模式</el-dropdown-item>
+                <el-dropdown-item command="auto" :disabled="themeStore.theme === 'auto'">跟随系统</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <UserDropdown v-if="userStore.isLoggedIn" />
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <router-view v-slot="{ Component, route }">
+          <transition name="route-fade" mode="out-in">
+            <keep-alive :include="cachedViews">
+              <component :is="Component" :key="route.fullPath" />
+            </keep-alive>
+          </transition>
+        </router-view>
+      </main>
+
       <GlobalLoading />
       <GlobalErrorHandler />
 
-      <!-- 全局 AI 助手入口（右下角悬浮） -->
       <div class="ai-assistant-entry">
         <el-tooltip content="LIVM 智能助手" placement="left">
           <el-button type="primary" circle @click="showAiAssistant = true">
@@ -108,7 +79,6 @@
         </el-tooltip>
       </div>
 
-      <!-- AI 助手对话窗口（抽屉形式，右侧弹出） -->
       <el-drawer
         v-model="showAiAssistant"
         title="LIVM 智能助手"
@@ -119,14 +89,27 @@
       >
         <AiChatWindow />
       </el-drawer>
-    </el-main>
-  </el-container>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Calendar, DataLine, House, List, Notebook, Wallet, TrendCharts, Folder, Moon, Sunny, Bell, ChatDotRound } from '@element-plus/icons-vue'
+import {
+  House,
+  Calendar,
+  DataLine,
+  List,
+  Notebook,
+  Wallet,
+  TrendCharts,
+  Folder,
+  Moon,
+  Sunny,
+  Bell,
+  ChatDotRound,
+} from '@element-plus/icons-vue'
 import GlobalLoading from '@/components/GlobalLoading.vue'
 import GlobalErrorHandler from '@/components/GlobalErrorHandler.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
@@ -139,15 +122,43 @@ const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
 const userStore = useUserStore()
+
 const unreadCount = ref(0)
-let timer: number | null = null
 const showAiAssistant = ref(false)
+const mobileOpen = ref(false)
+const isLoginPage = computed(() => route.path === '/login')
+let timer: number | null = null
+
+const navItems = [
+  { path: '/home', label: '概览', icon: House },
+  { path: '/tasks/today', label: '待办事项', icon: List },
+  { path: '/tasks', label: '任务列表', icon: List },
+  { path: '/schedules', label: '日程日历', icon: Calendar },
+  { path: '/finance/overview', label: '记账理财', icon: Wallet },
+  { path: '/health', label: '习惯追踪', icon: TrendCharts },
+  { path: '/kb', label: '知识库', icon: Notebook },
+  { path: '/assets', label: '个人资产库', icon: Folder },
+  { path: '/dashboard', label: '生活看板', icon: DataLine },
+]
+
+const pageTitle = computed(() => (route.meta.title as string) || '生活管理')
+
+const isActive = (path: string) => route.path === path || route.path.startsWith(path + '/')
+
+const go = (path: string) => {
+  router.push(path)
+  mobileOpen.value = false
+}
+
+const goHome = () => go('/home')
+
+function goNotifications() {
+  router.push('/notifications')
+}
 
 onMounted(() => {
-  // 初始化主题
   themeStore.applyTheme(themeStore.theme)
-  // 只有在已登录时才加载未读通知数量
-  if (userStore.isLoggedIn) {
+  if (userStore.isLoggedIn && !isLoginPage.value) {
     loadUnreadCount()
     startPolling()
   }
@@ -157,31 +168,37 @@ onUnmounted(() => {
   stopPolling()
 })
 
-// 监听登录状态变化，登录后启动定时器，登出后停止定时器
+watch(() => route.fullPath, () => {
+  mobileOpen.value = false
+})
+
 watch(() => userStore.isLoggedIn, (isLoggedIn) => {
-  if (isLoggedIn) {
-    // 登录后加载未读数量并启动定时器
+  if (isLoggedIn && !isLoginPage.value) {
     loadUnreadCount()
     startPolling()
   } else {
-    // 登出后停止定时器并清空未读数量
     stopPolling()
     unreadCount.value = 0
   }
 })
 
-// 启动轮询
+watch(isLoginPage, (onLoginPage) => {
+  if (onLoginPage) {
+    stopPolling()
+    unreadCount.value = 0
+  } else if (userStore.isLoggedIn) {
+    loadUnreadCount()
+    startPolling()
+  }
+})
+
 function startPolling() {
-  // 如果已经有定时器在运行，先停止
   stopPolling()
-  // 只有在已登录时才启动定时器
   if (userStore.isLoggedIn && !timer) {
     timer = window.setInterval(() => {
-      // 每次轮询前都检查登录状态
       if (userStore.isLoggedIn) {
         loadUnreadCount()
       } else {
-        // 如果未登录，停止轮询
         stopPolling()
         unreadCount.value = 0
       }
@@ -189,7 +206,6 @@ function startPolling() {
   }
 }
 
-// 停止轮询
 function stopPolling() {
   if (timer) {
     clearInterval(timer)
@@ -198,35 +214,25 @@ function stopPolling() {
 }
 
 async function loadUnreadCount() {
-  // 如果未登录，直接返回，避免发送请求
   if (!userStore.isLoggedIn) {
     stopPolling()
     unreadCount.value = 0
     return
   }
-  
   try {
     const count = await getUnreadCount()
     unreadCount.value = count || 0
   } catch (error: any) {
-    // 如果是401错误（未认证），停止定时器并清空未读数量
     if (error?.response?.status === 401 || error?.code === 401) {
       stopPolling()
       unreadCount.value = 0
-      // 更新用户状态为未登录
       if (userStore.isLoggedIn) {
         userStore.logout()
       }
     }
-    // 其他错误静默失败，不影响主功能
   }
 }
 
-function goNotifications() {
-  router.push('/notifications')
-}
-
-// 缓存的页面组件（按路由 name）
 const cachedViews = [
   'Home',
   'Dashboard',
@@ -234,6 +240,7 @@ const cachedViews = [
   'TodayTasks',
   'TaskList',
   'ScheduleList',
+  'FinanceOverview',
   'FinanceAccount',
   'FinanceRecord',
   'FinanceBudget',
@@ -245,58 +252,160 @@ const cachedViews = [
   'AssetLibrary',
 ]
 
-const goHome = () => {
-  router.push('/home')
-}
-
 const handleThemeChange = (command: string) => {
   themeStore.applyTheme(command as 'light' | 'dark' | 'auto')
 }
 </script>
 
 <style scoped>
-.app-layout {
+.dashboard-shell {
   min-height: 100vh;
+  background: #f8fafc;
 }
 
-.app-header {
+.dashboard-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 256px;
+  height: 100vh;
+  transform: translateX(-100%);
+  border-right: 1px solid #e5e7eb;
+  background: #fff;
+  transition: transform 0.2s ease-in-out;
+}
+
+.dashboard-sidebar.mobile-open {
+  transform: translateX(0);
+}
+
+.sidebar-inner {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  display: flex;
+  height: 64px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #eef2f7;
+  padding: 0 24px;
+  cursor: pointer;
+}
+
+.logo-icon {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: rgba(15, 23, 42, 0.7);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.nav-item.active {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.nav-icon {
+  font-size: 18px;
+}
+
+.sidebar-footer {
+  border-top: 1px solid #eef2f7;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(15, 23, 42, 0.5);
+}
+
+.dashboard-main-wrap {
+  margin-left: 0;
+}
+
+.dashboard-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  background: rgba(255, 255, 255, 0.85);
+  padding: 0 24px 0 64px;
+  background: rgba(248, 250, 252, 0.85);
   backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.logo {
-  font-size: 18px;
+.topbar-title {
+  font-size: 16px;
   font-weight: 600;
-  cursor: pointer;
-  color: #303133;
-  margin-right: 24px;
+  color: #0f172a;
 }
 
-.app-menu {
-  flex: 1;
+.dashboard-main {
+  padding: 20px;
 }
 
-.app-main {
-  padding: 16px;
-  background: #f5f7fa;
-}
-
-.ai-assistant-entry {
+.mobile-menu-btn {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 3000;
+  left: 16px;
+  top: 14px;
+  z-index: 50;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
 }
 
-/* AI 助手抽屉：去掉默认 body padding，让聊天区域铺满整个弹窗 */
-:deep(.ai-assistant-drawer .el-drawer__body) {
-  padding: 0;
-  overflow: hidden;
+.mobile-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(15, 23, 42, 0.2);
+  backdrop-filter: blur(2px);
 }
 
 .header-actions {
@@ -306,26 +415,42 @@ const handleThemeChange = (command: string) => {
 }
 
 .notification-badge {
-  margin-right: 8px;
+  margin-right: 4px;
 }
 
-/* 深色模式适配 */
-:root.dark {
-  --lm-color-bg: #1a1a1a;
-  --lm-color-text-main: #e5e5e5;
-  --lm-color-text-muted: #a0a0a0;
+.ai-assistant-entry {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3000;
 }
 
-:root.dark .app-header {
-  background: rgba(26, 26, 26, 0.85);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+:deep(.ai-assistant-drawer .el-drawer__body) {
+  padding: 0;
+  overflow: hidden;
 }
 
-:root.dark .app-main {
-  background: #1a1a1a;
+.login-layout {
+  height: 100vh;
+  overflow: hidden;
 }
 
-:root.dark .logo {
-  color: #e5e5e5;
+@media (min-width: 1024px) {
+  .dashboard-sidebar {
+    transform: translateX(0);
+  }
+
+  .mobile-menu-btn,
+  .mobile-mask {
+    display: none;
+  }
+
+  .dashboard-main-wrap {
+    margin-left: 256px;
+  }
+
+  .dashboard-topbar {
+    padding-left: 24px;
+  }
 }
 </style>

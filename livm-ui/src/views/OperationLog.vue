@@ -1,13 +1,12 @@
 <template>
-  <div class="operation-log-page">
-    <el-card shadow="never">
+  <div class="page-shell">
+    <el-card shadow="never" class="panel-card">
       <template #header>
         <div class="page-header">
-          <h2>操作日志</h2>
+          <h2 class="page-title">操作日志</h2>
         </div>
 
-        <!-- 筛选栏 -->
-        <div class="filter-bar">
+        <div class="filter-card">
           <el-form :inline="true" :model="query">
             <el-form-item label="操作模块">
               <el-select v-model="query.module" placeholder="全部" clearable style="width: 140px">
@@ -51,28 +50,21 @@
         </div>
       </template>
 
-      <!-- 操作日志列表 -->
-      <el-table v-loading="loading" :data="tableData" border style="width: 100%">
+      <el-table v-loading="loading" :data="tableData" border class="table-modern">
         <el-table-column prop="createTime" label="操作时间" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.createTime) }}
-          </template>
+          <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
         </el-table-column>
         <el-table-column prop="username" label="用户名" width="120" />
         <el-table-column prop="operationModule" label="操作模块" width="120" />
         <el-table-column prop="operationType" label="操作类型" width="100">
           <template #default="{ row }">
-            <el-tag :type="getOperationTypeTagType(row.operationType)" size="small">
-              {{ getOperationTypeName(row.operationType) }}
-            </el-tag>
+            <el-tag :type="getOperationTypeTagType(row.operationType)" size="small">{{ getOperationTypeName(row.operationType) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="operationContent" label="操作内容" min-width="200" show-overflow-tooltip />
         <el-table-column prop="requestMethod" label="请求方法" width="100">
           <template #default="{ row }">
-            <el-tag :type="getMethodTagType(row.requestMethod)" size="small">
-              {{ row.requestMethod }}
-            </el-tag>
+            <el-tag :type="getMethodTagType(row.requestMethod)" size="small">{{ row.requestMethod }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="clientIp" label="IP地址" width="140" />
@@ -84,13 +76,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="duration" label="耗时(ms)" width="100">
-          <template #default="{ row }">
-            {{ row.duration || '-' }}
-          </template>
+          <template #default="{ row }">{{ row.duration || '-' }}</template>
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
       <div class="pagination-bar" v-if="total > 0">
         <el-pagination
           background
@@ -142,7 +131,7 @@ async function loadData() {
     const res: any = await pageOperationLogs(
       pageNum.value,
       pageSize.value,
-      undefined, // userId，当前用户
+      undefined,
       query.module,
       query.type,
       query.startDate,
@@ -228,23 +217,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.operation-log-page {
-  padding: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.filter-bar {
-  margin-top: 16px;
-}
-
-.pagination-bar {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
+.page-shell { padding: 4px; }
+.panel-card { border-radius: 14px; border: 1px solid #e5e7eb; }
+.page-title { margin: 0; font-size: 22px; color: #0f172a; }
+.filter-card { margin-top: 16px; padding: 14px 14px 0; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
+.table-modern { border-radius: 12px; overflow: hidden; }
+.pagination-bar { margin-top: 20px; display: flex; justify-content: flex-end; }
 </style>

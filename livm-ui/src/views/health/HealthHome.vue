@@ -65,9 +65,8 @@ function go(path: string) {
 </script>
 
 <style scoped>
-.health-home-page {
-  padding: 20px;
-}
+.health-home-page { padding: 4px; }
+.health-home-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
 
 .intro-card {
   margin-bottom: 20px;
@@ -75,14 +74,14 @@ function go(path: string) {
 
 .intro-header h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #0f172a;
 }
 
 .intro-subtitle {
   margin: 0;
   font-size: 14px;
-  color: #909399;
+  color: #64748b;
 }
 
 .entry-row {
@@ -130,12 +129,12 @@ function go(path: string) {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 4px;
-  color: #303133;
+  color: #0f172a;
 }
 
 .entry-desc {
   font-size: 13px;
-  color: #909399;
+  color: #64748b;
   line-height: 1.6;
 }
 </style>
