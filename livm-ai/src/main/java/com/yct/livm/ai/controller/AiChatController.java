@@ -10,11 +10,13 @@ import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.http.MediaType;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -66,28 +68,12 @@ public class AiChatController {
 
         try {
             String sessionId = getOrCreateSessionId(request);
-
-            LocalDate today = LocalDate.now();
-            String todayStr = today.toString();
-            LocalDateTime now = LocalDateTime.now();
-            String nowStr = now.toString();
-
-            String systemPrompt = SystemConstants.SYSTEM_PROMPT.formatted(todayStr, nowStr);
-
-            String history = memoryStore.formatHistory(sessionId);
-            String userPrompt = history.isBlank()
-                    ? userMessage
-                    : """
-                    以下是本会话的对话历史（供你理解上下文）：
-                    %s
-
-                    当前用户消息：%s
-                    """.formatted(history, userMessage);
+            PromptContext promptContext = buildPromptContext(request, sessionId);
 
             String content = qwenChatClient
                     .prompt()
-                    .system(systemPrompt)
-                    .user(userPrompt)
+                    .system(promptContext.systemPrompt())
+                    .user(promptContext.userPrompt())
                     // 绑定多个工具，供大模型在合适时调用
                     .tools(scheduleAiTools, financeAiTools)
                     .call()
@@ -107,9 +93,67 @@ public class AiChatController {
         }
     }
 
+    /**
+     * 流式聊天接口：SSE 持续推送增量文本，供前端逐步渲染。
+     */
+    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> chatStream(@RequestBody ChatRequest request) {
+        String userMessage = request != null ? request.getMessage() : null;
+        if (!StringUtils.hasText(userMessage)) {
+            return Flux.just("请先输入想要咨询或创建的内容，例如：\"帮我创建一个明天下午三点到四点的健身计划\" 或 \"我今天午饭花了10块钱\"。");
+        }
+
+        Long userId = SecurityUtils.requireCurrentUserId();
+        FinanceAiTools.setUserId(userId);
+
+        String sessionId = getOrCreateSessionId(request);
+        PromptContext promptContext = buildPromptContext(request, sessionId);
+        StringBuilder fullReply = new StringBuilder();
+
+        return qwenChatClient
+                .prompt()
+                .system(promptContext.systemPrompt())
+                .user(promptContext.userPrompt())
+                .tools(scheduleAiTools, financeAiTools)
+                .stream()
+                .content()
+                .doOnNext(chunk -> {
+                    if (chunk != null) {
+                        fullReply.append(chunk);
+                    }
+                })
+                .doOnComplete(() -> memoryStore.appendTurn(sessionId, userMessage, fullReply.toString()))
+                .doFinally(signalType -> FinanceAiTools.clearUserId());
+    }
+
+    private PromptContext buildPromptContext(ChatRequest request, String sessionId) {
+        LocalDate today = LocalDate.now();
+        String todayStr = today.toString();
+        LocalDateTime now = LocalDateTime.now();
+        String nowStr = now.toString();
+
+        String systemPrompt = SystemConstants.SYSTEM_PROMPT.formatted(todayStr, nowStr);
+        String userMessage = request != null ? request.getMessage() : null;
+
+        String history = memoryStore.formatHistory(sessionId);
+        String userPrompt = history.isBlank()
+                ? userMessage
+                : """
+                以下是本会话的对话历史（供你理解上下文）：
+                %s
+
+                当前用户消息：%s
+                """.formatted(history, userMessage);
+
+        return new PromptContext(systemPrompt, userPrompt);
+    }
+
     private String getOrCreateSessionId(ChatRequest request) {
         String sessionId = request != null ? request.getSessionId() : null;
         return StringUtils.hasText(sessionId) ? sessionId : UUID.randomUUID().toString();
+    }
+
+    private record PromptContext(String systemPrompt, String userPrompt) {
     }
 }
 

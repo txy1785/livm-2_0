@@ -28,12 +28,17 @@
               <div v-else-if="msg.from === 'ai' && msg.type === 'text'" class="message-row message-row-ai">
                 <div class="ai-content">
                   <div class="message-content ai-markdown-content">
-                    <!-- 使用 v-md-editor 的预览模式渲染 Markdown -->
-                    <v-md-editor
-                      :model-value="msg.content || ''"
-                      mode="preview"
-                      class="ai-markdown-viewer"
-                    />
+                    <template v-if="msg.streaming">
+                      <div class="ai-streaming-plain">{{ msg.content || '' }}</div>
+                    </template>
+                    <template v-else>
+                      <!-- 使用 v-md-editor 的预览模式渲染 Markdown -->
+                      <v-md-editor
+                        :model-value="msg.content || ''"
+                        mode="preview"
+                        class="ai-markdown-viewer"
+                      />
+                    </template>
                   </div>
                   <div class="message-meta">
                     <span class="time">{{ msg.time }}</span>
@@ -240,7 +245,7 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 // NOTE: 这里使用相对路径，避免某些环境下 @/ 别名未被 linter 正确解析
-import { chatWithAi } from '../api/ai'
+import { chatWithAiStream } from '../api/ai'
 import { createSchedule } from '../api/schedule'
 import { createRecord } from '../api/finance/record'
 import { listAccounts } from '../api/finance/account'
@@ -277,6 +282,7 @@ interface ChatMessage {
   type: MessageType
   time: string
   content?: string
+  streaming?: boolean
   data?: ScheduleCardData
   financeData?: FinanceRecordCardData
 }
@@ -348,14 +354,18 @@ const scrollToBottom = async () => {
   }
 }
 
-const addTextMessage = (from: MessageFrom, content: string) => {
-  messages.push({
+const addTextMessage = (from: MessageFrom, content: string, streaming = false): ChatMessage => {
+  const msg: ChatMessage = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     from,
     type: 'text',
     content,
+    streaming,
     time: formatTime(),
-  })
+  }
+  messages.push(msg)
+  // 返回数组中的响应式对象，避免后续流式更新改到 raw 对象导致界面不刷新
+  return messages[messages.length - 1] as ChatMessage
 }
 
 const addScheduleCardMessage = (data: ScheduleCardData) => {
@@ -392,10 +402,52 @@ function extractJsonFromContent(content: string): string {
   const trimmed = content.trim()
   // 匹配 ```json ... ``` 或 ``` ... ```
   const codeBlockMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```\s*$/m)
-  if (codeBlockMatch) {
-    return codeBlockMatch[1].trim()
-  }
+  const extracted = codeBlockMatch?.[1]
+  if (extracted != null) return extracted.trim()
   return trimmed
+}
+
+/**
+ * 归一化 Markdown 表格：
+ * - 修复“表头+分隔线”和“数据行”之间插入空行导致表格被拆成两张表的问题。
+ */
+function normalizeMarkdownTables(content: string): string {
+  if (!content || typeof content !== 'string') return content
+  let out = content
+
+  // 统一换行符：CRLF/CR -> LF
+  out = out.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+
+  // 还原被转义的换行
+  if (!out.includes('\n') && out.includes('\\n')) {
+    out = out.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\r/g, '\n')
+  }
+
+  // 清理“仅含空白”的空行
+  out = out.replace(/^[ \t]+$/gm, '')
+
+  // 先压缩多余空行（普通段落最多保留一空行）
+  out = out.replace(/\n{3,}/g, '\n\n')
+
+  // 表格前后与内部尽量不保留空行，避免 markdown 把表格拆段
+  out = out.replace(/\n\n(?=\s*\|)/g, '\n')
+  out = out.replace(/(?<=\|[^\n]*\|)\n\n/g, '\n')
+
+  // 表头与分隔线之间、分隔线与数据行之间不允许空行
+  out = out.replace(/(\|[^\n]*\|)\n\s*\n(\|[ \t:\-|\u00A0]+\|)/g, '$1\n$2')
+  out = out.replace(/(\|[ \t:\-|\u00A0]+\|)\n\s*\n(\|[^\n]*\|)/g, '$1\n$2')
+
+  // 如果模型把两行表格粘到一行（...| | ...|），拆回独立行
+  out = out.replace(/\|\s*(\|\s*[📅💰✅🗓️📘💡\u4e00-\u9fa5A-Za-z0-9])/g, '|\n| $1')
+
+  // 列表项若被粘连（"比如：- xxx- yyy"），补回换行
+  out = out.replace(/([：:])\s*(-\s*"?)/g, '$1\n$2')
+  out = out.replace(/"\s*-(?=\s*"?)/g, '"\n-')
+
+  // 正文段落保留单空行（段落分隔）
+  out = out.replace(/\n\n+/g, '\n\n')
+
+  return out.replace(/^\s+|\s+$/g, '')
 }
 
 const handleSend = async () => {
@@ -412,44 +464,58 @@ const handleSend = async () => {
 
   loading.value = true
   try {
-    const reply = await chatWithAi({ message: text, sessionId: sessionId.value })
-
-    // 保存 sessionId，保证多轮对话上下文连续
-    if (reply && typeof (reply as any).sessionId === 'string') {
-      sessionId.value = (reply as any).sessionId
+    if (!sessionId.value) {
+      sessionId.value = `${Date.now()}-${Math.random().toString(36).slice(2)}`
     }
 
-    // 统一将后端返回的结果转换为一个可能的“指令对象”
-    let payload: any = null
-    let raw: any = reply
+    const aiMsg = addTextMessage('ai', '', true)
 
-    // 如果是 AxiosResponse 形式（包含 status 和 data），优先取 data
-    if (raw && typeof raw === 'object' && 'status' in raw && 'data' in raw) {
-      raw = (raw as any).data
-    }
-
-    if (typeof raw === 'string') {
-      // 纯字符串：剥离可能的 Markdown 代码块后尝试 JSON 解析
-      try {
-        const jsonStr = extractJsonFromContent(raw)
-        payload = jsonStr ? JSON.parse(jsonStr) : null
-      } catch {
-        payload = null
-      }
-    } else if (raw && typeof raw === 'object') {
-      // 已经是对象：
-      // 1. 若本身就是 { action, data } 结构，直接使用
-      // 2. 若是 { reply: string }，剥离 Markdown 代码块后再 JSON 解析
-      if ((raw as any).action && (raw as any).data) {
-        payload = raw
-      } else if (typeof (raw as any).reply === 'string') {
-        try {
-          const jsonStr = extractJsonFromContent((raw as any).reply)
-          payload = jsonStr ? JSON.parse(jsonStr) : null
-        } catch {
-          payload = null
+    let gotFirstChunk = false
+    await chatWithAiStream(
+      { message: text, sessionId: sessionId.value },
+      (chunk: string) => {
+        if (!gotFirstChunk) {
+          gotFirstChunk = true
+          // 一旦收到首个分片，立即结束发送按钮 loading，避免后端连接未及时关闭造成一直转圈
+          loading.value = false
         }
-      }
+        aiMsg.content = (aiMsg.content || '') + chunk
+        scrollToBottom()
+      },
+    )
+
+    const rawContent = aiMsg.content || ''
+    let content = normalizeMarkdownTables(rawContent)
+    // 防止流式分片中空行/控制字符影响 Markdown 渲染
+    content = content.replace(/\u0000/g, '')
+
+    // 调试：对比“流式原文”和“最终渲染前文本”，定位段落空行来源
+    // 可在浏览器控制台搜索 [AI_STREAM_DEBUG]
+    console.groupCollapsed('[AI_STREAM_DEBUG] content compare')
+    console.log('[AI_STREAM_DEBUG] raw length:', rawContent.length)
+    console.log('[AI_STREAM_DEBUG] normalized length:', content.length)
+    console.log('[AI_STREAM_DEBUG] raw text:\n', rawContent)
+    console.log('[AI_STREAM_DEBUG] normalized text:\n', content)
+    console.log(
+      '[AI_STREAM_DEBUG] raw visible newline:',
+      rawContent.replace(/\n/g, '\\n\n').replace(/\r/g, '\\r')
+    )
+    console.log(
+      '[AI_STREAM_DEBUG] normalized visible newline:',
+      content.replace(/\n/g, '\\n\n').replace(/\r/g, '\\r')
+    )
+    console.groupEnd()
+
+    aiMsg.content = content
+    aiMsg.streaming = false
+
+    // 流结束后再判断是否是工具卡片 JSON
+    let payload: any = null
+    try {
+      const jsonStr = extractJsonFromContent(content)
+      payload = jsonStr ? JSON.parse(jsonStr) : null
+    } catch {
+      payload = null
     }
 
     // 处理日程卡片
@@ -460,6 +526,7 @@ const handleSend = async () => {
       typeof payload.data.title === 'string' &&
       typeof payload.data.scheduleDate === 'string'
     ) {
+      messages.splice(messages.indexOf(aiMsg), 1)
       const cardData: ScheduleCardData = {
         title: payload.data.title,
         scheduleDate: payload.data.scheduleDate,
@@ -478,6 +545,7 @@ const handleSend = async () => {
       payload.data.amount !== undefined &&
       typeof payload.data.recordDate === 'string'
     ) {
+      messages.splice(messages.indexOf(aiMsg), 1)
       // 确保账户列表已加载（用于默认账户选择 & 下拉展示）
       await ensureAccountListLoaded()
 
@@ -493,19 +561,6 @@ const handleSend = async () => {
       }
       syncFinanceAccountName(cardData)
       addFinanceRecordCardMessage(cardData)
-    } else {
-      // 普通文本消息兜底：尽量只取真正的文本部分，避免把多余调试字段一起展示给用户
-      let content = ''
-      if (typeof raw === 'string') {
-        content = raw
-      } else if (raw && typeof (raw as any).reply === 'string') {
-        content = (raw as any).reply
-      } else if (raw && typeof (raw as any).data === 'string') {
-        content = (raw as any).data
-      } else {
-        content = JSON.stringify(raw)
-      }
-      addTextMessage('ai', content)
     }
   } catch (error) {
     // 错误提示已由统一 request 拦截器处理，这里只做兜底提示
@@ -608,14 +663,17 @@ const handleCancelFinanceRecord = (msg: ChatMessage) => {
 /* =========================
  * 可手动微调的样式参数（你后续想微调就改这里）
  * - AI 字号：--ai-font-size
- * - AI 行距：--ai-line-height
+ * - AI 流式行距：--ai-stream-line-height
+ * - AI 渲染后行距：--ai-markdown-line-height
  * - AI 内容最大宽度：--ai-max-width
  * - 用户气泡最大宽度：--user-bubble-max-width
  * ========================= */
 .ai-chat-window {
-  --ai-font-size: 12px;      /* ✅ 调小字体：12~14px 都可以 */
-  --ai-line-height: 1.45;    /* ✅ 调小行距：1.35~1.6 */
-  --ai-max-width: 100%;      /* ✅ AI 内容占弹窗比例：80%~100% */
+  --ai-font-size: 12px;               /* ✅ 调小字体：12~14px 都可以 */
+  --ai-stream-line-height: 1.75;       /* ✅ 流式输出阶段行距 */
+  --ai-markdown-line-height: 1.42;      /* ✅ 渲染后 Markdown 行距（明显更紧凑） */
+  --ai-markdown-paragraph-gap: 0.06em;  /* ✅ 渲染后段落间距（最小化） */
+  --ai-max-width: 100%;               /* ✅ AI 内容占弹窗比例：80%~100% */
   --user-bubble-max-width: 70%;
 }
 
@@ -716,6 +774,13 @@ const handleCancelFinanceRecord = (msg: ChatMessage) => {
   word-break: break-word;
 }
 
+.ai-streaming-plain {
+  font-size: var(--ai-font-size);
+  line-height: var(--ai-stream-line-height);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* AI Markdown 输出样式优化 */
 .ai-markdown-content {
   max-width: 100%;
@@ -740,25 +805,67 @@ const handleCancelFinanceRecord = (msg: ChatMessage) => {
   padding: 0;
 }
 
-.ai-markdown-viewer :deep(.github-markdown-body) {
+.ai-markdown-viewer :deep(.github-markdown-body),
+.ai-markdown-viewer :deep(.v-md-editor-preview) {
   background-color: transparent;
   font-size: var(--ai-font-size);
-  line-height: var(--ai-line-height);
+  line-height: var(--ai-markdown-line-height);
   word-break: normal;
+}
+
+/* 兼容不同 markdown 主题容器，强制压缩段落/列表间距 */
+.ai-markdown-viewer :deep(.github-markdown-body p),
+.ai-markdown-viewer :deep(.github-markdown-body ul),
+.ai-markdown-viewer :deep(.github-markdown-body ol),
+.ai-markdown-viewer :deep(.github-markdown-body blockquote),
+.ai-markdown-viewer :deep(.v-md-editor-preview p),
+.ai-markdown-viewer :deep(.v-md-editor-preview ul),
+.ai-markdown-viewer :deep(.v-md-editor-preview ol),
+.ai-markdown-viewer :deep(.v-md-editor-preview blockquote) {
+  margin-top: 0 !important;
+  margin-bottom: var(--ai-markdown-paragraph-gap) !important;
+}
+
+.ai-markdown-viewer :deep(.github-markdown-body ul),
+.ai-markdown-viewer :deep(.github-markdown-body ol),
+.ai-markdown-viewer :deep(.v-md-editor-preview ul),
+.ai-markdown-viewer :deep(.v-md-editor-preview ol) {
+  padding-left: 1.1em !important;
+}
+
+.ai-markdown-viewer :deep(.github-markdown-body li),
+.ai-markdown-viewer :deep(.v-md-editor-preview li) {
+  margin: 0 !important;
+}
+
+.ai-markdown-viewer :deep(.github-markdown-body li + li),
+.ai-markdown-viewer :deep(.v-md-editor-preview li + li) {
+  margin-top: 0 !important;
 }
 
 .ai-markdown-viewer :deep(table) {
   width: 100%;
-  min-width: 420px;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .ai-markdown-viewer :deep(th),
 .ai-markdown-viewer :deep(td) {
   border: 1px solid #ebeef5;
-  padding: 6px 8px;
-  white-space: nowrap;
-  word-break: keep-all;
+  padding: 8px 10px;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.ai-markdown-viewer :deep(th) {
+  background: #f5f7fa;
+  font-weight: 600;
+}
+
+.ai-markdown-viewer :deep(tr:nth-child(even) td) {
+  background: #fafafa;
 }
 
 .ai-markdown-viewer :deep(code) {

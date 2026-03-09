@@ -1,5 +1,6 @@
 package com.yct.livm.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,6 +68,9 @@ public class SecurityConfig {
 
                 // 配置请求权限
                 .authorizeHttpRequests(auth -> auth
+                        // 允许异步分发（SSE/Streaming 在 ASYNC 派发阶段会再次经过过滤链）
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+
                         // 公开接口（不需要认证）
                         // 注意：由于 context-path 是 /api，Spring Security 的 requestMatchers 匹配的是去掉 context-path 后的路径
                         // 例如：请求 /api/files/xxx，在 Security 中应该匹配 /files/**

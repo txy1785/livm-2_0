@@ -28,6 +28,10 @@
           <el-icon><Calendar /></el-icon>
           今日任务
         </el-menu-item>
+        <el-menu-item index="/schedules">
+          <el-icon><Calendar /></el-icon>
+          日程管理
+        </el-menu-item>
         <el-menu-item index="/assets">
           <el-icon><Folder /></el-icon>
           个人资产库

@@ -1,9 +1,12 @@
 package com.yct.livm.ai.tool;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.yct.livm.ai.model.AccountItem;
 import com.yct.livm.ai.model.AiCardResponse;
+import com.yct.livm.ai.model.CategoryItem;
 import com.yct.livm.ai.model.FinanceDraftData;
+import com.yct.livm.ai.model.UserAccountsData;
+import com.yct.livm.ai.model.UserCategoriesData;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceCategory;
 import com.yct.livm.web.front.mapper.FinanceAccountMapper;
@@ -15,9 +18,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -31,8 +33,6 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class FinanceAiTools {
-
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final FinanceAccountMapper accountMapper;
     private final FinanceCategoryMapper categoryMapper;
@@ -75,13 +75,13 @@ public class FinanceAiTools {
      * 获取当前用户的账户列表。
      * 供 AI 选择 accountId 时参考。
      *
-     * @return JSON 字符串，格式示例：{"accounts":[{"id":1,"name":"现金","type":2},...]}
+     * @return 用户账户列表数据
      */
     @Tool(name = "getUserAccounts", description = "获取当前用户账户列表，供记账场景选择账户")
-    public String getUserAccounts() {
+    public UserAccountsData getUserAccounts() {
         Long userId = getUserId();
         if (userId == null) {
-            return "{\"accounts\":[]}";
+            return new UserAccountsData(Collections.emptyList());
         }
 
         try {
@@ -92,22 +92,17 @@ public class FinanceAiTools {
                     .orderByDesc(FinanceAccount::getCreateTime);
             List<FinanceAccount> accounts = accountMapper.selectList(wrapper);
 
-            List<Map<String, Object>> accountList = accounts.stream()
-                    .map(account -> {
-                        Map<String, Object> map = new HashMap<>();
-                        map.put("id", account.getId());
-                        map.put("name", account.getAccountName());
-                        map.put("type", account.getAccountType());
-                        return map;
-                    })
+            List<AccountItem> accountList = accounts.stream()
+                    .map(account -> new AccountItem(
+                            account.getId(),
+                            account.getAccountName(),
+                            account.getAccountType()
+                    ))
                     .collect(Collectors.toList());
 
-            Map<String, Object> result = new HashMap<>();
-            result.put("accounts", accountList);
-            return OBJECT_MAPPER.writeValueAsString(result);
+            return new UserAccountsData(accountList);
         } catch (Exception e) {
-            // 异常时兜底返回空数组
-            return "{\"accounts\":[]}";
+            return new UserAccountsData(Collections.emptyList());
         }
     }
 
@@ -116,15 +111,15 @@ public class FinanceAiTools {
      * 供 AI 选择 categoryId 时参考。
      *
      * @param recordType 记录类型：1-收入，2-支出
-     * @return JSON 字符串，格式示例：{"categories":[{"id":1,"name":"餐饮","type":2},...]}
+     * @return 用户分类列表数据
      */
     @Tool(name = "getUserCategories", description = "获取当前用户分类列表，支持按 recordType(1-收入,2-支出) 过滤")
-    public String getUserCategories(
+    public UserCategoriesData getUserCategories(
             @ToolParam(description = "记录类型：1-收入，2-支出") Integer recordType
     ) {
         Long userId = getUserId();
         if (userId == null) {
-            return "{\"categories\":[]}";
+            return new UserCategoriesData(Collections.emptyList());
         }
 
         try {
@@ -142,22 +137,17 @@ public class FinanceAiTools {
 
             List<FinanceCategory> categories = categoryMapper.selectList(wrapper);
 
-            List<Map<String, Object>> categoryList = categories.stream()
-                    .map(category -> {
-                        Map<String, Object> map = new HashMap<>();
-                        map.put("id", category.getId());
-                        map.put("name", category.getCategoryName());
-                        map.put("type", category.getCategoryType());
-                        return map;
-                    })
+            List<CategoryItem> categoryList = categories.stream()
+                    .map(category -> new CategoryItem(
+                            category.getId(),
+                            category.getCategoryName(),
+                            category.getCategoryType()
+                    ))
                     .collect(Collectors.toList());
 
-            Map<String, Object> result = new HashMap<>();
-            result.put("categories", categoryList);
-            return OBJECT_MAPPER.writeValueAsString(result);
+            return new UserCategoriesData(categoryList);
         } catch (Exception e) {
-            // 异常时兜底返回空数组
-            return "{\"categories\":[]}";
+            return new UserCategoriesData(Collections.emptyList());
         }
     }
 
