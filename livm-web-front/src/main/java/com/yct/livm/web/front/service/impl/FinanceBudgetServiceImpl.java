@@ -43,6 +43,24 @@ public class FinanceBudgetServiceImpl extends ServiceImpl<FinanceBudgetMapper, F
     }
 
     @Override
+    public FinanceBudget findByMount(Integer budgetMonth, Long userId) {
+        if (budgetMonth == null) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "月份不能为空");
+        }
+        if (budgetMonth < 1 || budgetMonth > 12) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "月份不符合格式（1~12）");
+        }
+        return this.lambdaQuery()
+                .eq(FinanceBudget::getUserId, userId)
+                .eq(FinanceBudget::getBudgetMonth, budgetMonth)
+                .eq(FinanceBudget::getDelFlag, 0)
+                .orderByDesc(FinanceBudget::getBudgetYear)
+                .orderByDesc(FinanceBudget::getCreateTime)
+                .last("LIMIT 1")
+                .one();
+    }
+
+    @Override
     public Long createBudget(FinanceBudgetCreateDTO budgetCreateDTO, Long userId) {
 
         FinanceBudget budget = new FinanceBudget();

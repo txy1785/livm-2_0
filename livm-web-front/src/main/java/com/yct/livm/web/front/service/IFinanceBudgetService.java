@@ -25,6 +25,13 @@ public interface IFinanceBudgetService extends IService<FinanceBudget> {
     List<FinanceBudget> listByUserId(Long userId, Integer budgetYear, Integer budgetMonth);
 
     /**
+     * 查询本月预算
+     * @param budgetMonth
+     * @return
+     */
+    FinanceBudget findByMount(Integer budgetMonth, Long userId);
+
+    /**
      * 创建预算
      *
      * @param budgetCreateDTO 预算信息

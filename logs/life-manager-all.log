@@ -1196,3 +1196,67 @@ Caused by: java.sql.SQLException: Field 'end_time' doesn't have a default value
 	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
 	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:425)
 	... 171 common frames omitted
+2026-03-10 18:12:12.336 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-03-10 18:12:12.373 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-03-10 18:12:17.485 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-03-10 18:12:17.535 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 17.0.12 with PID 28052 (E:\A_TXY\life-manager\livm-starter\target\classes started by Administrator in E:\A_TXY\life-manager)
+2026-03-10 18:12:17.535 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-03-10 18:12:17.535 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-03-10 18:12:19.514 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-03-10 18:12:19.517 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-03-10 18:12:19.550 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 18 ms. Found 0 Redis repository interfaces.
+2026-03-10 18:12:20.663 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-03-10 18:12:20.670 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-03-10 18:12:20.672 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-03-10 18:12:20.672 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-03-10 18:12:20.726 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-03-10 18:12:20.726 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 3155 ms
+2026-03-10 18:12:21.446 [main] INFO  org.redisson.Version - Redisson 3.25.0
+2026-03-10 18:12:21.741 [redisson-netty-2-5] INFO  o.r.connection.pool.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2026-03-10 18:12:21.789 [redisson-netty-2-20] INFO  org.redisson.connection.pool.MasterConnectionPool - 24 connections initialized for localhost/127.0.0.1:6379
+2026-03-10 18:12:21.977 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-03-10 18:12:24.095 [main] INFO  o.s.b.actuate.endpoint.web.EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-03-10 18:12:24.182 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7d2ccd7f, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@7ae49d52, org.springframework.security.web.context.SecurityContextHolderFilter@2d12a71f, org.springframework.security.web.header.HeaderWriterFilter@48a2fb11, org.springframework.web.filter.CorsFilter@40ef1198, org.springframework.security.web.authentication.logout.LogoutFilter@7c2d4398, com.yct.livm.config.JwtAuthenticationFilter@10664c3d, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@6ecf239d, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@42000298, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@72161dbb, org.springframework.security.web.session.SessionManagementFilter@1fc51af7, org.springframework.security.web.access.ExceptionTranslationFilter@5784f6b9, org.springframework.security.web.access.intercept.AuthorizationFilter@5086e144]
+2026-03-10 18:12:25.354 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-03-10 18:12:25.368 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-03-10 18:12:25.388 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 8.372 seconds (process running for 9.083)
+2026-03-10 18:12:25.946 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-03-10 18:12:25.945 [RMI TCP Connection(2)-172.20.0.1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-10 18:12:25.948 [RMI TCP Connection(2)-172.20.0.1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-03-10 18:12:25.954 [RMI TCP Connection(2)-172.20.0.1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 6 ms
+2026-03-10 18:12:26.188 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@6e297b02
+2026-03-10 18:12:26.200 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-03-10 18:12:30.808 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-03-10 18:33:36.559 [http-nio-8089-exec-5] WARN  c.yct.livm.config.CustomAuthenticationEntryPoint - 未认证访问: /api/front/notifications/unread-count - Full authentication is required to access this resource
+2026-03-10 18:35:14.884 [http-nio-8089-exec-8] INFO  com.yct.livm.common.service.UserSessionService - Session created: userId=1, sessionId=f48f8644-811d-46d3-b280-fd2371649ed7
+2026-03-10 18:50:52.137 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-03-10 18:50:52.139 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-03-10 19:06:29.023 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-03-10 19:06:29.072 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 17.0.12 with PID 29572 (E:\A_TXY\life-manager\livm-starter\target\classes started by Administrator in E:\A_TXY\life-manager)
+2026-03-10 19:06:29.073 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-03-10 19:06:29.073 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-03-10 19:06:31.175 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-03-10 19:06:31.178 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-03-10 19:06:31.209 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 17 ms. Found 0 Redis repository interfaces.
+2026-03-10 19:06:32.268 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-03-10 19:06:32.276 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-03-10 19:06:32.277 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-03-10 19:06:32.277 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-03-10 19:06:32.333 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-03-10 19:06:32.333 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 3220 ms
+2026-03-10 19:06:33.079 [main] INFO  org.redisson.Version - Redisson 3.25.0
+2026-03-10 19:06:33.385 [redisson-netty-2-5] INFO  o.r.connection.pool.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2026-03-10 19:06:33.425 [redisson-netty-2-20] INFO  org.redisson.connection.pool.MasterConnectionPool - 24 connections initialized for localhost/127.0.0.1:6379
+2026-03-10 19:06:33.615 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-03-10 19:06:35.991 [main] INFO  o.s.b.actuate.endpoint.web.EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-03-10 19:06:36.064 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@28878a52, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@56554e7, org.springframework.security.web.context.SecurityContextHolderFilter@21f48f6c, org.springframework.security.web.header.HeaderWriterFilter@270a113f, org.springframework.web.filter.CorsFilter@2f19ab6, org.springframework.security.web.authentication.logout.LogoutFilter@276ae21c, com.yct.livm.config.JwtAuthenticationFilter@272485a6, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3868c92e, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@25a2a71d, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@305230ea, org.springframework.security.web.session.SessionManagementFilter@14bb16ee, org.springframework.security.web.access.ExceptionTranslationFilter@7fe75649, org.springframework.security.web.access.intercept.AuthorizationFilter@6dc8a602]
+2026-03-10 19:06:36.966 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-03-10 19:06:36.977 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-03-10 19:06:36.993 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 8.506 seconds (process running for 9.295)
+2026-03-10 19:06:37.457 [RMI TCP Connection(2)-172.20.0.1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-10 19:06:37.457 [RMI TCP Connection(2)-172.20.0.1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-03-10 19:06:37.457 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-03-10 19:06:37.459 [RMI TCP Connection(2)-172.20.0.1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-03-10 19:06:37.673 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@425aedda
+2026-03-10 19:06:37.681 [RMI TCP Connection(3)-172.20.0.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-03-10 19:06:44.477 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notifications/unread-count' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.

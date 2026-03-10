@@ -39,6 +39,19 @@ export interface RecordQueryParams {
   endDate?: string    // YYYY-MM-DD
 }
 
+export interface FinanceRecordPageVO<T> {
+  pageData: {
+    records: T[]
+    total: number
+    size: number
+    current: number
+  }
+  totalAmount?: number
+  totalIncome?: number
+  totalSpend?: number
+  totalBalance?: number
+}
+
 /**
  * 分页查询记录
  * 
@@ -46,7 +59,7 @@ export interface RecordQueryParams {
  * - 查询条件较多，使用 POST 可以在请求体中传递复杂对象
  * - 避免 URL 过长
  */
-export const pageRecords = (params: RecordQueryParams) => {
+export const pageRecords = (params: RecordQueryParams): Promise<FinanceRecordPageVO<FinanceRecord>> => {
   const { pageNum = 1, pageSize = 10, ...query } = params
   return request.post('/api/front/finance/records/page', query, {
     params: { pageNum, pageSize },

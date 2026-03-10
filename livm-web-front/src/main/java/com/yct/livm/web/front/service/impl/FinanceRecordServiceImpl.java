@@ -80,10 +80,10 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
             wrapper.eq(FinanceRecord::getRecordType, recordType);
         }
         if (startDate != null) {
-            wrapper.eq(FinanceRecord::getRecordDate, startDate);
+            wrapper.ge(FinanceRecord::getRecordDate, startDate);
         }
         if (endDate != null) {
-            wrapper.eq(FinanceRecord::getRecordDate, endDate);
+            wrapper.le(FinanceRecord::getRecordDate, endDate);
         }
 
         // 2. 排序

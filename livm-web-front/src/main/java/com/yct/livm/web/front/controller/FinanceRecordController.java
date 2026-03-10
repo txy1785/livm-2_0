@@ -6,12 +6,16 @@ import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordQueryDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceRecord;
+import com.yct.livm.common.model.vo.FinanceRecordPageVO;
 import com.yct.livm.common.model.vo.Result;
+import com.yct.livm.common.model.vo.TodayTaskVO;
 import com.yct.livm.common.utils.SecurityUtils;
+import com.yct.livm.web.front.service.IFinanceBudgetService;
 import com.yct.livm.web.front.service.IFinanceRecordService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.apache.logging.log4j.message.Message;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -33,6 +37,10 @@ public class FinanceRecordController {
     @Autowired
     private IFinanceRecordService recordService;
 
+    // TODO 需不需要将预算接过来
+    // @Autowired
+    // private IFinanceBudgetService budgetService;
+
     /**
      * 分页查询记录
      * <p>
@@ -44,29 +52,53 @@ public class FinanceRecordController {
     // public Result<IPage<FinanceRecord>> pageRecords(
     //         @RequestParam(defaultValue = "1") Integer pageNum,
     //         @RequestParam(defaultValue = "10") Integer pageSize,
-    //         @RequestParam(required = false) Long accountId,
-    //         @RequestParam(required = false) Long categoryId,
-    //         @RequestParam(required = false) Integer recordType,
-    //         @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
-    //         @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
+    //         @RequestBody(required = false) FinanceRecordQueryDTO financeRecordQueryDTO
     // ) {
-    public Result<IPage<FinanceRecord>> pageRecords(
+    //     Long userId = SecurityUtils.requireCurrentUserId();
+    //     FinanceRecordQueryDTO queryDTO = financeRecordQueryDTO == null
+    //             ? new FinanceRecordQueryDTO()
+    //             : financeRecordQueryDTO;
+    //
+    //     Page<FinanceRecord> page = new Page<>(pageNum, pageSize);
+    //     IPage<FinanceRecord> result = recordService.pageRecords(
+    //             page, userId, queryDTO.getAccountId(),
+    //             queryDTO.getCategoryId(),
+    //             queryDTO.getRecordType(),
+    //             queryDTO.getStartDate(),
+    //             queryDTO.getEndDate()
+    //     );
+    //     BigDecimal bigDecimal = recordService.sumAmount(SecurityUtils.getCurrentUserId(), 1,
+    //             queryDTO.getStartDate(), queryDTO.getEndDate());
+    //
+    //     return Result.success(result);
+    // }
+    public Result<FinanceRecordPageVO<FinanceRecord>> pageRecords(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestBody(required = false) FinanceRecordQueryDTO financeRecordQueryDTO
     ) {
         Long userId = SecurityUtils.requireCurrentUserId();
+        FinanceRecordQueryDTO queryDTO = financeRecordQueryDTO == null
+                ? new FinanceRecordQueryDTO()
+                : financeRecordQueryDTO;
 
         Page<FinanceRecord> page = new Page<>(pageNum, pageSize);
         IPage<FinanceRecord> result = recordService.pageRecords(
-                page, userId, financeRecordQueryDTO.getAccountId(),
-                financeRecordQueryDTO.getCategoryId(),
-                financeRecordQueryDTO.getRecordType(),
-                financeRecordQueryDTO.getStartDate(),
-                financeRecordQueryDTO.getEndDate()
+                page, userId, queryDTO.getAccountId(),
+                queryDTO.getCategoryId(),
+                queryDTO.getRecordType(),
+                queryDTO.getStartDate(),
+                queryDTO.getEndDate()
         );
-
-        return Result.success(result);
+        BigDecimal totalIncome = recordService.sumAmount(userId, 1,
+                queryDTO.getStartDate(), queryDTO.getEndDate());
+        BigDecimal totalSpend = recordService.sumAmount(userId, 2, queryDTO.getStartDate(), queryDTO.getEndDate());
+        FinanceRecordPageVO<FinanceRecord> pageVO = new FinanceRecordPageVO<>();
+        pageVO.setPageData(result);
+        pageVO.setTotalIncome(totalIncome);
+        pageVO.setTotalSpend(totalSpend);
+        pageVO.setTotalBalance(totalIncome.subtract(totalSpend));
+        return Result.success(pageVO);
     }
 
     /**
