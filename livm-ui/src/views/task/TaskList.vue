@@ -67,108 +67,131 @@
     <!-- 新建 / 编辑任务对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑任务' : '新建任务'"
       width="520px"
+      class="task-dialog"
+      destroy-on-close
     >
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="90px" class="task-form">
-        <el-form-item label="任务名称" prop="taskName">
-          <el-input v-model="form.taskName" maxlength="100" show-word-limit />
-        </el-form-item>
-        <el-form-item label="任务描述">
-          <el-input
-            v-model="form.taskDesc"
-            type="textarea"
-            :rows="3"
-            maxlength="1000"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="任务类型">
-          <el-select v-model="form.taskType" placeholder="请选择类型" style="width: 100%">
-            <el-option label="日常" :value="1" />
-            <el-option label="工作" :value="2" />
-            <el-option label="学习" :value="3" />
-          </el-select>
-        </el-form-item>
+      <template #header>
+        <div class="task-dialog-header">
+          <h3>{{ isEdit ? '编辑任务' : '新建任务' }}</h3>
+          <p>{{ isEdit ? '更新当前待办任务信息' : '创建一个新的待办任务' }}</p>
+        </div>
+      </template>
 
-        <template v-if="showAdvanced">
-          <el-form-item label="优先级">
-            <el-select v-model="form.priority" placeholder="请选择优先级" style="width: 100%">
-              <el-option label="高" :value="1" />
-              <el-option label="中" :value="2" />
-              <el-option label="低" :value="3" />
-            </el-select>
+      <el-form
+        :model="form"
+        :rules="rules"
+        ref="formRef"
+        class="task-form"
+        label-position="top"
+      >
+        <div class="form-grid">
+          <el-form-item label="任务名称" prop="taskName" required>
+            <el-input v-model="form.taskName" maxlength="100" show-word-limit placeholder="例如：团队周会" />
           </el-form-item>
-          <el-form-item label="状态">
-            <el-select v-model="form.status" placeholder="请选择状态" style="width: 100%">
-              <el-option label="待办" :value="0" />
-              <el-option label="进行中" :value="1" />
-              <el-option label="已完成" :value="2" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="截止时间">
-            <el-date-picker
-              v-model="form.deadline"
-              type="datetime"
-              placeholder="选择截止时间"
-              style="width: 100%"
+
+          <el-form-item label="任务描述（可选）">
+            <el-input
+              v-model="form.taskDesc"
+              type="textarea"
+              :rows="3"
+              maxlength="1000"
+              show-word-limit
+              placeholder="添加更多详情..."
             />
           </el-form-item>
 
-          <el-form-item label="重复设置">
-            <el-switch v-model="form.isRepeat" />
-            <span style="margin-left: 8px; font-size: 12px; color: #909399">
-              {{ form.isRepeat ? '开启周期性任务' : '普通任务' }}
-            </span>
+          <el-form-item label="任务类型">
+            <el-select v-model="form.taskType" placeholder="请选择类型" style="width: 100%">
+              <el-option label="日常" :value="1" />
+              <el-option label="工作" :value="2" />
+              <el-option label="学习" :value="3" />
+            </el-select>
           </el-form-item>
 
-          <template v-if="form.isRepeat">
-            <el-form-item label="重复频率">
-              <el-select v-model="form.repeatType" placeholder="选择重复频率" style="width: 100%">
-                <el-option label="每日" :value="1" />
-                <el-option label="每周" :value="2" />
-                <el-option label="每月" :value="3" />
+          <template v-if="showAdvanced">
+            <el-form-item label="优先级">
+              <el-select v-model="form.priority" placeholder="请选择优先级" style="width: 100%">
+                <el-option label="高" :value="1" />
+                <el-option label="中" :value="2" />
+                <el-option label="低" :value="3" />
               </el-select>
             </el-form-item>
 
-            <el-form-item label="结束条件">
-              <el-radio-group v-model="form.repeatEndType">
-                <el-radio :value="1">永不结束</el-radio>
-                <el-radio :value="2">指定日期</el-radio>
-                <el-radio :value="3">重复次数</el-radio>
-              </el-radio-group>
+            <el-form-item label="状态">
+              <el-select v-model="form.status" placeholder="请选择状态" style="width: 100%">
+                <el-option label="待办" :value="0" />
+                <el-option label="进行中" :value="1" />
+                <el-option label="已完成" :value="2" />
+              </el-select>
             </el-form-item>
 
-            <el-form-item v-if="form.repeatEndType === 2" label="结束日期">
+            <el-form-item label="截止时间">
               <el-date-picker
-                v-model="form.repeatEndDate"
-                type="date"
-                placeholder="选择结束日期"
+                v-model="form.deadline"
+                type="datetime"
+                placeholder="选择截止时间"
                 style="width: 100%"
               />
             </el-form-item>
 
-            <el-form-item v-if="form.repeatEndType === 3" label="重复次数">
-              <el-input-number
-                v-model="form.repeatCount"
-                :min="1"
-                :max="999"
-                placeholder="输入重复次数"
-                style="width: 100%"
-              />
-            </el-form-item>
+            <div class="form-switch-row">
+              <span class="switch-label">重复设置</span>
+              <div class="switch-right">
+                <el-switch v-model="form.isRepeat" />
+                <span class="repeat-tip">{{ form.isRepeat ? '开启周期性任务' : '普通任务' }}</span>
+              </div>
+            </div>
+
+            <template v-if="form.isRepeat">
+              <el-form-item label="重复频率">
+                <el-select v-model="form.repeatType" placeholder="选择重复频率" style="width: 100%">
+                  <el-option label="每日" :value="1" />
+                  <el-option label="每周" :value="2" />
+                  <el-option label="每月" :value="3" />
+                </el-select>
+              </el-form-item>
+
+              <el-form-item label="结束条件">
+                <el-radio-group v-model="form.repeatEndType">
+                  <el-radio :value="1">永不结束</el-radio>
+                  <el-radio :value="2">指定日期</el-radio>
+                  <el-radio :value="3">重复次数</el-radio>
+                </el-radio-group>
+              </el-form-item>
+
+              <el-form-item v-if="form.repeatEndType === 2" label="结束日期">
+                <el-date-picker
+                  v-model="form.repeatEndDate"
+                  type="date"
+                  placeholder="选择结束日期"
+                  style="width: 100%"
+                />
+              </el-form-item>
+
+              <el-form-item v-if="form.repeatEndType === 3" label="重复次数">
+                <el-input-number
+                  v-model="form.repeatCount"
+                  :min="1"
+                  :max="999"
+                  placeholder="输入重复次数"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </template>
           </template>
-        </template>
+        </div>
 
         <div class="advanced-toggle" @click="showAdvanced = !showAdvanced">
-          <span>更多选项</span>
+          <span>{{ showAdvanced ? '收起选项' : '更多选项' }}</span>
         </div>
       </el-form>
+
       <template #footer>
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="dialogLoading" @click="handleSubmit">
-          确 定
-        </el-button>
+        <div class="task-dialog-footer">
+          <el-button class="cancel-btn" @click="dialogVisible = false">取消</el-button>
+          <el-button class="submit-btn" type="primary" :loading="dialogLoading" @click="handleSubmit">保存</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -535,6 +558,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  
 }
 
 .todo-block {
@@ -552,21 +576,144 @@ onMounted(async () => {
   color: #2a1f17;
 }
 
-.advanced-toggle {
-  margin: 6px 0 4px;
-  display: flex;
-  justify-content: center;
-  color: #8a8176;
-  font-size: 12px;
-  cursor: pointer;
-  user-select: none;
+.task-dialog :deep(.el-dialog) {
+  border-radius: 14px;
+  padding: 0;
+  background: rgb(252, 248, 241);
+  border: 1px solid rgb(252, 248, 241);
+}
+
+.task-dialog :deep(.el-dialog__header),
+.task-dialog :deep(.el-dialog__body),
+.task-dialog :deep(.el-dialog__footer) {
+  background: rgb(252, 248, 241);
+}
+
+.task-dialog :deep(.el-dialog__body) {
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.task-dialog-header h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.task-dialog-header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6b7280;
+}
+
+.task-form {
+  padding: 12px 16px 16px;
+  background: rgb(252, 248, 241);
+  border-radius: 12px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.task-form :deep(.el-form-item) {
+  
+  margin-bottom: 0;
+}
+
+.task-form :deep(.el-form-item__label) {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #111827;
 }
 
 .task-form :deep(.el-input__wrapper),
 .task-form :deep(.el-select__wrapper),
-.task-form :deep(.el-textarea__inner),
 .task-form :deep(.el-date-editor.el-input__wrapper) {
-  border-radius: 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #e5e7eb inset, 0 2px 6px rgba(17, 24, 39, 0.05);
+  background: #fff;
+}
+
+.task-form :deep(.el-textarea__inner) {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #e5e7eb inset, 0 2px 6px rgba(17, 24, 39, 0.05);
+  min-height: 78px !important;
+}
+
+.task-form :deep(.el-input__wrapper.is-focus),
+.task-form :deep(.el-select__wrapper.is-focus),
+.task-form :deep(.el-date-editor.el-input__wrapper.is-focus),
+.task-form :deep(.el-textarea__inner:focus) {
+  box-shadow: 0 0 0 1px rgb(238, 190, 151) inset, 0 2px 6px rgba(17, 24, 39, 0.05);
+}
+
+.form-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.switch-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.switch-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.repeat-tip {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.advanced-toggle {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.task-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cancel-btn,
+.submit-btn {
+  min-width: 72px;
+  border-radius: 8px;
+}
+
+.cancel-btn {
+  border-color: rgb(238, 190, 151);
+  background: rgb(252, 248, 241);
+  color: #7c5b3c;
+}
+
+.submit-btn {
+  background: rgb(238, 190, 151);
+  border-color: rgb(238, 190, 151);
+  color: #fff;
 }
 
 .task-card-list {
