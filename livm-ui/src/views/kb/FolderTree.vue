@@ -1,12 +1,13 @@
 <template>
   <div class="kb-tree-wrapper">
     <div class="toolbar">
-      <el-button size="small" type="primary" @click="openCreateDialog()">
+      <el-button size="small" type="primary" class="kb-toolbar-btn" @click="openCreateDialog()">
         新建目录
       </el-button>
       <el-button
         size="small"
         type="danger"
+        class="kb-toolbar-btn"
         :disabled="!currentNode"
         @click="handleDelete"
       >
@@ -206,11 +207,31 @@ async function handleDelete() {
 .toolbar {
   display: flex;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.kb-toolbar-btn {
+  border-radius: 999px;
+  padding: 4px 14px;
 }
 
 .kb-tree {
   width: 100%;
+}
+
+.kb-tree :deep(.el-tree-node__content) {
+  border-radius: 12px;
+  padding: 6px 8px;
+  height: auto;
+}
+
+.kb-tree :deep(.el-tree-node__content:hover) {
+  background: #fbeedd;
+}
+
+.kb-tree :deep(.el-tree-node.is-current > .el-tree-node__content) {
+  background: #f3d7b7;
+  color: #4f3522;
 }
 </style>
 

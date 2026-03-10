@@ -1,26 +1,32 @@
 <template>
   <div class="kb-page">
     <div class="kb-layout">
-      <!-- 左侧：目录 -->
       <section class="kb-left">
-        <el-card class="kb-card" shadow="never">
+        <el-card class="kb-card kb-tree-card" shadow="never">
           <template #header>
             <div class="kb-card-header">
-              <span class="kb-title">目录</span>
+              <div class="kb-title-group">
+                <span class="kb-title">知识库</span>
+                <span class="kb-subtitle">管理你的知识结构</span>
+              </div>
             </div>
           </template>
           <FolderTree @folder-click="handleFolderClick" />
         </el-card>
       </section>
 
-      <!-- 右侧：笔记 -->
       <section class="kb-right">
-        <!-- 子目录区：模仿资源管理器，同一目录下先列出子文件夹 -->
-        <el-card
-          v-if="currentFolderId !== null"
-          class="kb-card kb-children"
-          shadow="never"
-        >
+        <div class="kb-header">
+          <div>
+            <h1 class="kb-page-title">笔记记录</h1>
+            <p class="kb-page-desc">快速记录想法和备忘</p>
+          </div>
+          <el-button class="kb-primary-btn" type="primary" @click="handleCreateNote">
+            新建笔记
+          </el-button>
+        </div>
+
+        <el-card v-if="currentFolderId !== null" class="kb-card kb-children" shadow="never">
           <template #header>
             <div class="kb-card-header">
               <span class="kb-title">子目录 ({{ childFolders.length }})</span>
@@ -29,30 +35,25 @@
           <div v-if="childFolders.length === 0" class="kb-empty-text">
             当前目录下暂无子目录
           </div>
-          <el-row v-else :gutter="8" class="kb-folder-row">
-            <el-col
+          <div v-else class="kb-folder-grid">
+            <div
               v-for="folder in childFolders"
               :key="folder.id"
-              :xs="12"
-              :sm="8"
-              :md="6"
-              :lg="6"
+              class="kb-folder-item"
+              @click="handleFolderClick(folder.id)"
             >
-              <div class="kb-folder-item card-hover-zoom" @click="handleFolderClick(folder.id)">
-                <div class="kb-folder-icon">📁</div>
-                <div class="kb-folder-name" :title="folder.name">
-                  {{ folder.name }}
-                </div>
+              <div class="kb-folder-icon">📁</div>
+              <div class="kb-folder-name" :title="folder.name">
+                {{ folder.name }}
               </div>
-            </el-col>
-          </el-row>
+            </div>
+          </div>
         </el-card>
 
-        <!-- 搜索框 -->
         <el-card class="kb-card kb-search" shadow="never">
           <el-input
             v-model="searchKeyword"
-            placeholder="搜索笔记（支持标题和内容搜索）"
+            placeholder="搜索笔记..."
             clearable
             @input="handleSearch"
             @clear="handleSearchClear"
@@ -61,64 +62,50 @@
             <template #prefix>
               <el-icon><Search /></el-icon>
             </template>
-            <template #append>
-              <el-button @click="handleSearch">搜索</el-button>
-            </template>
           </el-input>
         </el-card>
 
-        <el-card class="kb-card kb-notes card-hover-zoom" shadow="never">
-          <template #header>
-            <div class="kb-card-header">
-              <span class="kb-title">
-                {{ isSearchMode ? `搜索结果 (${filteredNoteList.length})` : `笔记列表 (${noteList.length})` }}
-              </span>
-              <el-button type="primary" size="small" @click="handleCreateNote">
-                新建笔记
-              </el-button>
+        <div v-loading="noteLoading" class="kb-notes">
+          <div v-if="displayedNotes.length === 0" class="kb-empty-card">
+            {{ searchKeyword ? '没有找到匹配的笔记' : '还没有任何笔记，点击右上角开始创建' }}
+          </div>
+          <div v-else class="kb-notes-grid">
+            <div
+              v-for="note in displayedNotes"
+              :key="note.id"
+              class="kb-note-card"
+              @click="selectNote(note)"
+            >
+              <div class="kb-note-header">
+                <h3 class="kb-note-title" v-html="highlightText(note.title, searchKeyword)"></h3>
+                <div class="kb-note-actions">
+                  <el-button
+                    class="kb-icon-btn"
+                    text
+                    @click.stop="handleDownloadNote(note.id, note.title)"
+                  >
+                    <el-icon><Download /></el-icon>
+                  </el-button>
+                  <el-button
+                    class="kb-icon-btn"
+                    text
+                    @click.stop="handleDeleteNote(note.id)"
+                  >
+                    <el-icon><Delete /></el-icon>
+                  </el-button>
+                </div>
+              </div>
+              <p class="kb-note-content">
+                {{ getNotePreview(note) }}
+              </p>
+              <div class="kb-note-footer">
+                <span class="kb-note-time">{{ formatRelativeTime(note.updateTime || note.updatedAt || note.updated_at) }}</span>
+              </div>
             </div>
-          </template>
+          </div>
+        </div>
 
-          <el-table
-            :data="isSearchMode ? filteredNoteList : noteList"
-            v-loading="noteLoading"
-            @row-click="selectNote"
-            highlight-current-row
-            height="220"
-          >
-            <el-table-column prop="title" label="标题">
-              <template #default="{ row }">
-                <span v-html="highlightText(row.title, searchKeyword)"></span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="updateTime" label="更新时间" width="180" />
-            <el-table-column v-if="isSearchMode" label="匹配内容" min-width="200">
-              <template #default="{ row }">
-                <div class="search-snippet" v-html="getSearchSnippet(row)"></div>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="180">
-              <template #default="{ row }">
-                <el-button
-                  type="primary"
-                  size="small"
-                  @click.stop="handleDownloadNote(row.id, row.title)"
-                >
-                  下载
-                </el-button>
-                <el-button
-                  type="danger"
-                  size="small"
-                  @click.stop="handleDeleteNote(row.id)"
-                >
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-
-        <el-card v-if="editorVisible" class="kb-card kb-editor card-fade-up" shadow="never">
+        <el-card v-if="editorVisible" class="kb-card kb-editor" shadow="never">
           <template #header>
             <div class="kb-card-header" style="align-items:flex-start;">
               <el-input
@@ -126,7 +113,7 @@
                 placeholder="笔记标题"
                 style="max-width: 420px"
               />
-              <div style="display:flex;align-items:center;gap:8px">
+              <div class="kb-editor-actions">
                 <el-button :type="!previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = false">编辑</el-button>
                 <el-button :type="previewVisible ? 'primary' : 'default'" size="small" @click="previewVisible = true">预览</el-button>
                 <el-button
@@ -148,7 +135,6 @@
             </div>
           </template>
 
-          <!-- 图片上传按钮区域 -->
           <div v-if="!previewVisible" class="upload-toolbar">
             <el-upload
               ref="uploadRef"
@@ -172,8 +158,8 @@
             class="markdown-editor-wrapper"
             ref="editorWrapperRef"
           >
-            <v-md-editor 
-              v-model="form.content" 
+            <v-md-editor
+              v-model="form.content"
               height="520px"
               @upload-image="handleUploadImage"
             />
@@ -186,19 +172,16 @@
             <v-md-editor v-model="form.content" height="520px" mode="preview" />
           </div>
         </el-card>
-        
       </section>
     </div>
   </div>
-
-  
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Loading, Upload } from '@element-plus/icons-vue'
+import { Search, Loading, Upload, Download, Delete } from '@element-plus/icons-vue'
 import FolderTree from './FolderTree.vue'
 import {
   listNotes,
@@ -224,6 +207,8 @@ const editorVisible = ref(false)
 const childFolders = ref<any[]>([])
 const searchKeyword = ref('')
 const isSearchMode = ref(false)
+
+const displayedNotes = computed(() => (isSearchMode.value ? filteredNoteList.value : noteList.value))
 
 const form = ref({
   id: null as number | null,
@@ -423,6 +408,28 @@ function highlightText(text: string, keyword: string): string {
 function getSearchSnippet(note: any): string {
   if (!note.matchedSnippet) return ''
   return highlightText(note.matchedSnippet, searchKeyword.value)
+}
+
+function getNotePreview(note: any) {
+  const content = note?.content || note?.matchedSnippet || ''
+  if (!content) return '暂无内容'
+  return content.replace(/\s+/g, ' ').trim().slice(0, 120)
+}
+
+function formatRelativeTime(timeValue?: string) {
+  if (!timeValue) return ''
+  const date = new Date(timeValue)
+  if (Number.isNaN(date.getTime())) return ''
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffMins = Math.floor(diffMs / 60000)
+  const diffHours = Math.floor(diffMs / 3600000)
+  const diffDays = Math.floor(diffMs / 86400000)
+
+  if (diffMins < 60) return `${diffMins}分钟前`
+  if (diffHours < 24) return `${diffHours}小时前`
+  if (diffDays < 7) return `${diffDays}天前`
+  return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
 }
 
 // 选择笔记
@@ -757,18 +764,28 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .kb-page {
-  padding: 16px 20px;
+  padding: 20px 24px 32px;
+  background: #fbf6ef;
+  min-height: 100vh;
 }
 
 .kb-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 16px;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
   align-items: start;
 }
 
 .kb-card {
-  border-radius: 12px;
+  border-radius: 16px;
+  border: 1px solid #efe4d7;
+  background: #fff8ee;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.kb-tree-card {
+  position: sticky;
+  top: 16px;
 }
 
 .kb-card-header {
@@ -778,61 +795,99 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
-.kb-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
+.kb-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.kb-actions {
-  display: flex;
-  gap: 8px;
+.kb-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.kb-subtitle {
+  font-size: 12px;
+  color: #8c6e53;
 }
 
 .kb-right {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
-.kb-search {
-  margin-bottom: 0;
+.kb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px 0;
 }
 
-.search-snippet {
-  font-size: 12px;
-  color: #606266;
-  line-height: 1.6;
+.kb-page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #3b2a1a;
+  margin: 0;
 }
 
-.search-snippet mark {
-  background: #fff3cd;
-  color: #856404;
-  padding: 0 2px;
-  border-radius: 2px;
+.kb-page-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #9a7b5d;
+}
+
+.kb-primary-btn {
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: #e08a4f;
+  border: none;
+  font-weight: 600;
+}
+
+.kb-primary-btn:hover {
+  background: #d67f45;
+}
+
+.kb-search :deep(.el-input__wrapper) {
+  border-radius: 16px;
+  background: #fffdf8;
+  border: 1px solid #efe4d7;
+  box-shadow: none;
+}
+
+.kb-search :deep(.el-input__inner) {
+  font-size: 13px;
 }
 
 .kb-children {
   padding-bottom: 8px;
 }
 
-.kb-folder-row {
-  margin-top: 4px;
+.kb-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .kb-folder-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: #fafafa;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid #efe4d7;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: all 0.2s ease;
 }
 
 .kb-folder-item:hover {
-  background: #f0f4ff;
+  background: #fbeedd;
+  border-color: #f2d6b8;
+  transform: translateY(-1px);
 }
 
 .kb-folder-icon {
@@ -841,10 +896,96 @@ onBeforeUnmount(() => {
 
 .kb-folder-name {
   font-size: 13px;
-  color: #303133;
+  color: #3b2a1a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.kb-notes {
+  min-height: 220px;
+}
+
+.kb-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.kb-note-card {
+  background: #fffdf8;
+  border: 1px solid #efe4d7;
+  border-radius: 18px;
+  padding: 16px;
+  min-height: 160px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(20, 14, 5, 0.05);
+  transition: all 0.2s ease;
+}
+
+.kb-note-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(20, 14, 5, 0.08);
+}
+
+.kb-note-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kb-note-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #3b2a1a;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.kb-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kb-icon-btn {
+  padding: 0;
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  color: #9a7b5d;
+}
+
+.kb-icon-btn:hover {
+  color: #e08a4f;
+  background: rgba(224, 138, 79, 0.12);
+}
+
+.kb-note-content {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #6f5237;
+  line-height: 1.6;
+  white-space: pre-line;
+  min-height: 60px;
+}
+
+.kb-note-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #9a7b5d;
+}
+
+.kb-empty-card {
+  background: #fffdf8;
+  border: 1px solid #efe4d7;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  color: #9a7b5d;
 }
 
 .kb-preview {
@@ -853,6 +994,12 @@ onBeforeUnmount(() => {
   padding: 16px;
   min-height: 200px;
   box-shadow: inset 0 0 0 1px #f2f4f7;
+}
+
+.kb-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .upload-toolbar {
@@ -904,6 +1051,10 @@ onBeforeUnmount(() => {
 @media (max-width: 980px) {
   .kb-layout {
     grid-template-columns: 1fr;
+  }
+
+  .kb-tree-card {
+    position: static;
   }
 }
 </style>
