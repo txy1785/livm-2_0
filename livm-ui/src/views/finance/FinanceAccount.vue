@@ -1,15 +1,23 @@
 <template>
     <div class="finance-account-page">
+      <div class="page-header">
+        <div>
+          <h2>账户管理</h2>
+          <p>维护资金账户与余额</p>
+        </div>
+        <div class="page-actions">
+          <el-button class="back-btn" @click="goTo('/finance/records')">返回记账理财</el-button>
+          <el-button type="primary" @click="openCreateDialog">
+            <el-icon><Plus /></el-icon>
+            新建账户
+          </el-button>
+        </div>
+      </div>
+
       <!-- 页面头部 -->
       <el-card shadow="never">
         <template #header>
-          <div class="page-header">
-            <h2>账户管理</h2>
-            <el-button type="primary" @click="openCreateDialog">
-              <el-icon><Plus /></el-icon>
-              新建账户
-            </el-button>
-          </div>
+          <div class="page-header-spacer"></div>
         </template>
   
         <!-- 账户列表表格 -->
@@ -235,6 +243,7 @@
   
   <script setup lang="ts">
   import { ref, reactive, computed, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
   import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
   import { Plus } from '@element-plus/icons-vue'
   import type { FinanceAccount, FinanceAccountDTO } from '@/api/finance/account'
@@ -255,11 +264,16 @@
    */
   const loading = ref(false)
   const accountList = ref<FinanceAccount[]>([])
+  const router = useRouter()
   const defaultSwitchLoadingId = ref<number | null>(null)
   const dialogVisible = ref(false)
   const dialogLoading = ref(false)
   const isEdit = ref(false)
   const formRef = ref<FormInstance>()
+
+  function goTo(path: string) {
+    router.push(path)
+  }
   
   // 转账相关
   const transferDialogVisible = ref(false)
@@ -669,10 +683,31 @@
    * - 避免样式污染
    * - 提高可维护性
    */
-  .finance-account-page { padding: 4px; }
+  .finance-account-page { padding: 12px; }
   .finance-account-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
-  .page-header { display: flex; justify-content: space-between; align-items: center; }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
   .page-header h2 { margin: 0; font-size: 22px; color: #0f172a; }
+  .page-header p { margin: 6px 0 0; font-size: 14px; color: #94a3b8; }
+  .page-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .back-btn {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-weight: 600;
+  }
+  .back-btn:hover {
+    border-color: #93c5fd;
+    color: #2563eb;
+    background: #eff6ff;
+  }
+  .page-header-spacer { height: 0; }
   
   .amount-text {
     font-weight: 600;

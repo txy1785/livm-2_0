@@ -1,15 +1,21 @@
 <template>
   <div class="finance-budget-page">
+    <div class="page-header">
+      <div>
+        <h2>预算管理</h2>
+        <p>规划每月/年度预算与执行</p>
+      </div>
+      <div class="page-actions">
+        <el-button class="back-btn" @click="goTo('/finance/records')">返回记账理财</el-button>
+        <el-button type="primary" @click="openCreateDialog">
+          <el-icon><Plus /></el-icon>
+          新建预算
+        </el-button>
+      </div>
+    </div>
+
     <el-card shadow="never">
       <template #header>
-        <div class="page-header">
-          <h2>预算管理</h2>
-          <el-button type="primary" @click="openCreateDialog">
-            <el-icon><Plus /></el-icon>
-            新建预算
-          </el-button>
-        </div>
-        
         <!-- 筛选栏 -->
         <div class="filter-bar">
           <el-form :inline="true" :model="query">
@@ -204,6 +210,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import type { FinanceBudget, FinanceBudgetDTO } from '@/api/finance/budget'
@@ -220,6 +227,7 @@ import { sumAmountByCategory } from '@/api/finance/record'
 const loading = ref(false)
 const budgetList = ref<any[]>([])
 const categoryList = ref<FinanceCategory[]>([])
+const router = useRouter()
 
 const dialogVisible = ref(false)
 const dialogLoading = ref(false)
@@ -341,6 +349,10 @@ async function loadCategories() {
  */
 function handleSearch() {
   loadBudgets()
+}
+
+function goTo(path: string) {
+  router.push(path)
 }
 
 /**
@@ -507,18 +519,42 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.finance-budget-page { padding: 4px; }
+.finance-budget-page { padding: 12px; }
 .finance-budget-page :deep(.el-card){ border-radius:14px; border:1px solid #e5e7eb; }
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 .page-header h2 {
   margin: 0;
   font-size: 22px;
   color: #0f172a;
+}
+.page-header p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.back-btn {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-weight: 600;
+}
+.back-btn:hover {
+  border-color: #93c5fd;
+  color: #2563eb;
+  background: #eff6ff;
 }
 .filter-bar {
   margin-top: 16px;

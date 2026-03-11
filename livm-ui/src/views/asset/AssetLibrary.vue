@@ -1,10 +1,9 @@
 <template>
     <div class="asset-library-page">
-      <el-card shadow="never">
-        <template #header>
-          <div class="page-header">
+      <div class="asset-panel">
+        <div class="page-header">
             <div class="title-area">
-              <h2>个人资产库</h2>
+              <h2>文件库</h2>
               <span class="subtitle">统一管理你在系统中的文件资源</span>
             </div>
             <div class="header-actions">
@@ -15,21 +14,17 @@
                 :on-progress="handleUploadProgress"
                 :on-success="handleUploadSuccess"
                 :on-error="handleUploadError"
+                :on-change="handleUploadChange"
                 :auto-upload="false"
-                drag
                 multiple
                 :limit="10"
               >
-                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">
-                  将文件拖到此处，或<em>点击上传</em>
-                </div>
-                <template #tip>
-                  <div class="el-upload__tip">
-                    支持多文件上传，单个文件不超过100MB
-                  </div>
-                </template>
+                <el-button type="primary" class="upload-button">
+                  <el-icon><upload-filled /></el-icon>
+                  上传文件
+                </el-button>
               </el-upload>
+              <div class="upload-tip">支持多文件上传，单个文件不超过100MB</div>
             </div>
             
             <!-- 上传进度列表 -->
@@ -139,7 +134,6 @@
               </el-form-item>
             </el-form>
           </div>
-        </template>
   
         <!-- 文件网格视图 -->
         <div v-loading="loading" class="asset-grid">
@@ -149,7 +143,7 @@
               :key="item.id"
               class="asset-card"
             >
-              <el-card shadow="hover" class="asset-card-inner">
+              <div class="asset-card-inner" :class="{ 'is-image': isImage(item) }">
                 <div class="asset-thumb" @click="handlePreview(item)">
                   <img
                     v-if="isImage(item)"
@@ -171,6 +165,9 @@
                       {{ item.originalFilename }}
                     </div>
                   </el-tooltip>
+                </div>
+
+                <div class="asset-meta">
                   <div class="file-meta">
                     <span class="file-size">{{ formatSize(item.fileSize) }}</span>
                     <span class="dot">·</span>
@@ -219,7 +216,7 @@
                     </el-button>
                   </el-tooltip>
                 </div>
-              </el-card>
+              </div>
             </div>
           </template>
   
@@ -241,7 +238,7 @@
             @current-change="handlePageChange"
           />
         </div>
-      </el-card>
+      </div>
   
       <!-- 图片预览弹窗 -->
       <el-dialog
@@ -595,6 +592,18 @@ const query = reactive<AssetListQuery>({
     // 错误消息已在handleCustomUpload中处理
     console.error('上传失败', error)
   }
+
+  // 选择文件后自动触发上传（auto-upload=false 时需要手动触发）
+  function handleUploadChange(_file: any, fileList: any[]) {
+    const uploadComponent = uploadRef.value
+    if (!uploadComponent) return
+    // 触发本次选择的所有文件上传
+    fileList.forEach((item) => {
+      if (item?.status === 'ready') {
+        uploadComponent.submit(item)
+      }
+    })
+  }
   
   // 重试上传
   async function retryUpload(file: any) {
@@ -735,11 +744,36 @@ const query = reactive<AssetListQuery>({
     padding: 20px;
   }
   
+  .asset-panel {
+    background: #fff;
+    border: 2px solid #e4e7ed;
+    border-radius: 16px;
+    padding: 16px;
+  }
+
   .page-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    gap: 16px;
     margin-bottom: 12px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .upload-button {
+    border-radius: 999px;
+    padding: 0 20px;
+  }
+
+  .upload-tip {
+    font-size: 12px;
+    color: #909399;
   }
   
   .title-area h2 {
@@ -756,6 +790,17 @@ const query = reactive<AssetListQuery>({
   .filter-bar {
     margin-top: 16px;
   }
+
+  .filter-bar :deep(.el-input__wrapper),
+  .filter-bar :deep(.el-select__wrapper),
+  .filter-bar :deep(.el-date-editor) {
+    border-radius: 999px;
+  }
+
+  .filter-bar :deep(.el-button) {
+    border-radius: 999px;
+    padding: 0 18px;
+  }
   
   .asset-grid {
     margin-top: 16px;
@@ -770,15 +815,41 @@ const query = reactive<AssetListQuery>({
   }
   
   .asset-card-inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
+    border: 2px solid #e4e7ed;
+    border-radius: 12px;
+    padding: 10px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .asset-card-inner:hover {
+    border-color: #c6d2ff;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .asset-card-inner .asset-meta,
+  .asset-card-inner .asset-actions {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .asset-card-inner:hover .asset-meta,
+  .asset-card-inner:hover .asset-actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
   
   .asset-thumb {
     width: 100%;
     height: 140px;
-    border-radius: 4px;
+    border-radius: 10px;
     overflow: hidden;
     background: #f5f7fa;
     display: flex;
@@ -807,12 +878,24 @@ const query = reactive<AssetListQuery>({
   }
   
   .asset-info {
-    margin-top: 8px;
+    margin-top: 10px;
+    padding-bottom: 4px;
+  }
+
+  .asset-meta {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
   }
   
   .file-name {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 400;
     color: #303133;
     white-space: nowrap;
     overflow: hidden;
@@ -838,9 +921,16 @@ const query = reactive<AssetListQuery>({
 }
   
   .asset-actions {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
     display: flex;
     justify-content: flex-end;
-    margin-top: 8px;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
   }
   
   .pagination-bar {

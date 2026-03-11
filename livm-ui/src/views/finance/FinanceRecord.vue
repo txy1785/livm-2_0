@@ -5,10 +5,17 @@
         <h1>记账理财</h1>
         <p>追踪你的收支状况</p>
       </div>
-      <el-button type="primary" class="primary-action" @click="openCreateDialog">
-        <el-icon><Plus /></el-icon>
-        记一笔
-      </el-button>
+      <div class="header-actions">
+        <div class="shortcut-actions">
+          <el-button class="shortcut-btn" @click="goTo('/finance/reports')">报表分析</el-button>
+          <el-button class="shortcut-btn" @click="goTo('/finance/budgets')">预算管理</el-button>
+          <el-button class="shortcut-btn" @click="goTo('/finance/accounts')">账户管理</el-button>
+        </div>
+        <el-button type="primary" class="primary-action" @click="openCreateDialog">
+          <el-icon><Plus /></el-icon>
+          记一笔
+        </el-button>
+      </div>
     </div>
 
     <div class="summary-cards">
@@ -318,9 +325,16 @@
     </el-dialog>
   </div>
 </template>
+
+<script lang="ts">
+export default {
+  name: 'FinanceRecord',
+}
+</script>
   
   <script setup lang="ts">
   import { ref, reactive, computed, onMounted, watch } from 'vue'
+  import { useRouter } from 'vue-router'
   import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
   import { Plus, Tickets, ArrowUp, ArrowDown, Wallet, Edit, Delete } from '@element-plus/icons-vue'
   import type { FinanceRecord, FinanceRecordDTO } from '@/api/finance/record'
@@ -337,6 +351,12 @@
   import { listBudgets } from '@/api/finance/budget'
   import { sumAmountByCategory } from '@/api/finance/record'
   
+  const router = useRouter()
+
+  function goTo(path: string) {
+    router.push(path)
+  }
+
   // ========== 响应式数据 ==========
   
   const loading = ref(false)
@@ -923,6 +943,37 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .shortcut-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .shortcut-btn {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    background: #ffffff;
+    font-weight: 600;
+    padding: 6px 14px;
+  }
+
+  .shortcut-btn:hover {
+    border-color: #93c5fd;
+    color: #2563eb;
+    background: #eff6ff;
   }
 
   .finance-record-header h1 {

@@ -2676,3 +2676,18 @@ Caused by: java.lang.NumberFormatException: For input string: "search"
 2026-03-11 12:27:13.604 [RMI TCP Connection(3)-172.27.176.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
 2026-03-11 12:27:21.022 [http-nio-8089-exec-1] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/notes/search' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
 2026-03-11 13:35:27.476 [http-nio-8089-exec-5] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：2026/02/08/d97118a42d6b4df7a7391826c46bfcc0.png
+2026-03-11 14:34:07.829 [http-nio-8089-exec-1] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：2026/02/05/1c6ec1dd0a3a443983519a6b52e7cbc9.png
+2026-03-11 14:34:07.829 [http-nio-8089-exec-2] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：2026/02/05/bf25a3ad710b46c6980ca28dbde425de.png
+2026-03-11 14:34:15.048 [http-nio-8089-exec-5] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：2026/02/05/bf25a3ad710b46c6980ca28dbde425de.png
+2026-03-11 14:34:39.028 [http-nio-8089-exec-6] INFO  com.yct.livm.file.util.ImageProcessor - 缩略图生成成功：2026/03/11/33367ba5572f413683dc2b5241eb9630.png -> 2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png，尺寸：200×112，质量：0.8
+2026-03-11 14:34:39.064 [http-nio-8089-exec-6] INFO  com.yct.livm.file.service.impl.FileServiceImpl - 文件上传成功：userId=1，fileId=36，bizModule=KB_NOTE，bizId=6，path=2026/03/11/33367ba5572f413683dc2b5241eb9630.png
+2026-03-11 14:34:55.022 [http-nio-8089-exec-6] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png
+2026-03-11 14:40:24.072 [http-nio-8089-exec-9] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png
+2026-03-11 14:43:00.615 [http-nio-8089-exec-1] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png
+2026-03-11 14:51:44.175 [http-nio-8089-exec-7] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png
+2026-03-11 14:52:10.141 [http-nio-8089-exec-6] INFO  com.yct.livm.file.service.impl.FileServiceImpl - 文件上传成功：userId=1，fileId=37，bizModule=ASSET_LIB，bizId=null，path=2026/03/11/6d1586a7af20450dada1420c35fc9b09.doc
+2026-03-11 14:52:33.810 [http-nio-8089-exec-5] INFO  com.yct.livm.file.util.ImageProcessor - 缩略图生成成功：2026/03/11/6c9fb0792a7b4d83890f158102d4012c.jpg -> 2026/03/11/6c9fb0792a7b4d83890f158102d4012c_thumb.jpg，尺寸：113×200，质量：0.8
+2026-03-11 14:52:33.811 [http-nio-8089-exec-5] INFO  com.yct.livm.file.service.impl.FileServiceImpl - 文件上传成功：userId=1，fileId=38，bizModule=ASSET_LIB，bizId=null，path=2026/03/11/6c9fb0792a7b4d83890f158102d4012c.jpg
+2026-03-11 14:52:33.956 [http-nio-8089-exec-9] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/6c9fb0792a7b4d83890f158102d4012c_thumb.jpg
+2026-03-11 15:25:19.774 [http-nio-8089-exec-10] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/33367ba5572f413683dc2b5241eb9630_thumb.png
+2026-03-11 15:25:19.794 [http-nio-8089-exec-1] INFO  com.yct.livm.file.controller.FileAccessController - 文件不存在：thumbnail/2026/03/11/6c9fb0792a7b4d83890f158102d4012c_thumb.jpg

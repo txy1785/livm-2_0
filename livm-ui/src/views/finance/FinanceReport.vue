@@ -1,5 +1,13 @@
 <template>
   <div class="finance-report-page">
+    <div class="page-header">
+      <div>
+        <h2>报表分析</h2>
+        <p>回顾收支趋势与结构</p>
+      </div>
+      <el-button class="back-btn" @click="goTo('/finance/records')">返回记账理财</el-button>
+    </div>
+
     <!-- 汇总统计卡片 -->
     <el-row :gutter="20" class="stats-row">
       <el-col :xs="12" :sm="12" :md="6" :lg="6">
@@ -127,6 +135,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import type { FinanceSummary } from '@/api/finance/report'
 import type { FinanceCategory } from '@/api/finance/category'
@@ -137,6 +146,7 @@ import { listCategories } from '@/api/finance/category'
 
 const loading = ref(false)
 const chartLoading = ref(false)
+const router = useRouter()
 
 const summary = ref<FinanceSummary>({
   incomeTotal: 0,
@@ -453,6 +463,10 @@ function handleSearch() {
   loadSummary()
 }
 
+function goTo(path: string) {
+  router.push(path)
+}
+
 /**
  * 重置
  */
@@ -496,6 +510,45 @@ onMounted(async () => {
 
 <style scoped>
 undefined
+.finance-report-page {
+  padding: 12px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.back-btn {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-weight: 600;
+}
+
+.back-btn:hover {
+  border-color: #93c5fd;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
 .stats-row {
   margin-bottom: 20px;
 }
