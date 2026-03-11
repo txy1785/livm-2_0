@@ -32,6 +32,7 @@ public class NoteController {
 
     /**
      * 分页获取笔记
+     *
      * @param folderId
      * @param pageNum
      * @param pageSize
@@ -39,43 +40,54 @@ public class NoteController {
      */
     @GetMapping
     public Result<IPage<SysNote>> list(@RequestParam Long folderId,
-                                       @RequestParam(defaultValue="1") Integer pageNum,
-                                       @RequestParam(defaultValue="10") Integer pageSize){
-        return Result.success(noteService.pageNotes(folderId,pageNum,pageSize));
+                                       @RequestParam(defaultValue = "1") Integer pageNum,
+                                       @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(noteService.pageNotes(folderId, pageNum, pageSize));
     }
 
     /**
      * 获取笔记详情
+     *
      * @param id
      * @return
      */
     @GetMapping("/{id}")
-    public Result<SysNote> detail(@PathVariable Long id){
+    public Result<SysNote> detail(@PathVariable Long id) {
         return Result.success(noteService.getDetail(id));
+    }
+
+    @GetMapping("/search")
+    public Result<IPage<SysNote>> getSysNoteByTitle(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(noteService.getDetailByTitle(keyword, pageNum, pageSize));
     }
 
     /**
      * 创建笔记
+     *
      * @param dto
      * @return
      */
     @PostMapping
-    public Result<Long> add(@Valid @RequestBody NoteCreateDTO dto){
+    public Result<Long> add(@Valid @RequestBody NoteCreateDTO dto) {
         return Result.success(noteService.createNote(dto));
     }
 
     @PutMapping("/{id}")
-    public Result<Boolean> update(@PathVariable Long id,@Valid @RequestBody NoteUpdateDTO dto){
-        return Result.success(noteService.updateNote(id,dto));
+    public Result<Boolean> update(@PathVariable Long id, @Valid @RequestBody NoteUpdateDTO dto) {
+        return Result.success(noteService.updateNote(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    public Result<Boolean> delete(@PathVariable Long id){
+    public Result<Boolean> delete(@PathVariable Long id) {
         return Result.success(noteService.logicDeleteById(id));
     }
 
     /**
      * 下载笔记为Markdown文件
+     *
      * @param id 笔记ID
      * @return Markdown文件
      */
@@ -101,10 +113,10 @@ public class NoteController {
         // 构建响应头
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("text/markdown; charset=utf-8"));
-        
+
         // 设置文件名（使用笔记标题，如果包含特殊字符则使用ID）
         String originalFilename = sanitizeFilename(note.getTitle()) + ".md";
-        
+
         // 处理中文文件名：使用RFC 5987标准编码
         // 方案：只使用 filename* 参数（RFC 5987），避免在 filename 参数中包含中文字符
         String contentDisposition;
@@ -120,7 +132,7 @@ public class NoteController {
                 String encodedFilename = URLEncoder.encode(originalFilename, StandardCharsets.UTF_8)
                         .replace("+", "%20"); // 将+替换为%20（空格）
                 // 使用ASCII fallback作为filename，UTF-8编码的作为filename*
-                contentDisposition = String.format("attachment; filename=\"%s\"; filename*=UTF-8''%s", 
+                contentDisposition = String.format("attachment; filename=\"%s\"; filename*=UTF-8''%s",
                         asciiFilename.replace("\"", "\\\""), // ASCII fallback
                         encodedFilename);
             }
@@ -130,7 +142,7 @@ public class NoteController {
             String safeFilename = "note_" + note.getId() + ".md";
             headers.setContentDispositionFormData("attachment", safeFilename);
         }
-        
+
         headers.setContentLength(content.length);
 
         return ResponseEntity.ok()
@@ -140,6 +152,7 @@ public class NoteController {
 
     /**
      * 清理文件名，移除不允许的字符
+     *
      * @param filename 原始文件名
      * @return 清理后的文件名
      */

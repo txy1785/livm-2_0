@@ -1,20 +1,6 @@
 <template>
   <div class="kb-page">
     <div class="kb-layout">
-      <section class="kb-left">
-        <el-card class="kb-card kb-tree-card" shadow="never">
-          <template #header>
-            <div class="kb-card-header">
-              <div class="kb-title-group">
-                <span class="kb-title">知识库</span>
-                <span class="kb-subtitle">管理你的知识结构</span>
-              </div>
-            </div>
-          </template>
-          <FolderTree @folder-click="handleFolderClick" />
-        </el-card>
-      </section>
-
       <section class="kb-right">
         <div class="kb-header">
           <div>
@@ -26,31 +12,34 @@
           </el-button>
         </div>
 
-        <el-card v-if="currentFolderId !== null" class="kb-card kb-children" shadow="never">
-          <template #header>
-            <div class="kb-card-header">
-              <span class="kb-title">子目录 ({{ childFolders.length }})</span>
-            </div>
-          </template>
-          <div v-if="childFolders.length === 0" class="kb-empty-text">
-            当前目录下暂无子目录
+        <div class="kb-section-header">
+          <div class="kb-section-title">目录与笔记</div>
+          <div class="kb-section-subtitle">
+            子目录 {{ childFolders.length }} · 笔记 {{ displayedNotes.length }}
           </div>
-          <div v-else class="kb-folder-grid">
-            <div
-              v-for="folder in childFolders"
-              :key="folder.id"
-              class="kb-folder-item"
-              @click="handleFolderClick(folder.id)"
-            >
-              <div class="kb-folder-icon">📁</div>
-              <div class="kb-folder-name" :title="folder.name">
-                {{ folder.name }}
-              </div>
-            </div>
-          </div>
-        </el-card>
+        </div>
 
-        <el-card class="kb-card kb-search" shadow="never">
+        <div class="kb-path-tabs">
+          <button
+            class="kb-path-tab"
+            :class="{ 'is-active': currentFolderId === null }"
+            @click="handleFolderClick(0)"
+          >
+            全部目录
+          </button>
+          <template v-for="item in folderPath" :key="item.id">
+            <span class="kb-path-sep">/</span>
+            <button
+              class="kb-path-tab"
+              :class="{ 'is-active': item.id === currentFolderId }"
+              @click="handlePathClick(item.id)"
+            >
+              {{ item.name }}
+            </button>
+          </template>
+        </div>
+
+        <div class="kb-search">
           <el-input
             v-model="searchKeyword"
             placeholder="搜索笔记..."
@@ -63,13 +52,35 @@
               <el-icon><Search /></el-icon>
             </template>
           </el-input>
-        </el-card>
+        </div>
 
         <div v-loading="noteLoading" class="kb-notes">
-          <div v-if="displayedNotes.length === 0" class="kb-empty-card">
-            {{ searchKeyword ? '没有找到匹配的笔记' : '还没有任何笔记，点击右上角开始创建' }}
+          <div
+            v-if="(isSearchMode ? displayedNotes.length === 0 : childFolders.length === 0 && displayedNotes.length === 0)"
+            class="kb-empty-card"
+          >
+            {{ searchKeyword ? '没有找到匹配的笔记' : '还没有任何内容' }}
           </div>
           <div v-else class="kb-notes-grid">
+            <div
+              v-if="!isSearchMode"
+              v-for="folder in childFolders"
+              :key="`folder-${folder.id}`"
+              class="kb-folder-card"
+              @click="handleFolderClick(folder.id)"
+            >
+              <div class="kb-folder-card-icon">
+                <el-icon><Folder /></el-icon>
+              </div>
+              <div class="kb-folder-card-body">
+                <div class="kb-folder-card-title" :title="folder.name">
+                  {{ folder.name }}
+                </div>
+                <div class="kb-folder-card-meta">目录</div>
+              </div>
+              <el-icon class="kb-folder-card-arrow"><ArrowRight /></el-icon>
+            </div>
+
             <div
               v-for="note in displayedNotes"
               :key="note.id"
@@ -181,8 +192,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Loading, Upload, Download, Delete } from '@element-plus/icons-vue'
-import FolderTree from './FolderTree.vue'
+import { Search, Loading, Upload, Download, Delete, ArrowRight, Folder } from '@element-plus/icons-vue'
 import {
   listNotes,
   getNote,
@@ -192,13 +202,14 @@ import {
   downloadNote,
   searchNotes,
 } from '@/api/kb/note'
-import { getChildren } from '@/api/kb/folder'
+import { getChildren, getFolder } from '@/api/kb/folder'
 import { uploadFileWithModule } from '@/api/file'
 
 const route = useRoute()
 
 const currentFolderId = ref<number | null>(null)
 const noteList = ref<any[]>([])
+
 const allNotes = ref<any[]>([]) // 存储所有笔记用于搜索
 const noteLoading = ref(false)
 const currentNote = ref<any>(null)
@@ -209,6 +220,7 @@ const searchKeyword = ref('')
 const isSearchMode = ref(false)
 
 const displayedNotes = computed(() => (isSearchMode.value ? filteredNoteList.value : noteList.value))
+const folderPath = computed(() => buildFolderPath(currentFolderId.value))
 
 const form = ref({
   id: null as number | null,
@@ -220,20 +232,81 @@ const previewVisible = ref(false)
 const uploading = ref(false)
 const uploadRef = ref()
 const editorWrapperRef = ref<HTMLElement | null>(null)
+const folderIndex = ref(new Map<number, { id: number; parentId: number | null; name: string }>())
+
+function updateFolderIndex(folders: any[]) {
+  folders.forEach((folder) => {
+    if (!folder || folder.id === undefined || folder.id === null) return
+    const parentId = folder.parentId ?? null
+    folderIndex.value.set(Number(folder.id), {
+      id: Number(folder.id),
+      parentId: parentId !== null ? Number(parentId) : null,
+      name: folder.name || '',
+    })
+  })
+}
+
+function buildFolderPath(folderId: number | null) {
+  if (!folderId) return []
+  const path: { id: number; name: string }[] = []
+  let currentId: number | null = folderId
+  const guard = new Set<number>()
+  while (currentId !== null && folderIndex.value.has(currentId)) {
+    if (guard.has(currentId)) break
+    guard.add(currentId)
+    const node = folderIndex.value.get(currentId)
+    if (!node) break
+    path.unshift({ id: node.id, name: node.name })
+    currentId = node.parentId ?? null
+  }
+  return path
+}
+
+async function handlePathClick(folderId: number) {
+  await handleFolderClick(folderId)
+}
+
+async function ensureFolderInIndex(folderId: number) {
+  if (folderIndex.value.has(folderId)) return
+  try {
+    const res = await getFolder(folderId)
+    if (res?.id !== undefined && res?.id !== null) {
+      updateFolderIndex([res])
+      if (res.parentId) {
+        await ensureFolderInIndex(Number(res.parentId))
+      }
+    }
+  } catch (error: any) {
+    console.warn('加载目录详情失败', error)
+  }
+}
+
+async function loadRootFolders() {
+  try {
+    const res = await getChildren(0)
+    childFolders.value = Array.isArray(res) ? res : []
+    updateFolderIndex(childFolders.value)
+  } catch (error: any) {
+    ElMessage.error(error.message || '加载目录失败')
+    childFolders.value = []
+  }
+}
+
 
 // 文件夹点击事件
-function handleFolderClick(folderId: number) {
-  // folderId=0 表示未选中（例如删除目录后重置）
+async function handleFolderClick(folderId: number) {
+  // folderId=0 表示回到首页
   if (!folderId) {
     currentFolderId.value = null
-    childFolders.value = []
     noteList.value = []
     currentNote.value = null
     editorVisible.value = false
     form.value = { id: null, title: '', content: '', folderId: null }
+    await loadRootFolders()
     return
   }
   currentFolderId.value = folderId
+  await ensureFolderInIndex(folderId)
   loadChildFolders(folderId)
   loadNotes(folderId)
 }
@@ -243,6 +316,7 @@ async function loadChildFolders(folderId: number) {
   try {
     const res = await getChildren(folderId)
     childFolders.value = Array.isArray(res) ? res : []
+    updateFolderIndex(childFolders.value)
   } catch (error: any) {
     ElMessage.error(error.message || '加载子目录失败')
     childFolders.value = []
@@ -729,6 +803,8 @@ onMounted(async () => {
   })
 
   document.addEventListener('paste', handlePaste)
+
+  await loadRootFolders()
   
   // 检查是否有noteId参数，如果有则自动打开笔记
   const noteId = route.query.noteId
@@ -770,10 +846,7 @@ onBeforeUnmount(() => {
 }
 
 .kb-layout {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 20px;
-  align-items: start;
+  display: block;
 }
 
 .kb-card {
@@ -850,56 +923,82 @@ onBeforeUnmount(() => {
   background: #d67f45;
 }
 
+.kb-search {
+  padding: 0 6px;
+}
+
 .kb-search :deep(.el-input__wrapper) {
-  border-radius: 16px;
-  background: #fffdf8;
-  border: 1px solid #efe4d7;
-  box-shadow: none;
+  border-radius: 999px;
+  background: #fff6eb;
+  border: 1px solid #f0dcc4;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  padding: 0 14px;
+  height: 42px;
 }
 
 .kb-search :deep(.el-input__inner) {
   font-size: 13px;
+  color: #4f3522;
+  height: 40px;
 }
 
-.kb-children {
-  padding-bottom: 8px;
+.kb-search :deep(.el-input__prefix) {
+  margin-right: 6px;
+  color: #8f6d52;
 }
 
-.kb-folder-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 10px;
-  margin-top: 8px;
+.kb-search :deep(.el-input__suffix) {
+  color: #8f6d52;
 }
 
-.kb-folder-item {
+.kb-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 4px 6px 0;
+}
+
+.kb-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.kb-section-subtitle {
+  font-size: 12px;
+  color: #9a7b5d;
+}
+
+.kb-path-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: #fffdf8;
-  border: 1px solid #efe4d7;
+  gap: 10px;
+  padding: 6px 6px 0;
+}
+
+.kb-path-tab {
+  border: none;
+  background: #fff3e3;
+  color: #c46e34;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.kb-folder-item:hover {
-  background: #fbeedd;
-  border-color: #f2d6b8;
-  transform: translateY(-1px);
+.kb-path-tab:hover {
+  background: #ffe6cc;
 }
 
-.kb-folder-icon {
-  font-size: 18px;
+.kb-path-tab.is-active {
+  background: #e08a4f;
+  color: #fff;
+  font-weight: 600;
 }
 
-.kb-folder-name {
-  font-size: 13px;
-  color: #3b2a1a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.kb-path-sep {
+  color: #d7b59a;
 }
 
 .kb-notes {
@@ -910,6 +1009,67 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
+}
+
+.kb-folder-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #fff7ec, #fff2e2);
+  border: 1px solid #f0dcc4;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.kb-folder-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at top right, rgba(224, 138, 79, 0.18), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.kb-folder-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(20, 14, 5, 0.08);
+  border-color: #e7c9a6;
+}
+
+.kb-folder-card:hover::after {
+  opacity: 1;
+}
+
+undefined
+.kb-folder-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kb-folder-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #3b2a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kb-folder-card-meta {
+  font-size: 12px;
+  color: #9a7b5d;
+}
+
+.kb-folder-card-arrow {
+  font-size: 16px;
+  color: #d08654;
 }
 
 .kb-note-card {
@@ -969,6 +1129,11 @@ onBeforeUnmount(() => {
   line-height: 1.6;
   white-space: pre-line;
   min-height: 60px;
+  word-break: break-word;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
 }
 
 .kb-note-footer {

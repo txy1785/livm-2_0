@@ -17,6 +17,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * @Author: Gx
  * @Date: 2026/1/22 - 01 - 22 - 14:59
@@ -108,5 +110,19 @@ public class SysNoteServiceImpl extends ServiceImpl<SysNoteMapper, SysNote>
     public boolean logicDeleteById(Long id) {
         this.getDetail(id);
         return this.removeById(id);
+    }
+
+    @Override
+    public IPage<SysNote> getDetailByTitle(String title, Integer pageNum, Integer pageSize) {
+        // 验证用户是否登录
+        Long userId = SecurityUtils.getCurrentUserId();
+
+        Page<SysNote> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<SysNote> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(SysNote::getUserId, userId)
+                .eq(SysNote::getDelFlag, 0)
+                .like(SysNote::getTitle, title)
+                .orderByDesc(SysNote::getUpdateTime);
+        return this.page(page, queryWrapper);
     }
 }

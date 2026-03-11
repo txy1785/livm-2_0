@@ -2,11 +2,13 @@ package com.yct.livm.web.front.controller;
 
 import com.yct.livm.common.model.dto.FolderCreateDTO;
 import com.yct.livm.common.model.dto.FolderUpdateDTO;
+import com.yct.livm.common.model.pojo.SysFolder;
 import com.yct.livm.common.model.vo.FolderNodeVO;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.web.front.service.ISysFolderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,14 @@ public class FolderController {
             @RequestParam(defaultValue = "0") @NotNull(message = "父文件夹ID不能为空") Long parentId) {
         List<FolderNodeVO> list = folderService.listChildren(parentId);
         return Result.success(list);
+    }
+
+    @GetMapping("/{id}")
+    public Result<FolderNodeVO> getFolder(@PathVariable Long id) {
+        SysFolder folderById = folderService.getFolderById(id);
+        FolderNodeVO folderNodeVO = new FolderNodeVO();
+        BeanUtils.copyProperties(folderById, folderNodeVO);
+        return Result.success(folderNodeVO);
     }
 
     @PostMapping

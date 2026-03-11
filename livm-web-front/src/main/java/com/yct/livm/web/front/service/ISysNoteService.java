@@ -6,6 +6,8 @@ import com.yct.livm.common.model.dto.NoteCreateDTO;
 import com.yct.livm.common.model.dto.NoteUpdateDTO;
 import com.yct.livm.common.model.pojo.SysNote;
 
+import java.util.List;
+
 /**
  * @Author: Gx
  * @Date: 2026/1/22 - 01 - 22 - 14:58
@@ -50,4 +52,11 @@ public interface ISysNoteService extends IService<SysNote> {
      * @return
      */
     boolean logicDeleteById(Long id);
+
+    /**
+     * 根据标题查询笔记
+     * @param title
+     * @return
+     */
+    IPage<SysNote> getDetailByTitle(String title, Integer pageNum, Integer pageSize);
 }

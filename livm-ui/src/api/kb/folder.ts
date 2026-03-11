@@ -6,6 +6,9 @@ export const getChildren = (parentId: number) =>
     params: { parentId },
   })
 
+// 获取文件夹详情
+export const getFolder = (id: number) => request.get(`/api/front/folders/${id}`)
+
 // 新建文件夹
 export const createFolder = (data: {
   parentId: number
