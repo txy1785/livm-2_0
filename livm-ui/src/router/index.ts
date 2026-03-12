@@ -25,6 +25,12 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: { title: '生活看板' },
   },
   {
+    path: '/habits',
+    name: 'HabitCheckin',
+    component: () => import('@/views/habit/HabitCheckin.vue'),
+    meta: { title: '习惯打卡' },
+  },
+  {
     path: '/kb',
     name: 'KnowledgeBase',
     component: () => import('@/views/kb/KnowledgeBase.vue'),

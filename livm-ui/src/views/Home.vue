@@ -76,6 +76,7 @@ const goFinance = () => router.push('/finance/accounts')
 const goSchedules = () => router.push('/schedules')
 const goKnowledge = () => router.push('/kb')
 const goHealthSleep = () => router.push('/health')
+const goHabits = () => router.push('/habits')
 const goAssets = () => router.push('/assets')
 const goDashboard = () => router.push('/dashboard')
 
@@ -117,13 +118,13 @@ const stats = computed(() => [
     action: goFinance,
   },
   {
-    title: '健康追踪',
+    title: '习惯打卡',
     value: 0,
     description: '持续打卡中',
     icon: TrendCharts,
     iconClass: 'text-purple',
     bgClass: 'bg-purple',
-    action: goHealthSleep,
+    action: goHabits,
   },
   {
     title: '资产文件',
@@ -140,7 +141,7 @@ const quickLinks = [
   { title: '待办事项', description: '管理日常任务', icon: List, action: goTodayTasks },
   { title: '日程日历', description: '安排你的时间', icon: Calendar, action: goSchedules },
   { title: '记账理财', description: '追踪收支状况', icon: Wallet, action: goFinance },
-  { title: '习惯追踪', description: '养成好习惯', icon: TrendCharts, action: goHealthSleep },
+  { title: '习惯打卡', description: '养成好习惯', icon: TrendCharts, action: goHabits },
   { title: '笔记记录', description: '快速记录想法', icon: Document, action: goKnowledge },
   { title: '知识库', description: '整理你的知识', icon: Notebook, action: goDashboard },
 ]
