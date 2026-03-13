@@ -10,6 +10,7 @@ import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceRecord;
+import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.mapper.FinanceAccountMapper;
 import com.yct.livm.web.front.mapper.FinanceRecordMapper;
 import com.yct.livm.web.front.service.IFinanceRecordService;
@@ -232,5 +233,19 @@ public class FinanceRecordServiceImpl extends ServiceImpl<FinanceRecordMapper, F
             throw new BusinessException(ResultCode.FINANCE_RECORD_FORBIDDEN);
         }
         return record;
+    }
+
+    @Override
+    public List<FinanceRecord> getRecordByRecordType(Integer recordType, Long userId) {
+        //1. 检查用户是否登录
+        Long userIdSSS = SecurityUtils.getCurrentUserId();
+        System.out.println("================================AI调用了查询账单的方法。。。");
+        return this.lambdaQuery()
+                .eq(FinanceRecord::getUserId, userId)
+                .eq(FinanceRecord::getDelFlag, 0)
+                .eq(FinanceRecord::getRecordType, recordType)
+                .orderByDesc(FinanceRecord::getRecordDate)
+                .list();
+
     }
 }

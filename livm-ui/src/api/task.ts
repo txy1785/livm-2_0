@@ -50,6 +50,13 @@ export const updateTaskStatus = (id: number, status: number) => {
 }
 
 /**
+ * 设为今日待办
+ */
+export const setTaskAsToday = (id: number) => {
+  return request.put(`/api/front/task/${id}/today`)
+}
+
+/**
  * 延期任务
  */
 export const extendTask = (id: number, extendTime?: string) => {

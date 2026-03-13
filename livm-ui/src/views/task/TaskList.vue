@@ -4,13 +4,18 @@
       <template #header>
         <div class="page-header">
           <div class="left">
-            <h2>待办事项</h2>
-            <p class="page-subtitle">管理你的日常任务</p>
+            <h2>任务列表</h2>
+            <p class="page-subtitle">统一管理你的待办与任务</p>
           </div>
           <div class="right">
+            <div class="manage-tip">在这里创建/管理待办任务</div>
             <el-button class="soft-btn" @click="handleExport">
               <el-icon><Download /></el-icon>
               导出CSV
+            </el-button>
+            <el-button class="soft-btn" @click="goTodayTasks">
+              <el-icon><Calendar /></el-icon>
+              今日待办
             </el-button>
             <el-button class="add-btn" type="primary" @click="openCreateDialog">
               新建任务
@@ -34,6 +39,7 @@
                 </div>
               </div>
               <div class="task-actions">
+                <el-button type="warning" link @click="handleSetToday(item)">设为今日待办</el-button>
                 <el-button type="success" link @click="toggleStatus(item)">完成</el-button>
                 <el-button type="danger" link @click="handleDelete(item)">删除</el-button>
               </div>
@@ -55,6 +61,7 @@
                 </div>
               </div>
               <div class="task-actions">
+                <el-button type="warning" link @click="handleSetToday(item)">设为今日待办</el-button>
                 <el-button type="warning" link @click="toggleStatus(item)">恢复待办</el-button>
                 <el-button type="danger" link @click="handleDelete(item)">删除</el-button>
               </div>
@@ -130,6 +137,8 @@
               <el-date-picker
                 v-model="form.deadline"
                 type="datetime"
+                format="YYYY-MM-DD HH:mm"
+                value-format="YYYY-MM-DDTHH:mm:ss"
                 placeholder="选择截止时间"
                 style="width: 100%"
               />
@@ -199,18 +208,21 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, FormInstance, FormRules } from 'element-plus'
+import { Download, Calendar } from '@element-plus/icons-vue'
 import {
   pageTasks,
   getTaskById,
   createTask,
   updateTask,
   updateTaskStatus,
+  setTaskAsToday,
   deleteTask,
 } from '@/api/task'
 
 const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<any[]>([])
@@ -280,6 +292,10 @@ function openCreateDialog() {
     repeatCount: 10,
   })
   dialogVisible.value = true
+}
+
+function goTodayTasks() {
+  router.push('/tasks/today')
 }
 
 function openEditDialog(row: any) {
@@ -369,6 +385,19 @@ async function handleDelete(row: any) {
   } catch (error: any) {
     if (error !== 'cancel') {
       ElMessage.error(error.message || '删除失败')
+    }
+  }
+}
+
+async function handleSetToday(row: any) {
+  try {
+    await ElMessageBox.confirm('是否设为今日待办？', '提示', { type: 'warning' })
+    await setTaskAsToday(row.id)
+    ElMessage.success('已设为今日待办')
+    loadData()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '设置失败')
     }
   }
 }
@@ -522,6 +551,17 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.page-header .right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.manage-tip {
+  font-size: 12px;
+  color: #7a6a5b;
+  margin-right: 4px;
 }
 .page-header h2 {
   margin: 0;

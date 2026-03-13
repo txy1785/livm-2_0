@@ -9,9 +9,11 @@ import com.yct.livm.ai.model.UserAccountsData;
 import com.yct.livm.ai.model.UserCategoriesData;
 import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceCategory;
+import com.yct.livm.common.model.pojo.FinanceRecord;
 import com.yct.livm.web.front.mapper.FinanceAccountMapper;
 import com.yct.livm.web.front.mapper.FinanceCategoryMapper;
 import com.yct.livm.web.front.service.IFinanceAccountService;
+import com.yct.livm.web.front.service.IFinanceRecordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -37,12 +39,18 @@ public class FinanceAiTools {
     private final FinanceAccountMapper accountMapper;
     private final FinanceCategoryMapper categoryMapper;
     private final IFinanceAccountService accountService;
+    private final IFinanceRecordService recordService;
 
     /**
      * ThreadLocal 保存当前请求的用户 ID。
      * 由 Controller 在调用工具前注入。
      */
-    private static final ThreadLocal<Long> USER_ID_CONTEXT = new ThreadLocal<>();
+    private static final InheritableThreadLocal<Long> USER_ID_CONTEXT = new InheritableThreadLocal<>();
+
+    /**
+     * 透传给工具的用户ID（由模型在调用工具时传入），避免异步线程丢失 ThreadLocal。
+     */
+    private static final InheritableThreadLocal<Long> TOOL_USER_ID_CONTEXT = new InheritableThreadLocal<>();
 
     /**
      * 设置用户 ID（由 Controller 调用）。
@@ -55,7 +63,8 @@ public class FinanceAiTools {
      * 获取当前用户 ID。
      */
     private static Long getUserId() {
-        return USER_ID_CONTEXT.get();
+        Long toolUserId = TOOL_USER_ID_CONTEXT.get();
+        return toolUserId != null ? toolUserId : USER_ID_CONTEXT.get();
     }
 
     /**
@@ -66,8 +75,15 @@ public class FinanceAiTools {
     }
 
     @Tool(name = "listAccounts", description = "获取当前可用的账户列表")
-    public List<FinanceAccount> listAccounts() {
+    public List<FinanceAccount> listAccounts(
+            @ToolParam(description = "用户ID(必填)") Long userId
+    ) {
+        TOOL_USER_ID_CONTEXT.set(userId);
+        Long resolvedUserId = getUserId();
+        System.out.println("[AI] listAccounts userId=" + resolvedUserId);
         List<FinanceAccount> list = accountService.list();
+        System.out.println("[AI] listAccounts total=" + (list != null ? list.size() : 0));
+        TOOL_USER_ID_CONTEXT.remove();
         return list;
     }
 
@@ -78,15 +94,19 @@ public class FinanceAiTools {
      * @return 用户账户列表数据
      */
     @Tool(name = "getUserAccounts", description = "获取当前用户账户列表，供记账场景选择账户")
-    public UserAccountsData getUserAccounts() {
-        Long userId = getUserId();
-        if (userId == null) {
+    public UserAccountsData getUserAccounts(
+            @ToolParam(description = "用户ID(必填)") Long userId
+    ) {
+        TOOL_USER_ID_CONTEXT.set(userId);
+        Long resolvedUserId = getUserId();
+        System.out.println("[AI] getUserAccounts userId=" + resolvedUserId);
+        if (resolvedUserId == null) {
             return new UserAccountsData(Collections.emptyList());
         }
 
         try {
             LambdaQueryWrapper<FinanceAccount> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(FinanceAccount::getUserId, userId)
+            wrapper.eq(FinanceAccount::getUserId, resolvedUserId)
                     .eq(FinanceAccount::getDelFlag, 0)
                     .orderByAsc(FinanceAccount::getSort)
                     .orderByDesc(FinanceAccount::getCreateTime);
@@ -100,9 +120,13 @@ public class FinanceAiTools {
                     ))
                     .collect(Collectors.toList());
 
+            System.out.println("[AI] getUserAccounts size=" + accountList.size());
             return new UserAccountsData(accountList);
         } catch (Exception e) {
+            System.out.println("[AI] getUserAccounts error=" + e.getMessage());
             return new UserAccountsData(Collections.emptyList());
+        } finally {
+            TOOL_USER_ID_CONTEXT.remove();
         }
     }
 
@@ -262,5 +286,21 @@ public class FinanceAiTools {
                 remark != null ? remark : ""
         );
         return new AiCardResponse<>("SHOW_FINANCE_RECORD_CARD", data);
+    }
+
+    @Tool(name = "getBillByRecordType", description = "根据用户的要求，查询用户的收入账单或者支出账单")
+    public AiCardResponse<List<FinanceRecord>> getBillByRecordType(
+            @ToolParam(description = "记录类型：1-收入，2-支出") Integer recordType,
+            @ToolParam(description = "用户ID(必填)") Long userId) {
+        TOOL_USER_ID_CONTEXT.set(userId);
+        Long resolvedUserId = getUserId();
+        System.out.println("[AI] getBillByRecordType userId=" + resolvedUserId + ", recordType=" + recordType);
+        try {
+            List<FinanceRecord> records = recordService.getRecordByRecordType(recordType, resolvedUserId);
+            System.out.println("[AI] getBillByRecordType total=" + (records != null ? records.size() : 0));
+            return new AiCardResponse<>("SHOW_FINANCE_RECORD_BY_TYPE", records);
+        } finally {
+            TOOL_USER_ID_CONTEXT.remove();
+        }
     }
 }

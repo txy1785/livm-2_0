@@ -86,6 +86,14 @@ public interface ITaskService extends IService<Task> {
     boolean updateTaskEndTime(Long id, LocalDateTime extendTime, Long userId);
 
     /**
+     * 设为今日待办
+     * @param id 任务ID
+     * @param userId 用户ID
+     * @return 是否成功
+     */
+    boolean setTaskAsToday(Long id, Long userId);
+
+    /**
      * 获取用户的所有任务（不分页，用于导出）
      * @param userId 用户ID
      * @return 任务列表

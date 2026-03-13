@@ -64,11 +64,12 @@ public class AiChatController {
 
         // 获取当前用户ID并注入到工具上下文
         Long userId = SecurityUtils.requireCurrentUserId();
+        System.out.println("[AI] chat userId=" + userId + ", sessionId=" + (request != null ? request.getSessionId() : null) + ", message=" + userMessage);
         FinanceAiTools.setUserId(userId);
 
         try {
             String sessionId = getOrCreateSessionId(request);
-            PromptContext promptContext = buildPromptContext(request, sessionId);
+            PromptContext promptContext = buildPromptContext(request, sessionId, userId);
 
             String content = qwenChatClient
                     .prompt()
@@ -104,10 +105,11 @@ public class AiChatController {
         }
 
         Long userId = SecurityUtils.requireCurrentUserId();
+        System.out.println("[AI] stream userId=" + userId + ", sessionId=" + (request != null ? request.getSessionId() : null) + ", message=" + userMessage);
         FinanceAiTools.setUserId(userId);
 
         String sessionId = getOrCreateSessionId(request);
-        PromptContext promptContext = buildPromptContext(request, sessionId);
+        PromptContext promptContext = buildPromptContext(request, sessionId, userId);
         StringBuilder fullReply = new StringBuilder();
 
         return qwenChatClient
@@ -126,13 +128,13 @@ public class AiChatController {
                 .doFinally(signalType -> FinanceAiTools.clearUserId());
     }
 
-    private PromptContext buildPromptContext(ChatRequest request, String sessionId) {
+    private PromptContext buildPromptContext(ChatRequest request, String sessionId, Long userId) {
         LocalDate today = LocalDate.now();
         String todayStr = today.toString();
         LocalDateTime now = LocalDateTime.now();
         String nowStr = now.toString();
 
-        String systemPrompt = SystemConstants.SYSTEM_PROMPT.formatted(todayStr, nowStr);
+        String systemPrompt = SystemConstants.SYSTEM_PROMPT.formatted(todayStr, nowStr, userId);
         String userMessage = request != null ? request.getMessage() : null;
 
         String history = memoryStore.formatHistory(sessionId);

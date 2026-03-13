@@ -104,6 +104,16 @@ public class TaskController {
     }
 
     /**
+     * 设为今日待办
+     */
+    @PutMapping("/{id}/today")
+    public Result<Boolean> setToday(@PathVariable Long id) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        boolean success = taskService.setTaskAsToday(id, userId);
+        return Result.success(success);
+    }
+
+    /**
      * 删除任务（逻辑删除）
      */
     @DeleteMapping("/{id}")

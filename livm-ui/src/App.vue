@@ -131,7 +131,6 @@ let timer: number | null = null
 
 const navItems = [
   { path: '/home', label: '概览', icon: House },
-  { path: '/tasks/today', label: '待办事项', icon: List },
   { path: '/tasks', label: '任务列表', icon: List },
   { path: '/schedules', label: '日程日历', icon: Calendar },
   { path: '/finance/overview', label: '记账理财', icon: Wallet },
@@ -145,7 +144,12 @@ const navItems = [
 
 const pageTitle = computed(() => (route.meta.title as string) || '生活管理')
 
-const isActive = (path: string) => route.path === path || route.path.startsWith(path + '/')
+const isActive = (path: string) => {
+  if (path === '/tasks') {
+    return route.path === path
+  }
+  return route.path === path || route.path.startsWith(path + '/')
+}
 
 const go = (path: string) => {
   router.push(path)

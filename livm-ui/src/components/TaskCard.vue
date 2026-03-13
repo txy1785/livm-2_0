@@ -42,8 +42,8 @@
         
         <div class="task-meta">
           <el-icon><Clock /></el-icon>
-          <span v-if="task.endTime">
-            {{ formatDateTime(task.endTime) }}
+          <span v-if="task.deadline || task.endTime">
+            {{ formatDateTime(task.deadline || task.endTime) }}
           </span>
           <span v-else class="text-muted">无截止时间</span>
         </div>
@@ -56,13 +56,16 @@
             {{ getStatusName(task.status) }}
           </el-tag>
         </div>
+
+        <div class="task-actions" v-if="task.status !== 2">
+          <el-button class="complete-btn" size="small" type="success" @click.stop="handleComplete">完成</el-button>
+        </div>
       </div>
     </el-card>
   </template>
   
   <script setup lang="ts">
   import { Clock } from '@element-plus/icons-vue'
-  import { ElMessage } from 'element-plus'
   
   interface Task {
     id: number
@@ -75,6 +78,7 @@
     status: number
     startTime?: string
     endTime?: string
+    deadline?: string
     createTime: string
     overdue: boolean
   }
@@ -85,10 +89,15 @@
   
   const emit = defineEmits<{
     (e: 'click', task: Task): void
+    (e: 'complete', task: Task): void
   }>()
   
   function handleClick() {
     emit('click', props.task)
+  }
+
+  function handleComplete() {
+    emit('complete', props.task)
   }
   
   /**
@@ -218,5 +227,16 @@
   
   .task-status {
   margin-top: 4px;
+  }
+
+  .task-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .complete-btn {
+    border-radius: 10px;
+    padding: 6px 14px;
   }
   </style>

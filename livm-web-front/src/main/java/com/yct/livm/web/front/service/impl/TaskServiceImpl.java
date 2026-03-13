@@ -327,6 +327,30 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         return result;
     }
 
+    @Override
+    public boolean setTaskAsToday(Long id, Long userId) {
+        Task task = this.getTaskById(id, userId);
+        Task update = new Task();
+        update.setId(task.getId());
+        update.setUserId(userId);
+
+        LocalDateTime todayEnd = LocalDate.now().atTime(LocalTime.MAX);
+        LocalDateTime currentDeadline = task.getDeadline();
+
+        if (currentDeadline == null || currentDeadline.isAfter(todayEnd)) {
+            update.setDeadline(todayEnd);
+        }
+
+        update.setStatus(0);
+
+        boolean result = this.updateById(update);
+        if (result) {
+            clearTaskCaches(userId);
+            clearTaskDetailCache(id);
+        }
+        return result;
+    }
+
     /**
      * 构建查询条件
      */
@@ -380,12 +404,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
         wrapper.eq(Task::getDelFlag, 0);
 
         return wrapper;
-    }
-
-    private TodayTaskVO toVO(Task pojo) {
-        TodayTaskVO vo = new TodayTaskVO();
-        BeanUtils.copyProperties(pojo, vo);
-        return vo;
     }
 
     /**

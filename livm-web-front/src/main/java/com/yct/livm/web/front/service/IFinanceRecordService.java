@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yct.livm.common.model.dto.FinanceRecordCreateDTO;
 import com.yct.livm.common.model.dto.FinanceRecordUpDateDTO;
+import com.yct.livm.common.model.pojo.FinanceAccount;
 import com.yct.livm.common.model.pojo.FinanceRecord;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -102,4 +104,11 @@ public interface IFinanceRecordService extends IService<FinanceRecord> {
      * @return 财务记录对象
      */
     FinanceRecord getRecordById(Long recordId, Long userId);
+
+    /**
+     * 按照类型查询账单
+     * @param recordType
+     * @return
+     */
+    List<FinanceRecord> getRecordByRecordType(Integer recordType, Long userId);
 }

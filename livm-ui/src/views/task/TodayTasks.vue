@@ -32,6 +32,7 @@
                     :key="task.id"
                     :task="task"
                     @click="handleTaskClick"
+                    @complete="handleCompleteTask"
                   />
                 </div>
               </div>
@@ -44,6 +45,25 @@
                     :key="task.id"
                     :task="task"
                     @click="handleTaskClick"
+                    @complete="handleCompleteTask"
+                  />
+                </div>
+              </div>
+
+              <div v-if="completedTasks.length > 0" class="completed-section">
+                <div class="section-header" @click="toggleCompleted">
+                  <h3 class="section-title">已完成 ({{ completedTasks.length }})</h3>
+                  <el-button class="collapse-btn" link type="primary">
+                    {{ showCompleted ? '收起' : '展开' }}
+                  </el-button>
+                </div>
+                <div v-show="showCompleted" class="tasks-grid">
+                  <TaskCard
+                    v-for="task in completedTasks"
+                    :key="task.id"
+                    :task="task"
+                    @click="handleTaskClick"
+                    @complete="handleCompleteTask"
                   />
                 </div>
               </div>
@@ -136,7 +156,7 @@ import { ElMessage } from 'element-plus'
 import { Refresh, Warning } from '@element-plus/icons-vue'
 import TaskCard from '@/components/TaskCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import { extendTask, getTaskById, getTodayTasks, updateTask } from '@/api/task'
+import { extendTask, getTaskById, getTodayTasks, updateTask, updateTaskStatus } from '@/api/task'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -146,6 +166,8 @@ type Task = any
 const loading = ref(false)
 const todayTasks = ref<Task[]>([])
 const overdueTasks = ref<Task[]>([])
+const completedTasks = ref<Task[]>([])
+const showCompleted = ref(false)
 
 // dialog
 const dialogVisible = ref(false)
@@ -181,8 +203,9 @@ async function loadTodayTasks() {
   loading.value = true
   try {
     const list = (await getTodayTasks()) as any[]
-    todayTasks.value = (list || []).filter(t => !t.overdue)
-    overdueTasks.value = (list || []).filter(t => t.overdue)
+    todayTasks.value = (list || []).filter(t => !t.overdue && t.status !== 2)
+    overdueTasks.value = (list || []).filter(t => t.overdue && t.status !== 2)
+    completedTasks.value = (list || []).filter(t => t.status === 2)
   } catch (error: any) {
     ElMessage.error(error?.message || '加载今日任务失败')
     todayTasks.value = []
@@ -194,6 +217,10 @@ async function loadTodayTasks() {
 
 function handleRefresh() {
   loadTodayTasks()
+}
+
+function toggleCompleted() {
+  showCompleted.value = !showCompleted.value
 }
 
 function handleCreateTask() {
@@ -269,6 +296,18 @@ async function handleSave() {
   }
 }
 
+async function handleCompleteTask(task: any) {
+  if (!task?.id) return
+  if (task.status === 2) return
+  try {
+    await updateTaskStatus(task.id, 2)
+    ElMessage.success('任务已完成')
+    loadTodayTasks()
+  } catch (error: any) {
+    ElMessage.error(error?.message || '操作失败')
+  }
+}
+
 onMounted(() => {
   loadTodayTasks()
 })
@@ -340,6 +379,22 @@ onMounted(() => {
 
 .overdue-section {
   margin-top: 26px;
+}
+
+.completed-section {
+  margin-top: 26px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.collapse-btn {
+  font-size: 14px;
 }
 
 .tasks-grid {
