@@ -6,6 +6,7 @@ import com.yct.livm.ai.model.ChatResponse;
 import com.yct.livm.ai.memory.AiChatMemoryStore;
 import com.yct.livm.ai.tool.FinanceAiTools;
 import com.yct.livm.ai.tool.ScheduleAiTools;
+import com.yct.livm.ai.tool.TaskAiTools;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.SecurityUtils;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,7 @@ public class AiChatController {
     private final ChatClient qwenChatClient;
     private final ScheduleAiTools scheduleAiTools;
     private final FinanceAiTools financeAiTools;
+    private final TaskAiTools taskAiTools;
     private final AiChatMemoryStore memoryStore;
 
     /**
@@ -66,6 +68,8 @@ public class AiChatController {
         Long userId = SecurityUtils.requireCurrentUserId();
         System.out.println("[AI] chat userId=" + userId + ", sessionId=" + (request != null ? request.getSessionId() : null) + ", message=" + userMessage);
         FinanceAiTools.setUserId(userId);
+        TaskAiTools.setUserId(userId);
+        TaskAiTools.setUserId(userId);
 
         try {
             String sessionId = getOrCreateSessionId(request);
@@ -76,7 +80,7 @@ public class AiChatController {
                     .system(promptContext.systemPrompt())
                     .user(promptContext.userPrompt())
                     // 绑定多个工具，供大模型在合适时调用
-                    .tools(scheduleAiTools, financeAiTools)
+                    .tools(scheduleAiTools, financeAiTools, taskAiTools)
                     .call()
                     .content();
 
@@ -91,6 +95,7 @@ public class AiChatController {
         } finally {
             // 清理用户ID上下文，避免内存泄漏
             FinanceAiTools.clearUserId();
+            TaskAiTools.clearUserId();
         }
     }
 
@@ -116,7 +121,7 @@ public class AiChatController {
                 .prompt()
                 .system(promptContext.systemPrompt())
                 .user(promptContext.userPrompt())
-                .tools(scheduleAiTools, financeAiTools)
+                .tools(scheduleAiTools, financeAiTools, taskAiTools)
                 .stream()
                 .content()
                 .doOnNext(chunk -> {
@@ -125,7 +130,10 @@ public class AiChatController {
                     }
                 })
                 .doOnComplete(() -> memoryStore.appendTurn(sessionId, userMessage, fullReply.toString()))
-                .doFinally(signalType -> FinanceAiTools.clearUserId());
+                .doFinally(signalType -> {
+                    FinanceAiTools.clearUserId();
+                    TaskAiTools.clearUserId();
+                });
     }
 
     private PromptContext buildPromptContext(ChatRequest request, String sessionId, Long userId) {
