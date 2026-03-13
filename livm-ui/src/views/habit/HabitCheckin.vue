@@ -2,7 +2,7 @@
   <div class="habit-checkin-page">
     <div class="page-header">
       <div>
-        <h2>习惯打卡</h2>
+        <h2>习惯追踪</h2>
         <p>养成好习惯，每天进步一点点</p>
       </div>
       <div class="header-actions">
@@ -357,7 +357,7 @@ async function loadOverview() {
     weekDays.value = res?.weekDays ?? []
     await loadCheckinIds()
   } catch (error: any) {
-    ElMessage.error(error?.message || '加载习惯打卡失败')
+    ElMessage.error(error?.message || '加载习惯追踪失败')
   } finally {
     loading.value = false
   }

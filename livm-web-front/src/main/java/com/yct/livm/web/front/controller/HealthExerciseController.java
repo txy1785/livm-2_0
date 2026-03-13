@@ -28,6 +28,9 @@ import java.util.Map;
 @RequestMapping("/front/health/exercises")
 public class HealthExerciseController {
 
+    // 健康记录，后续又需要就启用
+
+
     @Autowired
     private IHealthExerciseService exerciseService;
 

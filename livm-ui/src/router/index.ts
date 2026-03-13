@@ -28,7 +28,7 @@ const baseRoutes: RouteRecordRaw[] = [
     path: '/habits',
     name: 'HabitCheckin',
     component: () => import('@/views/habit/HabitCheckin.vue'),
-    meta: { title: '习惯打卡' },
+    meta: { title: '习惯追踪' },
   },
   {
     path: '/kb',

@@ -135,8 +135,9 @@ const navItems = [
   { path: '/tasks', label: '任务列表', icon: List },
   { path: '/schedules', label: '日程日历', icon: Calendar },
   { path: '/finance/overview', label: '记账理财', icon: Wallet },
-  { path: '/habits', label: '习惯打卡', icon: TrendCharts },
-  { path: '/health', label: '习惯追踪', icon: TrendCharts },
+  { path: '/habits', label: '习惯追踪', icon: TrendCharts },
+  // 健康记录，后续又需要就启用
+  // { path: '/health', label: '健康记录', icon: TrendCharts },
   { path: '/kb', label: '知识库', icon: Notebook },
   { path: '/assets', label: '个人资产库', icon: Folder },
   { path: '/dashboard', label: '生活看板', icon: DataLine },

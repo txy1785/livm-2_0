@@ -33,6 +33,9 @@ import java.util.Map;
 @RequestMapping("/front/health/weight")
 public class HealthWeightController {
 
+    // 健康记录，后续又需要就启用
+
+
     @Autowired
     private IHealthWeightService weightService;
 

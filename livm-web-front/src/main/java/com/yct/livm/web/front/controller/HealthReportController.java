@@ -27,6 +27,9 @@ import java.util.Map;
 @RequestMapping("/front/health/reports")
 public class HealthReportController {
 
+    // 健康记录，后续又需要就启用
+
+
     @Autowired
     private IHealthSleepService sleepService;
 

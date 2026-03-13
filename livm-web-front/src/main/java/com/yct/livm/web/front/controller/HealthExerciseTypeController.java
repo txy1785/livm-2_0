@@ -21,6 +21,9 @@ import java.util.List;
 @RequestMapping("/front/health/exercise-types")
 public class HealthExerciseTypeController {
 
+    // 健康记录，后续又需要就启用
+
+
     @Autowired
     private IHealthExerciseTypeService exerciseTypeService;
 

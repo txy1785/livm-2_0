@@ -1,15 +1,14 @@
 package com.yct.livm.web.front.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yct.livm.common.enums.ResultCode;
+import com.yct.livm.common.exception.BusinessException;
 import com.yct.livm.common.model.dto.HealthSleepCreateDTO;
 import com.yct.livm.common.model.dto.HealthSleepUpdateDTO;
 import com.yct.livm.common.model.pojo.HealthSleep;
 import com.yct.livm.common.model.vo.Result;
-import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.service.IHealthSleepService;
 import jakarta.validation.Valid;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +27,9 @@ import java.util.Map;
 @RequestMapping("/front/health/sleep")
 public class HealthSleepController {
 
+    // 健康记录，后续有需要就启用
+
+
     @Autowired
     private IHealthSleepService sleepService;
 
@@ -41,14 +43,8 @@ public class HealthSleepController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
     ) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-
-        Page<HealthSleep> page = new Page<>(pageNum, pageSize);
-        IPage<HealthSleep> result = sleepService.pageSleepRecords(
-                page, userId, startDate, endDate
-        );
-
-        return Result.success(result);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -56,9 +52,8 @@ public class HealthSleepController {
      */
     @GetMapping("/{id}")
     public Result<HealthSleep> getSleepRecord(@PathVariable Long id) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-        HealthSleep sleep = sleepService.getSleepRecordById(id, userId);
-        return Result.success(sleep);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -66,13 +61,8 @@ public class HealthSleepController {
      */
     @PostMapping
     public Result<Long> createSleepRecord(@Valid @RequestBody HealthSleepCreateDTO dto) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-
-        HealthSleep sleep = new HealthSleep();
-        BeanUtils.copyProperties(dto, sleep);
-
-        Long sleepId = sleepService.createSleepRecord(sleep, userId);
-        return Result.success(sleepId);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -83,14 +73,8 @@ public class HealthSleepController {
             @PathVariable Long id,
             @Valid @RequestBody HealthSleepUpdateDTO dto
     ) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-
-        HealthSleep sleep = new HealthSleep();
-        BeanUtils.copyProperties(dto, sleep);
-        sleep.setId(id);
-
-        boolean success = sleepService.updateSleepRecord(sleep, userId);
-        return Result.success(success);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -98,9 +82,8 @@ public class HealthSleepController {
      */
     @DeleteMapping("/{id}")
     public Result<Boolean> deleteSleepRecord(@PathVariable Long id) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-        boolean success = sleepService.deleteSleepRecord(id, userId);
-        return Result.success(success);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -111,9 +94,8 @@ public class HealthSleepController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
     ) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-        Double average = sleepService.getAverageSleepDuration(userId, startDate, endDate);
-        return Result.success(average);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -124,9 +106,8 @@ public class HealthSleepController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
     ) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-        Long count = sleepService.countSleepRecords(userId, startDate, endDate);
-        return Result.success(count);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -137,8 +118,7 @@ public class HealthSleepController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate
     ) {
-        Long userId = SecurityUtils.requireCurrentUserId();
-        Map<String, Integer> result = sleepService.getSleepDurationByDate(userId, startDate, endDate);
-        return Result.success(result);
+        // 健康记录，后续又需要就启用
+        throw new BusinessException(ResultCode.FORBIDDEN);
     }
 }

@@ -22,6 +22,9 @@ import java.util.List;
 @RequestMapping("/front/habit-checkins")
 public class HabitCheckinController {
 
+    // 健康记录，后续又需要就启用
+
+
     @Autowired
     private IHabitCheckinService checkinService;
 

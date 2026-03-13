@@ -124,3 +124,34 @@
 2026-03-13 09:33:09.905 [http-nio-8089-exec-2] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/habits/overview' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
 2026-03-13 09:44:53.308 [http-nio-8089-exec-1] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 账户余额不足
 2026-03-13 09:48:16.760 [http-nio-8089-exec-10] WARN  c.yct.livm.common.exception.GlobalExceptionHandler - 业务异常: 账户余额不足
+2026-03-13 10:15:05.965 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-03-13 10:15:05.967 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-03-13 10:15:33.817 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-03-13 10:15:33.855 [main] INFO  com.yct.livm.LifeManagerApplication - Starting LifeManagerApplication using Java 17.0.12 with PID 28744 (E:\A_TXY\life-manager\livm-starter\target\classes started by Administrator in E:\A_TXY\life-manager)
+2026-03-13 10:15:33.856 [main] DEBUG com.yct.livm.LifeManagerApplication - Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-03-13 10:15:33.856 [main] INFO  com.yct.livm.LifeManagerApplication - The following 3 profiles are active: "dev", "data", "dev-file"
+2026-03-13 10:15:36.429 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-03-13 10:15:36.431 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-03-13 10:15:36.459 [main] INFO  o.s.d.r.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 17 ms. Found 0 Redis repository interfaces.
+2026-03-13 10:15:37.424 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-03-13 10:15:37.433 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8089"]
+2026-03-13 10:15:37.434 [main] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-03-13 10:15:37.435 [main] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-03-13 10:15:37.497 [main] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-03-13 10:15:37.497 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 3606 ms
+2026-03-13 10:15:38.210 [main] INFO  org.redisson.Version - Redisson 3.25.0
+2026-03-13 10:15:38.491 [redisson-netty-2-5] INFO  o.r.connection.pool.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2026-03-13 10:15:38.531 [redisson-netty-2-20] INFO  org.redisson.connection.pool.MasterConnectionPool - 24 connections initialized for localhost/127.0.0.1:6379
+2026-03-13 10:15:38.720 [main] DEBUG com.yct.livm.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2026-03-13 10:15:40.927 [main] INFO  o.s.b.actuate.endpoint.web.EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-03-13 10:15:41.007 [main] INFO  o.s.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@69a8191e, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@3ab7b0f, org.springframework.security.web.context.SecurityContextHolderFilter@223e51e4, org.springframework.security.web.header.HeaderWriterFilter@37bafef8, org.springframework.web.filter.CorsFilter@1621264e, org.springframework.security.web.authentication.logout.LogoutFilter@6a9861de, com.yct.livm.config.JwtAuthenticationFilter@34c2e03d, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3c3a8246, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@4e739968, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7a5b561b, org.springframework.security.web.session.SessionManagementFilter@4086e003, org.springframework.security.web.access.ExceptionTranslationFilter@4df8f4e9, org.springframework.security.web.access.intercept.AuthorizationFilter@4ac64dc2]
+2026-03-13 10:15:41.919 [main] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8089"]
+2026-03-13 10:15:41.928 [main] INFO  o.s.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/api'
+2026-03-13 10:15:41.944 [main] INFO  com.yct.livm.LifeManagerApplication - Started LifeManagerApplication in 8.585 seconds (process running for 9.119)
+2026-03-13 10:15:42.404 [RMI TCP Connection(3)-172.27.176.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-03-13 10:15:42.405 [RMI TCP Connection(2)-172.27.176.1] INFO  o.a.c.c.ContainerBase.[Tomcat].[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-13 10:15:42.405 [RMI TCP Connection(2)-172.27.176.1] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-03-13 10:15:42.412 [RMI TCP Connection(2)-172.27.176.1] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 6 ms
+2026-03-13 10:15:42.624 [RMI TCP Connection(3)-172.27.176.1] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@58516fc8
+2026-03-13 10:15:42.637 [RMI TCP Connection(3)-172.27.176.1] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-03-13 10:15:48.127 [http-nio-8089-exec-5] WARN  o.s.web.servlet.handler.HandlerMappingIntrospector - Cache miss for REQUEST dispatch to '/api/front/folders/children' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
