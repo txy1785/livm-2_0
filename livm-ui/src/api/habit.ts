@@ -68,6 +68,17 @@ export const getHabitOverview = (): Promise<HabitOverview> => {
   return request.get('/api/front/habits/overview')
 }
 
+export interface HabitStats {
+  labels: string[]
+  dates: string[]
+  focusMinutes: number[]
+  checkinCounts: number[]
+}
+
+export const getHabitStats = (): Promise<HabitStats> => {
+  return request.get('/api/front/habits/stats')
+}
+
 export const createHabit = (data: HabitCreateDTO): Promise<number> => {
   return request.post('/api/front/habits', data)
 }

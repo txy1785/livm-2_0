@@ -11,6 +11,7 @@ import com.yct.livm.common.model.pojo.HabitCheckin;
 import com.yct.livm.common.model.pojo.HabitTemplate;
 import com.yct.livm.common.model.vo.HabitCheckinCardVO;
 import com.yct.livm.common.model.vo.HabitCheckinOverviewVO;
+import com.yct.livm.common.model.vo.HabitStatsVO;
 import com.yct.livm.common.model.vo.HabitWeekDayVO;
 import com.yct.livm.web.front.mapper.HabitCheckinMapper;
 import com.yct.livm.web.front.mapper.HabitMapper;
@@ -119,6 +120,68 @@ public class HabitServiceImpl extends ServiceImpl<HabitMapper, Habit> implements
             throw new BusinessException(ResultCode.FORBIDDEN);
         }
         return this.removeById(id);
+    }
+
+    @Override
+    public HabitStatsVO getHabitStats(Long userId) {
+        List<HabitWeekDayVO> weekDays = buildWeekDays();
+        List<String> labels = weekDays.stream().map(HabitWeekDayVO::getLabel).toList();
+        List<String> dates = weekDays.stream().map(HabitWeekDayVO::getDate).toList();
+
+        LambdaQueryWrapper<HabitCheckin> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HabitCheckin::getUserId, userId)
+                .eq(HabitCheckin::getDelFlag, 0)
+                .ge(HabitCheckin::getCheckinDate, LocalDate.parse(dates.get(0)))
+                .le(HabitCheckin::getCheckinDate, LocalDate.parse(dates.get(dates.size() - 1)));
+
+        List<HabitCheckin> records = checkinMapper.selectList(wrapper);
+
+        List<Long> timeHabitIds = this.lambdaQuery()
+                .eq(Habit::getUserId, userId)
+                .eq(Habit::getDelFlag, 0)
+                .eq(Habit::getHabitType, 1)
+                .list()
+                .stream()
+                .map(Habit::getId)
+                .toList();
+
+        Map<String, Integer> minutesMap = records.stream()
+                .filter(record -> timeHabitIds.contains(record.getHabitId()))
+                .collect(Collectors.groupingBy(
+                        record -> record.getCheckinDate().toString(),
+                        Collectors.summingInt(record -> record.getDuration() == null ? 0 : record.getDuration())
+                ));
+
+        List<Long> countHabitIds = this.lambdaQuery()
+                .eq(Habit::getUserId, userId)
+                .eq(Habit::getDelFlag, 0)
+                .eq(Habit::getHabitType, 2)
+                .list()
+                .stream()
+                .map(Habit::getId)
+                .toList();
+
+        Map<String, Long> countMap = records.stream()
+                .filter(record -> countHabitIds.contains(record.getHabitId()))
+                .collect(Collectors.groupingBy(
+                        record -> record.getCheckinDate().toString(),
+                        Collectors.counting()
+                ));
+
+        List<Integer> focusMinutes = dates.stream()
+                .map(date -> minutesMap.getOrDefault(date, 0))
+                .toList();
+
+        List<Integer> checkinCounts = dates.stream()
+                .map(date -> countMap.getOrDefault(date, 0L).intValue())
+                .toList();
+
+        HabitStatsVO stats = new HabitStatsVO();
+        stats.setLabels(labels);
+        stats.setDates(dates);
+        stats.setFocusMinutes(focusMinutes);
+        stats.setCheckinCounts(checkinCounts);
+        return stats;
     }
 
     private List<HabitWeekDayVO> buildWeekDays() {

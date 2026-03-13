@@ -3,6 +3,7 @@ package com.yct.livm.web.front.controller;
 import com.yct.livm.common.model.dto.HabitCreateDTO;
 import com.yct.livm.common.model.dto.HabitUpdateDTO;
 import com.yct.livm.common.model.vo.HabitCheckinOverviewVO;
+import com.yct.livm.common.model.vo.HabitStatsVO;
 import com.yct.livm.common.model.vo.Result;
 import com.yct.livm.common.utils.SecurityUtils;
 import com.yct.livm.web.front.service.IHabitService;
@@ -61,5 +62,14 @@ public class HabitController {
         Long userId = SecurityUtils.requireCurrentUserId();
         boolean success = habitService.deleteHabit(id, userId);
         return Result.success(success);
+    }
+
+    /**
+     * 习惯统计
+     */
+    @GetMapping("/stats")
+    public Result<HabitStatsVO> getStats() {
+        Long userId = SecurityUtils.requireCurrentUserId();
+        return Result.success(habitService.getHabitStats(userId));
     }
 }

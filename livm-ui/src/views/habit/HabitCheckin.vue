@@ -16,11 +16,13 @@
       </div>
     </div>
 
-    <div v-if="showStats" class="habit-stats">
-      <el-card shadow="never" class="stats-card">
-        <div ref="statsChartRef" class="stats-chart"></div>
-      </el-card>
-    </div>
+    <transition name="stats-fade">
+      <div v-show="showStats" class="habit-stats">
+        <el-card shadow="never" class="stats-card">
+          <div ref="statsChartRef" class="stats-chart"></div>
+        </el-card>
+      </div>
+    </transition>
 
     <div class="habit-list" v-loading="loading">
       <el-card
@@ -158,6 +160,7 @@ import {
   deleteHabit,
   deleteHabitCheckin,
   getHabitOverview,
+  getHabitStats,
   listHabitCheckinDates,
   updateHabit,
 } from '@/api/habit'
@@ -222,6 +225,13 @@ const showStats = ref(false)
 const statsChartRef = ref<HTMLDivElement | null>(null)
 let statsChart: echarts.ECharts | null = null
 
+watch(statsChartRef, async (el) => {
+  if (el && showStats.value) {
+    await nextTick()
+    renderStatsChart()
+  }
+})
+
 const editDialogVisible = ref(false)
 const editLoading = ref(false)
 const editForm = ref({
@@ -252,27 +262,34 @@ const timerTitle = computed(() => {
   return '专注倒计时'
 })
 
-const statsData = computed(() => {
-  const labels = weekDays.value.map((day) => day.label)
-  const dates = weekDays.value.map((day) => day.date)
-  const focusMinutes = dates.map((date) => {
-    return habits.value.reduce((sum, habit) => {
-      if (habit.habitType !== 1) return sum
-      if (!habit.checkedDates?.includes(date)) return sum
-      return sum + Number(habit.targetValue || 0)
-    }, 0)
-  })
-  const checkinCounts = dates.map((date) => {
-    return habits.value.reduce((sum, habit) => {
-      if (!habit.checkedDates?.includes(date)) return sum
-      return sum + 1
-    }, 0)
-  })
-  return { labels, focusMinutes, checkinCounts }
+const statsData = ref({
+  labels: [] as string[],
+  dates: [] as string[],
+  focusMinutes: [] as number[],
+  checkinCounts: [] as number[],
 })
 
-function toggleStats() {
+async function toggleStats() {
   showStats.value = !showStats.value
+  if (showStats.value) {
+    await loadStats()
+    await nextTick()
+    renderStatsChart()
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await getHabitStats()
+    statsData.value = {
+      labels: res?.labels ?? [],
+      dates: res?.dates ?? [],
+      focusMinutes: res?.focusMinutes ?? [],
+      checkinCounts: res?.checkinCounts ?? [],
+    }
+  } catch (error: any) {
+    ElMessage.error(error?.message || '统计数据加载失败')
+  }
 }
 
 function getStatsOption() {
@@ -317,7 +334,8 @@ function renderStatsChart() {
   if (!statsChart) {
     statsChart = echarts.init(statsChartRef.value)
   }
-  statsChart.setOption(getStatsOption())
+  statsChart.setOption(getStatsOption(), true)
+  statsChart.resize()
 }
 
 function handleStatsResize() {
@@ -728,6 +746,11 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  will-change: opacity;
+}
+
+.habit-list {
+  transition: opacity 0.2s ease;
 }
 
 .stats-card {
@@ -739,6 +762,21 @@ onUnmounted(() => {
 .stats-chart {
   width: 100%;
   height: 320px;
+}
+
+.stats-fade-enter-active,
+.stats-fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.stats-fade-enter-from,
+.stats-fade-leave-to {
+  opacity: 0;
+}
+
+.stats-fade-enter-to,
+.stats-fade-leave-from {
+  opacity: 1;
 }
 
 .habit-list {

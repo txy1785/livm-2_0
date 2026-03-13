@@ -5,6 +5,7 @@ import com.yct.livm.common.model.dto.HabitCreateDTO;
 import com.yct.livm.common.model.dto.HabitUpdateDTO;
 import com.yct.livm.common.model.pojo.Habit;
 import com.yct.livm.common.model.vo.HabitCheckinOverviewVO;
+import com.yct.livm.common.model.vo.HabitStatsVO;
 
 /**
  * @Author: Gx
@@ -32,4 +33,9 @@ public interface IHabitService extends IService<Habit> {
      * 删除习惯
      */
     boolean deleteHabit(Long id, Long userId);
+
+    /**
+     * 获取习惯统计
+     */
+    HabitStatsVO getHabitStats(Long userId);
 }
